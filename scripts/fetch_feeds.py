@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
-BBOX = (-84.10, 35.30, -82.90, 36.10)  # w, s, e, n: the park plus Sevier County and nearby towns
+BBOX = (-84.10, 35.30, -82.90, 36.20)  # w, s, e, n: the park, Sevier County and nearby towns, north to Strawberry Plains, Dandridge and Jefferson City
 UA = 'SmokiesLive/1.0 (+https://github.com/Isaacalmighty/smokies-live)'
 NOW = datetime.now(timezone.utc)
 status = {'updated': NOW.isoformat(timespec='seconds'), 'sources': {}}
@@ -55,8 +55,8 @@ def in_bbox(lng, lat, pad=0.0):
 # ---------------------------------------------------------------- places
 GAZ = json.load(open(os.path.join(HERE, 'gazetteer.json')))  # [name, lng, lat, kind, priority, current name if renamed], longest first
 GAZ_RE = [(re.compile(r'(?<![\w\'])' + re.escape(g[0]) + r'(?![\w])'), g[5] if len(g) > 5 else g[0], g[1], g[2], g[3], g[4]) for g in GAZ]
-TRUSTED = re.compile(r'Mountain Press|WBIR|WATE|WVLT|Knox ?News|News Sentinel|Smoky Mountain News|Smoky Mountain Times|Citizen[- ]Times|Daily Times|Cherokee One Feather|WLOS|WJHL|Tennessee Lookout|Tennessean|AP News|Associated Press|National Park Service|NPS\.gov|City of|County|Blue Ridge Public Radio|WUOT|Cardinal & Pine|Asheville|Knoxville|Tennessee|Gatlinburg|Pigeon Forge|Sevier', re.I)
-LOCAL_WORDS = re.compile(r'Sevier|Gatlinburg|Pigeon Forge|Sevierville|Smoky|Smokies|Kodak|Seymour|Wears Valley|Townsend|Cosby|Pittman|Cherokee|Bryson|Cades Cove|Dollywood|LeConte|Le Conte|Newfound', re.I)
+TRUSTED = re.compile(r'Mountain Press|Standard Banner|Citizen Tribune|Jefferson County Post|WBIR|WATE|WVLT|Knox ?News|News Sentinel|Smoky Mountain News|Smoky Mountain Times|Citizen[- ]Times|Daily Times|Cherokee One Feather|WLOS|WJHL|Tennessee Lookout|Tennessean|AP News|Associated Press|National Park Service|NPS\.gov|City of|County|Blue Ridge Public Radio|WUOT|Cardinal & Pine|Asheville|Knoxville|Tennessee|Gatlinburg|Pigeon Forge|Sevier', re.I)
+LOCAL_WORDS = re.compile(r'Sevier|Gatlinburg|Pigeon Forge|Sevierville|Smoky|Smokies|Kodak|Seymour|Wears Valley|Townsend|Cosby|Pittman|Cherokee|Bryson|Cades Cove|Dollywood|LeConte|Le Conte|Newfound|Dandridge|Strawberry Plains|Jefferson City|Jefferson County|Douglas Lake|Douglas Dam|New Market|White Pine|Mascot', re.I)
 
 
 def geotag(*texts):
@@ -132,6 +132,7 @@ NEWS = [
     ('National Park Service', 'https://www.nps.gov/feeds/getNewsRSS.htm?id=grsm'),
     ('Google News', 'https://news.google.com/rss/search?q=%22Sevier+County%22+OR+Gatlinburg+OR+%22Pigeon+Forge%22+OR+Sevierville+when:7d&hl=en-US&gl=US&ceid=US:en'),
     ('Google News', 'https://news.google.com/rss/search?q=%22Great+Smoky+Mountains%22+when:7d&hl=en-US&gl=US&ceid=US:en'),
+    ('Google News', 'https://news.google.com/rss/search?q=Dandridge+OR+%22Strawberry+Plains%22+OR+%22Jefferson+City%22+OR+%22Jefferson+County%22+Tennessee+OR+%22Douglas+Lake%22+OR+Kodak+Tennessee+when:7d&hl=en-US&gl=US&ceid=US:en'),
 ]
 
 
@@ -173,6 +174,7 @@ EVENTS = [
     ('Pigeon Forge', 'https://www.mypigeonforge.com/event/rss/'),
     ('Sevierville', 'https://www.visitsevierville.com/event/rss/'),
     ('Google News', 'https://news.google.com/rss/search?q=(Gatlinburg+OR+%22Pigeon+Forge%22+OR+Sevierville)+(festival+OR+parade+OR+concert+OR+event)+when:14d&hl=en-US&gl=US&ceid=US:en'),
+    ('Google News', 'https://news.google.com/rss/search?q=(Dandridge+OR+%22Strawberry+Plains%22+OR+%22Jefferson+City%22+OR+Kodak)+Tennessee+(festival+OR+parade+OR+concert+OR+event)+when:14d&hl=en-US&gl=US&ceid=US:en'),
 ]
 
 
@@ -348,7 +350,7 @@ def fetch_fires():
 
 
 # ---------------------------------------------------------------- rivers (fallback for the browser's direct call)
-GAUGES = '03469000,03470000,03469175,03471500,03497300,03498500,03512000,03460000,03461500,03463300,03465500,03513000,03503000'
+GAUGES = '03469000,03470000,03469175,03471500,03497300,03498500,03512000,03460000,03461500,03463300,03465500,03513000,03503000,03455000,03467609,03495005'
 
 
 def fetch_gauges():

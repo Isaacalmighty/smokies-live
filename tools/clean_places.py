@@ -34,7 +34,8 @@ NATURE = {'park', 'national_park', 'state_park', 'mountain', 'waterfall', 'hikin
           'natural_feature', 'scenic_spot'}
 
 TOWNS = {'gatlinburg', 'pigeon forge', 'sevierville', 'cherokee', 'townsend', 'maryville', 'knoxville', 'bryson city',
-         'maggie valley', 'waynesville', 'cosby', 'wears valley', 'kodak', 'seymour', 'newport', 'walland'}
+         'maggie valley', 'waynesville', 'cosby', 'wears valley', 'kodak', 'seymour', 'newport', 'walland',
+         'dandridge', 'strawberry plains', 'jefferson city', 'new market', 'white pine', 'talbott', 'mascot'}
 REGION = re.compile(r'\b(the|great|smok(e)?y|smokies|mountains?|mtns?|national park|tn|tenn|tennessee|nc|north carolina|usa|east|of|in|area|blue ridge)\b')
 def region_only(n):
     rest = REGION.sub(' ', n); rest = re.sub(r'\s+', ' ', rest).strip()

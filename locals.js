@@ -49,6 +49,9 @@
     { k: 'tow', n: 'Townsend', lat: 35.675, lng: -83.756, v: 'tn' },
     { k: 'cc', n: 'Cades Cove', lat: 35.597, lng: -83.812, v: 'tn', d: 1 },
     { k: 'wv', n: 'Wears Valley', lat: 35.714, lng: -83.652, v: 'tn' },
+    { k: 'kod', n: 'Kodak', lat: 35.971, lng: -83.618, v: 'tn' },
+    { k: 'stp', n: 'Strawberry Plains', lat: 36.063, lng: -83.686, v: 'tn' },
+    { k: 'dan', n: 'Dandridge', lat: 36.015, lng: -83.415, v: 'tn' },
     { k: 'che', n: 'Cherokee', lat: 35.484, lng: -83.315, v: 'nc' },
     { k: 'bry', n: 'Bryson City', lat: 35.431, lng: -83.448, v: 'nc' },
     { k: 'chp', n: 'Chimneys Picnic Area', lat: 35.6363, lng: -83.4934 },
@@ -592,7 +595,7 @@
       ${f && f.best ? '<g class="seat"><circle cx="240" cy="95" r="3.4" fill="#ffc861"/><circle cx="240" cy="95" r="8" fill="none" stroke="#ffc861" stroke-width="1.4"/></g>' : ''}</svg>`;
   }
   /* ---------- locals check (soft: location once, on this device) ---------- */
-  const SEVIER = { s: 35.63, n: 36.03, w: -83.80, e: -83.24 };
+  const SEVIER = { s: 35.63, n: 36.18, w: -83.86, e: -83.23 }; // Sevier County plus Kodak, Strawberry Plains, Dandridge and Jefferson City
   const isResident = () => !!(S.resident && S.resident.ok);
   function verifyResident() {
     if (!navigator.geolocation) return toast('Location is not available on this device');

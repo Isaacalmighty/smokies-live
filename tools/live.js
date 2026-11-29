@@ -251,7 +251,7 @@ const Live = (() => {
   const mapOnScreen = () => !document.hidden && (!document.body.dataset.view || document.body.dataset.view === 'map' || document.body.classList.contains('picking'));
 
   /* ---------- weather and the 3D cloud field ---------- */
-  const GRID = (() => { const pts = []; for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) pts.push([-84.10 + i * (1.22 / 6), 35.33 + j * (0.70 / 5)]); return pts; })();
+  const GRID = (() => { const pts = []; for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) pts.push([-84.10 + i * (1.22 / 6), 35.33 + j * (0.84 / 5)]); return pts; })();
   async function loadWeather() {
     const pts = [...GRID, [-83.4357, 35.6545]];
     const base = 'https://api.open-meteo.com/v1/forecast?';
@@ -298,13 +298,13 @@ const Live = (() => {
     id: 'clouds3d', type: 'custom', renderingMode: '3d', puffs: [], n: 0, dirty: true, lastSort: 0, opacity: 1, t0: performance.now(),
     light: { top: [1, 1, 1], bot: [0.6, 0.64, 0.7] }, wind: [[0, 0], [0, 0], [0, 0]],
     build(g) {
-      const [w, s, e, n] = [-84.25, 35.25, -82.85, 36.10];
+      const [w, s, e, n] = [-84.25, 35.25, -82.85, 36.25];
       const O = maplibregl.MercatorCoordinate.fromLngLat([w, n], 0); const B = maplibregl.MercatorCoordinate.fromLngLat([e, s], 0);
       this.origin = [O.x, O.y]; this.dom = [B.x - O.x, B.y - O.y];
       const mpu = O.meterInMercatorCoordinateUnits();
       let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const cover = (lng, lat, key) => { // bilinear over the 7x6 grid
-        const fx = Math.max(0, Math.min(5.999, (lng + 84.10) / (1.22 / 6))), fy = Math.max(0, Math.min(4.999, (lat - 35.33) / (0.70 / 5)));
+        const fx = Math.max(0, Math.min(5.999, (lng + 84.10) / (1.22 / 6))), fy = Math.max(0, Math.min(4.999, (lat - 35.33) / (0.84 / 5)));
         const i = fx | 0, j = fy | 0, tx = fx - i, ty = fy - j; const c = (a, b) => g.cells[b * 7 + a] || g.cells[0];
         const v = (k) => (c(i, j)[k] * (1 - tx) + c(i + 1, j)[k] * tx) * (1 - ty) + (c(i, j + 1)[k] * (1 - tx) + c(i + 1, j + 1)[k] * tx) * ty;
         return typeof key === 'function' ? key(v) : v(key);
@@ -538,7 +538,7 @@ const Live = (() => {
   let quietT = 0; function showToastQuiet(msg) { const el = $('#radarStamp'); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(quietT); quietT = setTimeout(() => el.hidden = true, 3000); }
 
   /* ---------- NWS alerts, drawn as glowing outlines ---------- */
-  const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315]];
+  const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686]];
   const zoneCache = {};
   async function loadAlerts() {
     const res = await Promise.allSettled(ALERT_POINTS.map(p => jget(`https://api.weather.gov/alerts/active?point=${p[0]},${p[1]}`)));
@@ -570,7 +570,7 @@ const Live = (() => {
   }
 
   /* ---------- rivers ---------- */
-  const GAUGES = '03469000,03470000,03469175,03471500,03497300,03498500,03512000,03460000,03461500,03463300,03465500,03513000,03503000';
+  const GAUGES = '03469000,03470000,03469175,03471500,03497300,03498500,03512000,03460000,03461500,03463300,03465500,03513000,03503000,03455000,03467609,03495005';
   async function loadGauges() {
     try {
       const j = await jget(`https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${GAUGES}&parameterCd=00060,00065&period=PT24H&siteStatus=active`, 20000);
