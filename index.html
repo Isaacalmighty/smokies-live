@@ -1161,6 +1161,26 @@ html.easy .gacts [data-g="post"]{grid-column:1/-1;min-height:56px;font-size:17px
 #famView input{box-sizing:border-box}
 html.easy .cform input{min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:12px}
 html.easy .cform .link{flex:none;background:var(--ember);color:#1b130b;border-radius:12px;padding:10px 14px}
+/* whose news this is: your spot, or the whole area */
+.areabar{display:flex;align-items:center;gap:10px;margin:0 14px 12px;padding:10px 12px;border-radius:14px;background:rgba(242,166,90,.10);border:1px solid rgba(242,166,90,.28);color:var(--ink);animation:abIn .45s var(--ease-out) both}
+.areabar.wide{background:rgba(120,170,220,.10);border-color:rgba(120,170,220,.28)}
+.areabar>svg{flex:none;color:#f2a65a}.areabar.wide>svg{color:#8fbbe6}
+.areabar span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.areabar b{font-size:calc(14px * var(--ez,1));font-weight:700}
+.areabar small{font-size:calc(12px * var(--ez,1));color:var(--ink-dim)}
+.areabar button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:calc(13px * var(--ez,1));font-weight:600;cursor:pointer;transition:transform .25s var(--ease-out)}
+.areabar button:active{transform:scale(.92)}
+.areamenu{margin:-4px 14px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(20,26,22,.92);overflow:hidden;transform-origin:top center;animation:amIn .32s var(--ease-out) both}
+.areamenu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.areamenu button:first-child{border-top:0}
+.areamenu button[aria-pressed="true"]{background:rgba(242,166,90,.12)}
+.areamenu button>svg{flex:none;color:var(--ink-dim)}
+.areamenu span{display:flex;flex-direction:column;line-height:1.3}
+.areamenu b{font-size:calc(14.5px * var(--ez,1))}
+.areamenu small{font-size:calc(12.5px * var(--ez,1));color:var(--ink-dim)}
+@keyframes abIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes amIn{0%{opacity:0;transform:scaleY(.85) translateY(-6px)}70%{opacity:1;transform:scaleY(1.02)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.areabar,.areamenu{animation:none}}
 /* SOCIAL-CSS-END */
 /* BRAND-CSS-BEGIN */
 /* ---------- brand: Misty Ridges (outdoors theme) ---------- */
@@ -2979,11 +2999,53 @@ const Live = (() => {
   function hideRadar() { clearTimeout(radarTimer); for (let i = 0; i < 16; i++) { if (map.getLayer('radar' + i)) map.removeLayer('radar' + i); if (map.getSource('radar' + i)) map.removeSource('radar' + i); } }
   let quietT = 0; function showToastQuiet(msg) { const el = $('#radarStamp'); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(quietT); quietT = setTimeout(() => el.hidden = true, 3000); }
 
+  /* ---------- where you are: your phone's location when you allow it, else the town you picked ----------
+     The feed only shows weather alerts that cover this spot, and news from this town and close by. */
+  const TOWNS_CO = [['Sevierville', 35.868, -83.562, 'Sevier'], ['Pigeon Forge', 35.788, -83.554, 'Sevier'], ['Gatlinburg', 35.714, -83.510, 'Sevier'], ['Wears Valley', 35.702, -83.665, 'Sevier'], ['Kodak', 35.971, -83.618, 'Sevier'], ['Seymour', 35.886, -83.775, 'Sevier'], ['Strawberry Plains', 36.063, -83.686, 'Jefferson'], ['Dandridge', 36.015, -83.415, 'Jefferson'], ['Jefferson City', 36.122, -83.492, 'Jefferson'], ['New Market', 36.104, -83.553, 'Jefferson'], ['Morristown', 36.214, -83.295, 'Hamblen'], ['Townsend', 35.675, -83.756, 'Blount'], ['Maryville', 35.757, -83.971, 'Blount'], ['Cosby', 35.789, -83.210, 'Cocke'], ['Newport', 35.967, -83.188, 'Cocke'], ['Knoxville', 35.961, -83.921, 'Knox'], ['Cherokee', 35.484, -83.315, 'Swain'], ['Bryson City', 35.431, -83.450, 'Swain'], ['Maggie Valley', 35.518, -83.098, 'Haywood'], ['Waynesville', 35.489, -82.989, 'Haywood']];
+  const kmTo = (a, b) => Math.hypot((a.lng - b.lng) * 90.3, (a.lat - b.lat) * 111.2);
+  const inArea = p => p && p.lat > 35.25 && p.lat < 36.4 && p.lng > -84.3 && p.lng < -82.7;
+  const nearTown = p => TOWNS_CO.reduce((b, t) => { const d = kmTo(p, { lat: t[1], lng: t[2] }); return d < b.d ? { t, d } : b; }, { t: TOWNS_CO[2], d: 1e9 }).t;
+  const NEWS_KM = 12; // about 7.5 miles: Sevierville gets Pigeon Forge and Kodak, not Gatlinburg
+  let gps = null, area = (() => { try { return localStorage.getItem('sl-area') === 'all' ? 'all' : 'near'; } catch (e) { return 'near'; } })();
+  function here() {
+    const m = window.MapMe && MapMe.Me && MapMe.Me.pos;
+    const fix = [m, gps].filter(x => x && Date.now() - x.t < 45 * 60e3 && inArea(x)).sort((a, b) => b.t - a.t)[0];
+    if (fix) { const t = nearTown(fix); return { lat: fix.lat, lng: fix.lng, n: t[0], county: t[3], live: true }; }
+    const t = TOWNS_CO.find(x => x[0] === home.n) || nearTown(home);
+    return { lat: home.lat, lng: home.lng, n: home.n, county: t[3], live: false };
+  }
+  let alertsAt = null, hereT = 0;
+  function hereMoved() { // a new spot: fetch the alerts for it and redraw the feed
+    clearTimeout(hereT); hereT = setTimeout(() => {
+      const h = here(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: h }));
+      if (!alertsAt || kmTo(alertsAt, h) > 3) safe(loadAlerts, 'alerts').then(render);
+    }, 400);
+  }
+  function setFix(c) { gps = { lat: c.latitude, lng: c.longitude, t: Date.now() }; hereMoved(); }
+  function peekLocation() { // only when the person already said yes to location, so this never pops a question
+    if (!navigator.permissions || !navigator.geolocation) return;
+    navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') navigator.geolocation.getCurrentPosition(p => setFix(p.coords), () => { }, { maximumAge: 300e3, timeout: 15e3 }); }).catch(() => { });
+  }
+  function askLocation() {
+    return new Promise(res => { if (!navigator.geolocation) return res(false); navigator.geolocation.getCurrentPosition(p => { setFix(p.coords); res(true); }, () => res(false), { maximumAge: 120e3, timeout: 12e3 }); });
+  }
+  function newsHere(n) { // is this story about where you are?
+    if (area === 'all') return true;
+    const p = n && n.place; if (!p || p.lat == null) return false;
+    const h = here(), co = /^(.+) County$/.exec(p.name || '');
+    if (co) return co[1] === h.county; // county-wide stories count for everyone in that county
+    return kmTo(h, p) <= NEWS_KM;
+  }
+  const alertHere = a => area === 'all' || !!a.here;
+  function setArea(a) { area = a === 'all' ? 'all' : 'near'; try { localStorage.setItem('sl-area', area); } catch (e) { } alertBar(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() })); }
+
   /* ---------- NWS alerts, drawn as glowing outlines ---------- */
   const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686]];
   const zoneCache = {};
   async function loadAlerts() {
-    const res = await Promise.allSettled(ALERT_POINTS.map(p => jget(`https://api.weather.gov/alerts/active?point=${p[0]},${p[1]}`)));
+    const me = here(); // the weather service tells us exactly which alerts cover your spot
+    const res = await Promise.allSettled([...ALERT_POINTS, [me.lat, me.lng]].map(p => jget(`https://api.weather.gov/alerts/active?point=${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)}`)));
+    const mine = res[res.length - 1], mineKeys = mine.status === 'fulfilled' ? new Set((mine.value.features || []).map(f => f.properties.event + '|' + (f.properties.ends || f.properties.expires))) : null;
     const seen = new Map();
     res.forEach(r => r.status === 'fulfilled' && (r.value.features || []).forEach(f => seen.set(f.id, f)));
     if (res.every(r => r.status === 'rejected')) throw res[0].reason;
@@ -2998,6 +3060,8 @@ const Live = (() => {
       feats.push({ type: 'Feature', geometry: geom, properties: { event: f.properties.event, severity: f.properties.severity } });
     }
     const uniq = new Map(); [...seen.values()].forEach(f => { const p = f.properties; const k = p.event + '|' + (p.ends || p.expires); if (!uniq.has(k)) uniq.set(k, p); });
+    uniq.forEach((p, k) => { p.here = mineKeys ? mineKeys.has(k) : true; }); // if we could not check your spot, show everything rather than hide a warning
+    alertsAt = me;
     st.alerts = [...uniq.values()].sort((a, b) => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4) - ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[b.severity] ?? 4));
     const src = map.getSource('alerts'); const fc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
     if (src) src.setData(fc);
@@ -3006,8 +3070,11 @@ const Live = (() => {
       map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff3b30', '#ff9f0a'], 'fill-opacity': 0.08 } }, 'park-glow');
       map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts', paint: { 'line-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff5a4f', '#ffb340'], 'line-width': 2.2, 'line-blur': 1.5, 'line-opacity': 0.9 } }, 'park-glow');
     }
-    const bar = $('#alertBar');
-    if (st.alerts.length) { const a = st.alerts[0]; bar.innerHTML = `<b>${esc(a.event)}</b>until ${esc(fmtWhen(a.ends || a.expires))}${a.senderName ? ' · ' + esc(a.senderName.replace(/^NWS /, 'NWS ')) : ''}${st.alerts.length > 1 ? ` · +${st.alerts.length - 1} more` : ''}`; bar.classList.add('on'); }
+    alertBar();
+  }
+  function alertBar() { // the strip on the map: only the alerts for where you are
+    const bar = $('#alertBar'); if (!bar) return; const mine = st.alerts.filter(alertHere);
+    if (mine.length) { const a = mine[0]; bar.innerHTML = `<b>${esc(a.event)}</b>until ${esc(fmtWhen(a.ends || a.expires))}${a.senderName ? ' · ' + esc(a.senderName.replace(/^NWS /, 'NWS ')) : ''}${mine.length > 1 ? ` · +${mine.length - 1} more` : ''}`; bar.classList.add('on'); }
     else bar.classList.remove('on');
   }
 
@@ -3123,7 +3190,9 @@ const Live = (() => {
       const feedOk = await safe(loadFeeds, 'feeds');
       if (!feedOk) { st.blocked = true; $('#wxDesc').innerHTML = '<b>Live data is off in this preview.</b> Tap for the full site.'; render(); return; }
     }
+    peekLocation();
     await Promise.all([safe(loadFeeds, 'feeds'), refreshFast()]);
+    setInterval(() => { const h = here(); if (alertsAt && kmTo(alertsAt, h) > 3) hereMoved(); }, 60e3); // you drove somewhere new
     counts(); drawPins(); render();
     setInterval(refreshFast, 3 * 60e3);
     setInterval(refreshSlow, 10 * 60e3);
@@ -3138,7 +3207,7 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } return loadWeather(); }, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
+  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
 })();
 /* LIVE-END */
 window.Live = Live;
@@ -3370,6 +3439,27 @@ const Social = (() => {
   const nkey = t => String(t || '').toLowerCase().replace(/\W+/g, '').slice(0, 60);
   const OUTLET_RX = [[/mountain press/i, 'The Mountain Press'], [/wbir/i, 'WBIR 10News'], [/wate/i, 'WATE 6 On Your Side'], [/wvlt/i, 'WVLT'], [/knox ?news|news sentinel/i, 'Knox News'], [/daily times/i, 'The Daily Times'], [/smoky mountain news/i, 'Smoky Mountain News'], [/wlos/i, 'WLOS'], [/citizen[- ]times/i, 'Citizen Times'], [/national park service|nps\.gov/i, 'National Park Service'], [/city of sevierville/i, 'City of Sevierville']];
   const outletName = s => { for (const [rx, n] of OUTLET_RX) if (rx.test(s || '')) return n; return s || 'Local news'; };
+  // only alerts that cover where you are, and news from your town and close by (Live decides, see "where you are")
+  const alertHere = a => !Live.alertHere || Live.alertHere(a), newsHere = n => !Live.newsHere || Live.newsHere(n);
+  function areaBar() { // says whose news this is, and lets you widen it
+    if (!Live.here || S.scope !== 'public' || !['all', 'news'].includes(S.filter)) return '';
+    const h = Live.here(), all = Live.area() === 'all';
+    return `<div class="areabar${all ? ' wide' : ''}">${svg(all ? 'globe' : 'pin', 'sm')}<span><b>${all ? 'Whole Smokies area' : 'News and alerts for ' + esc(h.n)}</b><small>${all ? 'Showing every town' : h.live ? 'Using where you are right now' : 'Your town. Turn on location to follow you.'}</small></span><button data-area>Change</button></div>`;
+  }
+  function areaMenu(btn) {
+    const bar = btn.closest('.areabar'); let m = bar.nextElementSibling;
+    if (m && m.classList.contains('areamenu')) { m.remove(); return; }
+    const h = Live.here(), all = Live.area() === 'all';
+    bar.insertAdjacentHTML('afterend', `<div class="areamenu"><button data-am="near" aria-pressed="${!all}">${svg('pin', 'sm')}<span><b>Just around me</b><small>Alerts for my spot, news from ${esc(h.n)} and close by</small></span></button>${h.live ? '' : `<button data-am="gps">${svg('locate', 'sm')}<span><b>Use where I am right now</b><small>Follows you as you drive</small></span></button>`}${window.UX && UX.askHome ? `<button data-am="town">${svg('home', 'sm')}<span><b>Pick my town</b><small>Now: ${esc((Live.home() || {}).n || h.n)}</small></span></button>` : ''}<button data-am="all" aria-pressed="${all}">${svg('globe', 'sm')}<span><b>Whole Smokies area</b><small>Every town's news and alerts</small></span></button></div>`);
+    bar.nextElementSibling.onclick = async e => {
+      const b = e.target.closest('[data-am]'); if (!b) return; const k = b.dataset.am;
+      if (k === 'all' || k === 'near') { Live.setArea(k); return; }
+      if (k === 'town') { Live.setArea('near'); UX.askHome(false); return; }
+      b.querySelector('b').textContent = 'Finding you…';
+      Live.setArea('near'); if (!(await Live.askLocation())) { showToast('Location is off. Turn it on in your phone settings, or pick your town.'); renderFeed(); }
+    };
+  }
+  window.addEventListener('smokies:here', () => { fiAt = 0; if (S.view === 'feed' && S.scope === 'public') renderFeed(); });
   function allNews() { // stories from the 5-minute collector, plus the backup feed, one post per story
     const out = new Map();
     (S.news || []).forEach(n => out.set(nkey(n.title), { ...n, source: outletName(n.source) }));
@@ -3412,9 +3502,9 @@ const Social = (() => {
     S.posts.forEach(p => out.push({ id: 'u' + p.id, kind: 'user', a: meAcct(), t: p.t, img: p.img, text: p.caption, place: p.place, tag: p.tag, mine: true, local: true, ref: p }));
     out.forEach(x => { if (x.kind === 'user' && isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === 'report' && out[i].rs.gone) out.splice(i, 1);
-    L.alerts.forEach((a, i) => out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: (a.description || a.headline || '').replace(/\s*\*\s*/g, ' ').slice(0, 400), place: null, refK: 'alert', refI: i }));
+    L.alerts.forEach((a, i) => alertHere(a) && out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: (a.description || a.headline || '').replace(/\s*\*\s*/g, ' ').slice(0, 400), place: null, refK: 'alert', refI: i }));
     L.traffic.cameras.forEach((c, i) => out.push({ id: 'cam' + c.id, kind: 'cam', a: acct(c.source), t: new Date().toISOString(), img: c.img ? (c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img) : null, card: c.img ? null : 'cam', title: c.name, spot: c.spot, live: c.still || c.live, text: c.img ? c.name + (c.still ? ' · new image every few minutes' : '') : '', link: c.img ? null : c.page, place: c.lng != null ? { name: (c.spot || c.name).replace(/ Webcam$/, ''), lng: c.lng, lat: c.lat } : null, refK: 'cam', refI: i }));
-    allNews().forEach(n => out.push({ id: 'n' + n.id, kind: 'news', fresh: S.freshNews.has(n.id), a: acct(n.source), t: n.published, img: n.img, card: n.img ? null : 'headline', title: n.title, text: n.summary && n.summary !== n.title ? n.summary : '', cat: ncat(n), author: n.author || null, place: n.place, link: n.link, ...(n.li != null ? { refK: 'news', refI: n.li } : {}) }));
+    allNews().filter(newsHere).forEach(n => out.push({ id: 'n' + n.id, kind: 'news', fresh: S.freshNews.has(n.id), a: acct(n.source), t: n.published, img: n.img, card: n.img ? null : 'headline', title: n.title, text: n.summary && n.summary !== n.title ? n.summary : '', cat: ncat(n), author: n.author || null, place: n.place, link: n.link, ...(n.li != null ? { refK: 'news', refI: n.li } : {}) }));
     L.events.forEach((n, i) => out.push({ id: 'e' + n.id, kind: 'event', a: acct(n.source), t: n.published || n.start, img: n.img, card: n.img ? null : 'event', title: n.title, text: n.summary, start: n.start, place: n.place, link: n.link, refK: 'event', refI: i }));
     L.traffic.incidents.forEach((n, i) => out.push({ id: 'r' + n.id, kind: 'road', a: acct(n.source), t: n.start, card: 'road', title: n.title, text: n.desc, place: n.place || (n.lng != null ? { name: n.road || 'Road', lng: n.lng, lat: n.lat } : null), link: n.link, refK: 'traffic', refI: i }));
     // mix it like a real feed: your posts and alerts first, then news with webcams and events woven in
@@ -3530,10 +3620,10 @@ const Social = (() => {
     const counts = {}; all.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
     const outlets = [...new Set(all.map(p => p.a.name))].map(n => ({ n, a: all.find(p => p.a.name === n).a, k: all.filter(p => p.a.name === n).length })).sort((a, b) => b.k - a.k);
     const today = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
-    let h = `<div class="nroom"><header class="nmast"><small>${esc(today)}</small><h2>Local News</h2><span>${all.length} stories from ${outlets.length} newsrooms in the last 3 days</span></header>
+    let h = `<div class="nroom"><header class="nmast"><small>${esc(today)}</small><h2>Local News</h2><span>${all.length} stories from ${outlets.length} newsrooms in the last 3 days${Live.area && Live.area() === 'near' && Live.here ? ' around ' + esc(Live.here().n) : ''}</span></header>
       <div class="nsecs chips" role="tablist">${[['all', 'Top'], ...NSEC_ORDER.filter(c => counts[c]).map(c => [c, c])].map(([k, l]) => `<button data-nsec="${esc(k)}" aria-selected="${sec === k && !src}" style="--k:${NSEC[k] || 'var(--ink)'}">${esc(l)}${k !== 'all' ? ` <small>${counts[k]}</small>` : ''}</button>`).join('')}</div>
       <div class="nouts">${outlets.map(o => `<button data-nsrc="${esc(o.n)}" aria-pressed="${src === o.n}">${avatar(o.a, 40)}<span>${esc(o.n.replace(/ On Your Side$/, ''))}</span></button>`).join('')}</div>`;
-    if (!all.length) h += `<div class="empty">${svg('search', 'big')}<b>No stories yet</b><span>Local newsrooms will show up here as they publish.</span></div>`;
+    if (!all.length) h += `<div class="empty">${svg('search', 'big')}<b>No stories yet</b><span>${Live.area && Live.area() === 'near' && Live.here ? `Nothing from ${esc(Live.here().n)} or close by in the last 3 days. Tap Change above to see the whole Smokies area.` : 'Local newsrooms will show up here as they publish.'}</span></div>`;
     else if (sec === 'all' && !src) {
       const ranked = [...all].sort((a, b) => newsScore(b) - newsScore(a)); const used = new Set();
       const hero = ranked[0]; used.add(hero.id);
@@ -3606,7 +3696,8 @@ const Social = (() => {
     const isMe = rs => !!(Cloud.user && rs[0].user_id === Cloud.user.id);
     [...byU.values()].sort((a, b) => isMe(b) - isMe(a) || b.some(r => r.video_url) - a.some(r => r.video_url)).slice(0, 12).forEach(rs => st.push({ a: authorOf(rs[0]), label: isMe(rs) ? 'Your story' : rs[0].handle || 'someone', slides: rs.slice(0, 10).reverse().map(r => ({ img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, text: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null, t: r.created_at })) }));
     if (L.wx) { const c = L.wx.current; st.push({ a: acct('Weather'), label: 'Weather', slides: [{ wx: true, title: `${Math.round(c.temperature_2m)}° in Gatlinburg`, text: `Feels like ${Math.round(c.apparent_temperature)}°. Wind ${Math.round(c.wind_speed_10m)} mph, gusts ${Math.round(c.wind_gusts_10m)}. ${Math.round(c.cloud_cover)}% cloud cover.${L.grid && L.grid.summit ? ` Le Conte summit ${Math.round(L.grid.summit.temperature_2m)}°.` : ''}`, fly: { center: [-83.47, 35.64], zoom: 11.2, pitch: 74, bearing: 200 } }] }); }
-    if (L.alerts.length) st.push({ a: acct('Weather'), label: 'Alerts', hot: true, slides: L.alerts.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220) })) });
+    const myAl = L.alerts.filter(alertHere);
+    if (myAl.length) st.push({ a: acct('Weather'), label: 'Alerts', hot: true, slides: myAl.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220) })) });
     L.traffic.cameras.filter(c => c.img && (c.still || c.live)).forEach(c => st.push({ a: { ...acct(c.source), photo: c.img }, label: c.name.replace(/ Webcam$/, ''), slides: [{ img: c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img, title: c.name, live: true, place: { name: c.name, lng: c.lng, lat: c.lat } }] }));
     const today = L.events.filter(e => e.place).slice(0, 8);
     if (today.length) st.push({ a: acct('Gatlinburg'), label: 'Events', slides: today.map(e => ({ img: e.img, title: e.title, text: e.place.name, place: e.place })) });
@@ -3780,7 +3871,8 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
+  function renderFeed() { drawFeed(); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
     if (S.filter === 'news') return renderNewsroom(f);
     feedCache = filtered(all);
@@ -3816,7 +3908,7 @@ const Social = (() => {
     const L = Live.st; const el = $('#sv-side'); if (!el) return;
     const me = meAcct();
     el.innerHTML = `<div class="meRow">${avatar(me, 44)}<div><b>${esc(me.h)}</b><span>${esc(me.name)}</span></div><button class="link" data-p>${S.me ? 'Edit' : 'Set up'}</button></div>
-      ${L.wx ? `<div class="sideCard"><small>Right now</small><b>${Math.round(L.wx.current.temperature_2m)}° · ${esc(document.getElementById('wxDesc') ? document.getElementById('wxDesc').querySelector('b')?.textContent || '' : '')}</b><span>${L.alerts.length ? esc(L.alerts[0].event) : 'No weather alerts'}</span></div>` : ''}
+      ${L.wx ? `<div class="sideCard"><small>Right now</small><b>${Math.round(L.wx.current.temperature_2m)}° · ${esc(document.getElementById('wxDesc') ? document.getElementById('wxDesc').querySelector('b')?.textContent || '' : '')}</b><span>${L.alerts.filter(alertHere).length ? esc(L.alerts.filter(alertHere)[0].event) : 'No weather alerts for ' + esc(Live.here ? Live.here().n : 'you')}</span></div>` : ''}
       <button class="btn primary sideRep" data-rep>${svg('alert', 'sm')} Report something</button>
       ${Cloud.on && !Cloud.groupsOff ? `<div class="sideHead">Private groups</div>${S.groups.map(g => `<button class="meRow sm grow" data-scope="${g.id}"><span class="gdot" style="--c:${esc(g.color)}">${esc(g.emoji)}</span><div><b>${esc(g.name)}</b><span>${g.role === 'owner' ? 'You run this group' : 'Member'}</span></div></button>`).join('')}<button class="meRow sm grow" data-scope="new"><span class="gdot">+</span><div><b>Create or join a group</b><span>A private feed for your family</span></div></button>` : ''}
       <div class="sideHead">Accounts in your feed</div>${[...new Set([...L.news.map(n => n.source), ...L.events.map(e => e.source)])].slice(0, 6).map(s => { const a = acct(s); return `<div class="meRow sm">${avatar(a, 32)}<div><b>${esc(a.h)}</b><span>${esc(s)}</span></div></div>`; }).join('')}
@@ -4361,7 +4453,7 @@ const Social = (() => {
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
     Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
-    L.alerts.forEach((a, i) => rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
+    L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
     L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `posted <b>${esc(n.title)}</b>`, k: 'news', i, img: n.img }));
@@ -4656,7 +4748,7 @@ const Social = (() => {
     // the place index is big; fetch it once, after the map has settled
     setTimeout(() => placesReady().then(j => { window.__placeIndex = j.filter(p => p[4] === 1 || p[4] === 0 || /park|trail|waterfall|historic|campground|attraction|amusement/.test(p[3])); }), 8000);
     // new activity dot once feeds arrive
-    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && !document.querySelector('#feed .post')) renderFeed(); }, 5000);
+    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.filter(alertHere).map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && !document.querySelector('#feed .post')) renderFeed(); }, 5000);
     const h = decodeURIComponent(location.hash || '');
     if (h.startsWith('#post=')) setTimeout(() => openPost(decodeURIComponent(h.slice(6))), 4000);
     if (h === '#feed') setView('feed');
@@ -4687,7 +4779,7 @@ window.__smokies = { get map() { return map; }, getTile, synthTerrain, packName,
 
 <script src="locals.js?v=3" defer></script>
 <link rel="stylesheet" href="mapme.css?v=2">
-<script src="mapme.js?v=2" defer></script>
+<script src="mapme.js?v=3" defer></script>
 <script>
 /* UX-BEGIN */
 /* ---------- UX: one calm shell over the map ----------
@@ -4870,7 +4962,7 @@ const UX = (() => {
   function urgent() {
     const L = window.Live && Live.st; if (!L) return '';
     const out = [];
-    (L.alerts || []).forEach((a, i) => out.push(`<button class="uxalert" data-alert="${i}"><span>⚠️</span><div><b>${esc(a.event)}</b><small>${esc((a.description || a.headline || '').replace(/^\*\s*/, '').replace(/\s*\*\s*/g, ' · '))}</small></div></button>${window.Hazards && Hazards.isFlood(a) ? `<button class="uxhz" data-hz="flood" data-i="${i}">🌊 What this means near you<i>›</i></button>` : ''}`));
+    (L.alerts || []).forEach((a, i) => (!Live.alertHere || Live.alertHere(a)) && out.push(`<button class="uxalert" data-alert="${i}"><span>⚠️</span><div><b>${esc(a.event)}</b><small>${esc((a.description || a.headline || '').replace(/^\*\s*/, '').replace(/\s*\*\s*/g, ' · '))}</small></div></button>${window.Hazards && Hazards.isFlood(a) ? `<button class="uxhz" data-hz="flood" data-i="${i}">🌊 What this means near you<i>›</i></button>` : ''}`));
     if ((L.fires || []).length) out.push(`<button class="uxalert fire" data-fly="fire"><span>🔥</span><div><b>${L.fires.length} fire${L.fires.length > 1 ? 's' : ''} spotted by satellite</b><small>Heat detections in the last 24 hours. Tap to see where.</small></div></button><button class="uxhz" data-hz="fire">🧭 Wind and possible spread<i>›</i></button>`);
     const closed = (L.traffic.incidents || []).filter(n => /clos/i.test(n.title + ' ' + (n.desc || '')));
     if (closed.length) out.push(`<button class="uxalert road" data-fly="closed"><span>🚧</span><div><b>${closed.length === 1 ? esc(closed[0].title) : closed.length + ' roads closed'}</b><small>${closed.slice(closed.length === 1 ? 0 : 0, 3).map(n => esc(closed.length === 1 ? (n.desc || '').slice(0, 120) : n.title)).join(' · ')}</small></div></button>`);
