@@ -2059,7 +2059,7 @@ function init() {
       $('#loader').classList.add('done');
       // anticipation, then a long slow-in/slow-out glide into the park
       // the app opens on the feed, so the glide waits until someone first opens the map
-      const glide = () => { if (!window.__noIntro) setTimeout(() => cinematic(INTRO, 5200), 250); };
+      const glide = () => { if (!window.__noIntro) setTimeout(introGlide, 250); };
       if (document.body.dataset.view === 'map') glide();
       else { const mo = new MutationObserver(() => { if (document.body.dataset.view === 'map') { mo.disconnect(); glide(); } }); mo.observe(document.body, { attributes: true, attributeFilter: ['data-view'] }); }
     };
@@ -2082,23 +2082,88 @@ function updateReadout() {
 
 /* ---------- camera with animation principles ---------- */
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-let orbitRAF = 0, orbitToken = 0;
-function stopOrbit() { orbitToken++; cancelAnimationFrame(orbitRAF); }
-function orbit(speed = 0.6, settle = true) {
-  if (window.__noIntro) return;
-  // secondary action: a slow drift that eases in, then follows through to rest
-  stopOrbit(); const tok = orbitToken; const t0 = performance.now();
-  const dur = settle ? 14000 : Infinity;
-  const step = now => {
-    if (tok !== orbitToken) return;
-    const t = (now - t0) / 1000;
-    const k = Math.min(1, t / 2.5) * (settle ? Math.max(0, 1 - Math.max(0, (now - t0) - (dur - 4000)) / 4000) : 1);
-    map.setBearing(map.getBearing() + speed * k * 0.016 * 2);
-    if (now - t0 < dur) orbitRAF = requestAnimationFrame(step);
-  };
-  orbitRAF = requestAnimationFrame(step);
+let orbitToken = 0, spinning = false, spinWatch = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopOrbit() { orbitToken++; clearInterval(spinWatch); if (spinning && map) map.stop(); spinning = false; }
+/* Every circling move runs as ONE smooth map animation, not a fresh camera jump each frame.
+   Jumping every frame told the rest of the app "the map just stopped" 60 times a second
+   (rain, labels and pin tidying all redid their work each time), which made spins stutter on phones.
+   The speed curve is baked into the easing: slow in, steady, slow out (Disney: slow in and slow out). */
+function spinCurve(dur, rampIn, rampOut) {
+  const N = 240, v = [], P = [0]; let sum = 0;
+  const smooth = t => t * t * (3 - 2 * t);
+  for (let i = 0; i < N; i++) { const t = (i + 0.5) / N * dur; v.push(smooth(Math.min(1, t / rampIn)) * (rampOut ? smooth(Math.max(0, Math.min(1, (dur - t) / rampOut))) : 1)); }
+  v.forEach(x => P.push(sum += x));
+  const ease = t => { const f = Math.max(0, Math.min(1, t)) * N, i = Math.min(N - 1, f | 0); return (P[i] + (P[i + 1] - P[i]) * (f - i)) / sum; };
+  return { ease, area: sum / N * dur / 1000 }; // area: seconds at full speed
 }
-['mousedown', 'touchstart', 'wheel'].forEach(ev => document.getElementById('map').addEventListener(ev, () => { stopOrbit(); grandOn = false; }, { passive: true }));
+function spin({ speed, dur, rampIn = 2500, rampOut = 4000, zoomBy = 0, target = null }) {
+  if (window.__noIntro || !map) return;
+  stopOrbit(); const tok = orbitToken;
+  const curve = spinCurve(dur, rampIn, rampOut);
+  const turn = Math.max(-175, Math.min(175, speed * curve.area)); // one animation can turn up to half a lap
+  const b0 = map.getBearing(), z0 = map.getZoom(), t0 = performance.now();
+  let seg = 0, aim = null;
+  const run = (from, center) => { // from: how far along (0..1) the whole spin already is
+    const my = ++seg, p0 = curve.ease(from), left = 1 - p0;
+    if (left <= 0.002) { spinning = false; return; }
+    const opt = {
+      bearing: b0 + turn, zoom: z0 + zoomBy, duration: dur * (1 - from), essential: true,
+      easing: s => (curve.ease(from + s * (1 - from)) - p0) / left,
+    };
+    if (center) opt.center = center;
+    spinning = true; map.easeTo(opt);
+    map.once('moveend', () => { if (tok === orbitToken && my === seg) { spinning = false; clearInterval(spinWatch); } });
+  };
+  const at = () => { const ll = typeof target === 'function' ? target() : target; return ll ? [ll.lng ?? ll[0], ll.lat ?? ll[1]] : null; };
+  aim = at(); run(0, aim);
+  if (typeof target === 'function') spinWatch = setInterval(() => { // you moved (walking, driving): bend the spin to keep you in the middle
+    if (tok !== orbitToken || !spinning) return clearInterval(spinWatch);
+    const ll = at(); if (!ll || !aim) return;
+    const m = Math.hypot((ll[0] - aim[0]) * 90000, (ll[1] - aim[1]) * 111000);
+    const from = (performance.now() - t0) / dur;
+    if (m > 30 && from < 0.92) { aim = ll; run(from, ll); }
+  }, 1200);
+  // leaving the Map tab stops it, so it never spins (and drains the battery) where nobody sees it
+}
+// secondary action: a slow drift that eases in, then follows through to rest
+function orbit(speed = 0.6, settle = true) {
+  // the grand tour moves on after 6.5 seconds, so its drift needs no slow-out
+  spin({ speed: speed * 1.92, dur: settle ? 14000 : 9000, rampIn: 2500, rampOut: settle ? 4000 : 0 });
+}
+/* hover spin: the camera hangs in the air over a spot, like a drone, and slowly circles it.
+   It gathers speed over a few seconds, drifts down just a touch as it goes (so the ground
+   slides by with real depth), keeps the spot centered if it moves (your blue dot on the road),
+   and after about half a minute glides to a stop. Touching the map stops it at once. */
+function hoverSpin(target, o = {}) {
+  if (reduceMotion) return;
+  spin({ speed: o.speed ?? 4.6, dur: o.duration ?? 30000, rampIn: 3200, rampOut: 6500, zoomBy: o.zoomBy ?? 0.3, target });
+}
+// the first time the map opens: glide in to where you are and hover there.
+// No location (not allowed, or outside the region)? Your home town instead. Never asks for permission by itself.
+function introGlide() {
+  const MM = window.MapMe, BB = [-86.5, 34.2, -80.5, 37.4];
+  const inside = p => p && p.lng > BB[0] && p.lng < BB[2] && p.lat > BB[1] && p.lat < BB[3];
+  const go = () => {
+    const me = MM && MM.Me && inside(MM.Me.pos) ? MM.Me.pos : null;
+    if (me) {
+      cinematic({ center: [me.lng, me.lat], zoom: 15.4, pitch: 64, bearing: map.getBearing() + 24 }, 5600, () => {
+        if (MM.Me.marker) { const e = MM.Me.marker.getElement(); e.classList.remove('land'); void e.offsetWidth; e.classList.add('land'); }
+        hoverSpin(() => MM.Me.pos);
+      });
+      return;
+    }
+    const h = window.Live && Live.home ? Live.home() : null;
+    if (h && h.lat) cinematic({ center: [h.lng, h.lat], zoom: 14.2, pitch: 64, bearing: map.getBearing() + 24 }, 5600, () => hoverSpin([h.lng, h.lat]));
+    else cinematic(INTRO, 5200);
+  };
+  // location already allowed but the first fix is still on its way: give it a few seconds
+  const t0 = performance.now();
+  const wait = () => { const M = window.MapMe && MapMe.Me; if (M && M.watch != null && !M.pos && performance.now() - t0 < 3500) setTimeout(wait, 250); else go(); };
+  wait();
+}
+['mousedown', 'touchstart', 'wheel', 'pointerdown'].forEach(ev => document.getElementById('map').addEventListener(ev, () => { stopOrbit(); grandOn = false; }, { passive: true }));
+new MutationObserver(() => { if (document.body.dataset.view !== 'map') stopOrbit(); }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
 function cinematic(dest, duration = 4200, after) {
   stopOrbit();
   const cur = { zoom: map.getZoom(), pitch: map.getPitch() };
@@ -4681,7 +4746,7 @@ const Social = (() => {
 })();
 /* SOCIAL-END */
 window.Social = Social;
-window.__smokies = { get map() { return map; }, getTile, synthTerrain, packName, fly, setSeason, applyNight, applySky, sky, goLive, grandTour, stopOrbit, cinematic, easeInOut, showToast, setFloodTint, BASE, EXAG, M2FT, BOUNDS, get nightOn() { return nightOn; }, seasonId: () => SEASONS[Math.round(seasonVal)].id };
+window.__smokies = { get map() { return map; }, getTile, synthTerrain, packName, fly, setSeason, applyNight, applySky, sky, goLive, grandTour, stopOrbit, hoverSpin, get spinning() { return spinning; }, cinematic, easeInOut, showToast, setFloodTint, BASE, EXAG, M2FT, BOUNDS, get nightOn() { return nightOn; }, seasonId: () => SEASONS[Math.round(seasonVal)].id };
 })();
 </script>
 
