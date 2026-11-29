@@ -254,7 +254,9 @@ const UX = (() => {
     const S = window.Social && Social.S, w = who();
     const item = (attr, ic, n, d) => `<button class="uxitem" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${attr === 'data-dm' ? '<i class="cnt" hidden></i>' : ''}<i>›</i></button>`;
     const stops = [...document.querySelectorAll('#tourList .stop')].map((b, i) => `<button data-stop="${i}">${esc(b.querySelector('span:not(.dot)').textContent)}</button>`).join('');
+    const easy = !!(window.Social && Social.Easy && Social.Easy.on);
     el.innerHTML = `<header class="uxtop"><div><b>More</b></div></header><div class="uxbody">
+      <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button></div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile"', '👤', 'Your profile', 'Posts, saved, sign in')}${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
@@ -266,6 +268,7 @@ const UX = (() => {
   /* ---------- clicks inside Today and More ---------- */
   function onPane(e) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.easy != null && window.Social && Social.Easy) { Social.Easy.set(!Social.Easy.on); b.setAttribute('aria-checked', Social.Easy.on); setTimeout(() => more($('#sv-more')), 260); return; }
     if (d.who != null) { askWho(true); return; }
     if (d.home != null) { askHome(false); return; }
     if (d.setwho) { setWho(d.setwho); more($('#sv-more')); return; }
@@ -368,7 +371,7 @@ const UX = (() => {
     if (window.Locals) Locals.setLocalMode(who() === 'local', true);
     sync(); setInterval(sync, 4000);
     setInterval(() => { const v = document.body.dataset.view; if (!document.hidden && v === 'today') today($('#sv-today')); }, 60e3);
-    if (store.get('who', null) == null) {
+    if (store.get('who', null) == null && !store.get('whoSkip', false)) { // invited family skip this: they get their own welcome
       const ask = () => { if (!$('#uxsheet') || $('#uxsheet').hidden) askWho(false); };
       const t = setInterval(() => { if (document.body.classList.contains('sl-revealed') || window.__noIntro || $('#loader') && $('#loader').classList.contains('done')) { clearInterval(t); setTimeout(ask, window.__noIntro ? 600 : 2600); } }, 400);
     }
