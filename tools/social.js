@@ -144,22 +144,59 @@ const Social = (() => {
       return this.sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
     },
   };
-  function needSignIn(why) {
-    sheet(`<h4>Join Smokies Live</h4><p class="fine" style="text-align:center;margin:0 0 14px">${esc(why)}</p><form class="pform"><label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><button class="btn primary">Email me a sign-in link</button></form><p class="fine">No password. We email you a one-time link and code. By joining you agree to keep posts respectful; posts can be reported and removed.</p>`, sh => {
-      const f = sh.querySelector('form'); f.email.focus();
-      f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
-        const { error } = await Cloud.sb.auth.signInWithOtp({ email: f.email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-        if (error) { b.disabled = false; b.textContent = 'Email me a sign-in link'; showToast(error.message.slice(0, 80)); return; }
-        const email = f.email.value.trim();
-        f.outerHTML = `<div class="empty otp">${svg('send', 'big')}<b>Check your email</b><span>Tap the link in the email, or type the code from it here. In the phone app, use the code.</span>
-          <form class="pform otpf"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="Code" aria-label="Sign-in code"><button class="btn primary">Sign in</button></form></div>`;
-        const of = sh.querySelector('.otpf'); setTimeout(() => of.code.focus(), 200);
-        of.code.oninput = () => { of.code.value = of.code.value.replace(/\D/g, ''); if (of.code.value.length === 6 || of.code.value.length === 8) of.requestSubmit(); };
-        of.onsubmit = async ev => { ev.preventDefault(); const ob = of.querySelector('button'); if (ob.disabled) return; ob.disabled = true; ob.textContent = 'Checking…';
-          const { error: er } = await Cloud.sb.auth.verifyOtp({ email, token: of.code.value.trim(), type: 'email' });
-          if (er) { ob.disabled = false; ob.textContent = 'Sign in'; of.classList.remove('shake'); void of.offsetWidth; of.classList.add('shake'); showToast(/expired|invalid/i.test(er.message) ? 'That code did not work. Check it or send a new one.' : er.message.slice(0, 80)); return; }
-          closeSheet(); }; };
-    });
+  function needSignIn(why, after) {
+    sheet(`<h4>Join Smokies Live</h4><p class="fine" style="text-align:center;margin:0 0 14px">${esc(why)}</p><div class="es"></div>`, sh => emailSteps(sh.querySelector('.es'), { onDone: () => { closeSheet(); if (after) after(); } }));
+  }
+  function mailApp(email) { // a button that opens their email, so nobody has to go hunting for it
+    const d = (String(email).split('@')[1] || '').toLowerCase();
+    if (/gmail|googlemail/.test(d)) return 'https://mail.google.com/mail/u/0/#inbox';
+    if (/yahoo|ymail|att\.net|sbcglobal|bellsouth|rocketmail/.test(d)) return 'https://mail.yahoo.com/';
+    if (/outlook|hotmail|live\.|msn/.test(d)) return 'https://outlook.live.com/mail/';
+    if (/aol\./.test(d)) return 'https://mail.aol.com/';
+    if (isIOS()) return 'message://';
+    if (/icloud|me\.com|mac\.com/.test(d)) return 'https://www.icloud.com/mail';
+    if (/android/i.test(navigator.userAgent)) return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_EMAIL;end';
+    return null;
+  }
+  function emailSteps(host, o = {}) { // email in, then "check your email": tap the button in it or type its code
+    let email = '', done = false, poll = null, wait = null;
+    const finish = () => { if (done) return; done = true; clearInterval(poll); clearInterval(wait); if (o.onDone) o.onDone(); };
+    const send = async () => {
+      const { error } = await Cloud.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) { showToast(/rate|security purposes|seconds/i.test(error.message) ? 'Please wait a minute, then try again.' : error.message.slice(0, 80)); return false; }
+      return true;
+    };
+    const stepEmail = () => {
+      clearInterval(poll); clearInterval(wait);
+      host.innerHTML = `<form class="pform es-email"><label>Your email<input name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="off" placeholder="you@example.com" value="${esc(email)}"></label><button class="btn primary xl">Send me a sign-in email</button></form>
+        <p class="fine">No password to remember. We email you a sign-in button and a code.${o.terms === false ? '' : ' By joining you agree to keep posts respectful; posts can be reported and removed.'}</p>`;
+      const f = host.querySelector('form'); setTimeout(() => f.email.focus(), 320);
+      f.onsubmit = async e => { e.preventDefault(); email = f.email.value.trim(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
+        if (await send()) stepCode(); else { b.disabled = false; b.textContent = 'Send me a sign-in email'; } };
+    };
+    const stepCode = () => {
+      const mail = mailApp(email), web = mail && /^https:/.test(mail);
+      host.innerHTML = `<div class="es-code"><div class="es-env">${svg('send', 'big')}</div><b class="es-h">Check your email</b><p class="es-to">We sent it to <b>${esc(email)}</b></p>
+        <ol class="es-steps"><li><span>Open the email from <b>Smokies Live</b>.</span></li><li><span>Tap <b>Sign in</b> in the email. Or type the code from it here:</span></li></ol>
+        <form class="otpf"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="Code" aria-label="Code from the email"><button class="btn primary">Sign in</button></form>
+        ${mail ? `<a class="btn xl es-open" href="${esc(mail)}"${web ? ' target="_blank" rel="noopener"' : ''}>${svg('send', 'sm')} Open my email</a>` : ''}
+        <div class="es-more"><button type="button" class="link" data-again disabled>Send it again</button><button type="button" class="link" data-other>Use a different email</button></div>
+        <p class="fine">Can't find it? Look in Spam or Promotions. It can take a minute to arrive.</p></div>`;
+      if (o.onCode) o.onCode();
+      const of = host.querySelector('.otpf'), again = host.querySelector('[data-again]');
+      let left = 30; const tick = () => { again.disabled = left > 0; again.textContent = left > 0 ? `Send it again (${left})` : 'Send it again'; left--; if (left < -1) clearInterval(wait); };
+      tick(); wait = setInterval(tick, 1000);
+      again.onclick = async () => { again.disabled = true; again.textContent = 'Sending…'; if (await send()) { showToast('Sent. Check your email again.'); left = 30; clearInterval(wait); tick(); wait = setInterval(tick, 1000); } else { left = 0; tick(); } };
+      host.querySelector('[data-other]').onclick = stepEmail;
+      of.code.oninput = () => { of.code.value = of.code.value.replace(/\D/g, ''); if (of.code.value.length === 6 || of.code.value.length === 8) of.requestSubmit(); };
+      of.onsubmit = async ev => { ev.preventDefault(); const ob = of.querySelector('button'); if (ob.disabled || !of.code.value) return; ob.disabled = true; ob.textContent = 'Checking…';
+        const { error: er } = await Cloud.sb.auth.verifyOtp({ email, token: of.code.value.trim(), type: 'email' });
+        if (er) { ob.disabled = false; ob.textContent = 'Sign in'; of.classList.remove('shake'); void of.offsetWidth; of.classList.add('shake'); showToast(/expired|invalid/i.test(er.message) ? 'That code did not work. Check it, or tap Send it again.' : er.message.slice(0, 80)); return; }
+        finish(); };
+      // signed in by tapping the button in the email (it opens another tab): carry on here too
+      poll = setInterval(() => { if (!host.isConnected) { clearInterval(poll); clearInterval(wait); return; } if (signedIn()) finish(); }, 1500);
+    };
+    stepEmail();
   }
   const signedIn = () => Cloud.on && Cloud.user;
   function refresh() { drawUserPins(); if (S.view === 'feed') renderFeed(); if (S.view === 'profile') renderProfile(); renderSide(); }
@@ -272,12 +309,12 @@ const Social = (() => {
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
     return `<article class="post" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
-      <header>${avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${esc(p.a.h)}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
+      <header>${avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
       ${media}
       <div class="acts"><button class="ib like${liked ? ' on' : ''}" data-act="like" aria-label="Like" aria-pressed="${liked}">${svg('heart')}</button><button class="ib" data-act="comment" aria-label="Comment">${svg('comment')}</button><button class="ib" data-act="share" aria-label="Share">${svg('send')}</button>${p.place ? `<button class="ib" data-act="map" aria-label="See on map">${svg('pin')}</button>` : ''}<span class="sp"></span><button class="ib save${saved ? ' on' : ''}" data-act="save" aria-label="Save">${svg('save')}</button></div>
       ${R ? `<div class="rvote"><span>${R.still > 1 ? `${R.still} people say it's still there · ` : R.still === 1 && R.mine !== 'still' ? '1 person says it\'s still there · ' : ''}up for ${fmtLeft(R.left)} more</span><button data-act="still" class="${R.mine === 'still' ? 'on' : ''}">${svg('eye', 'sm')} Still there</button><button data-act="cleared" class="${R.mine === 'cleared' ? 'on' : ''}">${svg('check', 'sm')} ${p.mine ? 'Resolved' : 'Cleared'}</button></div>` : ''}
       ${likeLine}${p.tag && !R ? `<div class="ptag">#${esc(p.tag.toLowerCase())}</div>` : ''}
-      ${cap ? `<div class="cap"><b>${esc(p.a.h)}</b> ${cap}</div>` : ''}${p.tagged && p.tagged.length ? withLine(p) : ''}
+      ${cap ? `<div class="cap"><b>${esc(p.group && S.scope !== 'public' ? (p.a.name || p.a.h).split(' ')[0] : p.a.h)}</b> ${cap}</div>` : ''}${p.tagged && p.tagged.length ? withLine(p) : ''}
       ${p.link && p.card !== 'cam' ? `<a class="more" href="${esc(p.link)}" target="_blank" rel="noopener">${p.kind === 'news' ? 'Read the full story' : 'More details'}</a>` : ''}
       ${nC ? `<button class="more" data-act="comment">View ${nC} comment${nC > 1 ? 's' : ''}</button>` : ''}
     </article>`;
@@ -544,7 +581,7 @@ const Social = (() => {
     feedCache = items.filter(x => !(x.kind === 'report' && x.rs.gone));
     const n = (S.members[g.id] || []).length, wall = S.wall; Wall.loadFont();
     $('#feed').innerHTML = `<div class="ghead" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this</span></div>
-      <div class="gacts"><button class="btn primary" data-g="post">${svg('camera', 'sm')} Pin a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
+      <div class="gacts"><button class="btn primary" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
       <div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div></div>` +
       (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
         : wall ? Wall.html(feedCache, g.id) : feedCache.map(card).join(''));
@@ -715,8 +752,8 @@ const Social = (() => {
   async function openComments(p) {
     if (p.ref && p.ref.remote) {
       const { data } = await Cloud.sb.from('comments').select('id,body,created_at,user_id,profiles(handle,name,avatar_url)').eq('post_id', p.ref.sid).order('created_at');
-      sheet(`<h4>Comments</h4><div class="clist">${(data || []).length ? data.map(c => `<div class="cm">${avatar(authorOf(c.profiles || {}), 30)}<div><b>${esc((c.profiles || {}).handle || 'someone')}</b> ${esc(c.body)}<small>${ago(c.created_at)}</small></div></div>`).join('') : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
-        <form class="cform">${avatar(meAcct(), 30)}<input name="c" placeholder="${signedIn() ? 'Add a comment…' : 'Sign in to comment'}" autocomplete="off" maxlength="400"><button class="link">Post</button></form>`, sh => {
+      sheet(`<h4>Comments</h4><div class="clist">${(data || []).length ? data.map(c => `<div class="cm">${avatar(authorOf(c.profiles || {}), 30)}<div><b>${esc(p.group ? (c.profiles || {}).name || (c.profiles || {}).handle || 'someone' : (c.profiles || {}).handle || 'someone')}</b> ${esc(c.body)}<small>${ago(c.created_at)}</small></div></div>`).join('') : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
+        <form class="cform">${avatar(meAcct(), 30)}<input name="c" placeholder="${!signedIn() ? 'Sign in to comment' : p.group ? 'Write a note…' : 'Add a comment…'}" autocomplete="off" maxlength="400" aria-label="Your comment"><button class="link">${p.group ? 'Send' : 'Post'}</button></form>`, sh => {
         const f = sh.querySelector('form');
         f.onsubmit = async e => { e.preventDefault(); if (!signedIn()) return needSignIn('Sign in to comment.'); const t = f.c.value.trim(); if (!t) return; const { error } = await Cloud.sb.from('comments').insert({ post_id: p.ref.sid, body: t }); if (error) return showToast('Could not post the comment'); p.ncom = (p.ncom || 0) + 1; closeSheet(); setTimeout(() => openComments(p), 300); };
       });
@@ -783,10 +820,11 @@ const Social = (() => {
       : `<label class="pick${R ? ' small' : ''}"><input type="file" accept="image/*,video/*" hidden><div class="ph">${svg('camera', 'big')}<span>${R ? 'Add a photo or video (optional)' : 'Add a photo or video'}</span>${R ? '' : '<small>Videos can be up to a minute long</small>'}</div></label>`;
     v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + photo +
       `<div class="fields"><textarea maxlength="800" placeholder="${R ? 'Add details: which lane, how bad, what to watch for (optional)' : 'Write a caption…'}" rows="3">${esc(draft.caption)}</textarea>
-      ${R ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
+      ${R || (Easy.on && draft.group) ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
       ${Cloud.on && S.groups.length ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(draft.group || null) === g.id ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
       ${!R && draft.group ? tagRow() : ''}
       <button class="where${draft.placeSet ? ' set' : ''}" data-where>${svg('pin')}<div><b id="crPlace">${esc(draft.place.name)}</b><small>${R ? 'Where is it? Tap to search or move the pin.' : 'Tap to search for a place or set it on the map'}</small></div><span class="link" data-gps>${svg('locate', 'sm')} Here</span></button>
+      <button class="btn primary xl cshare" data-share2 disabled>Share</button>
       <p class="fine">${R ? 'Reports show on everyone\'s map and feed and come down on their own after a few hours unless people say it\'s still there. For emergencies, call 911 first.' : Store.shared ? (signedIn() ? 'Your post is public and appears on everyone\'s map. Keep it kind and safe: no faces of strangers, no exact locations of wildlife dens or nests.' : 'You will be asked to sign in when you share.') : 'For now your posts are saved on this device and shown on your map.'}</p></div>`;
     const inp = v.querySelector('input[type=file]');
     const lab = v.querySelector('label.pick'); if (lab) lab.addEventListener('click', primeAudio);
@@ -810,6 +848,7 @@ const Social = (() => {
     v.querySelectorAll('.tagwho [data-tu]').forEach(b => b.onclick = () => { const u = b.dataset.tu, i = draft.tagged.indexOf(u); if (i < 0) draft.tagged.push(u); else draft.tagged.splice(i, 1); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); bump(b); const c = v.querySelector('.tagwho small em'); if (c) c.textContent = draft.tagged.length ? `${draft.tagged.length} tagged` : ''; });
     fine();
     v.querySelectorAll('.rgrid button').forEach(b => b.onclick = () => { draft.cat = b.dataset.cat; v.querySelectorAll('.rgrid button').forEach(x => x.classList.toggle('on', x === b)); bump(b); ready(); });
+    const s2 = v.querySelector('[data-share2]'); if (s2) s2.onclick = publish;
     v.querySelector('[data-where]').onclick = async e => {
       if (e.target.closest('[data-gps]')) return locateMe();
       const p = await pickPlace(draft.place, R ? 'Where is it?' : 'Where was this?');
@@ -822,7 +861,12 @@ const Social = (() => {
     if (!ms.length) return `<div class="tagwho"><small>Tag people</small><p class="fine">Invite family or friends to this group, then you can tag them in photos.</p></div>`;
     return `<div class="tagwho"><small>Tag people <em>${draft.tagged.length ? draft.tagged.length + ' tagged' : ''}</em></small><div>${ms.map(m => `<button data-tu="${esc(m.id)}" class="${draft.tagged.includes(m.id) ? 'on' : ''}" aria-pressed="${draft.tagged.includes(m.id)}">${avatar(m, 24)}<span>${esc(m.name)}</span><i>${svg('check', 'xs')}</i></button>`).join('')}</div></div>`;
   }
-  function ready() { const b = $('#createView [data-share]'); if (!b) return; b.textContent = draft.mode === 'report' ? 'Send' : 'Share'; b.disabled = !!draft.prep || (draft.mode === 'report' ? !draft.cat : !(draft.img || draft.caption.trim())); }
+  function ready() {
+    const b = $('#createView [data-share]'), b2 = $('#createView [data-share2]'); if (!b) return;
+    const off = !!draft.prep || (draft.mode === 'report' ? !draft.cat : !(draft.img || draft.caption.trim())), g = draft.group && groupOf(draft.group);
+    b.textContent = draft.mode === 'report' ? 'Send' : 'Share'; b.disabled = off;
+    if (b2) { b2.disabled = off; b2.textContent = draft.prep ? 'Getting your video ready…' : off ? (draft.mode === 'report' ? 'Pick what you saw first' : 'Add a photo or write something first') : draft.mode === 'report' ? 'Send report' : g ? `Share with ${g.name}` : 'Share'; }
+  }
 
   /* ---------- places: search the gazetteer and set a spot with a pin ---------- */
   let PLACES = null;
@@ -991,7 +1035,7 @@ const Social = (() => {
   async function publish() {
     if (Cloud.on) {
       if (!signedIn()) return needSignIn('Sign in to share your post with everyone.');
-      const b = $('#createView [data-share]'); b.disabled = true; b.textContent = 'Sharing…';
+      const b = $('#createView [data-share]'); b.disabled = true; b.textContent = 'Sharing…'; const b2 = $('#createView [data-share2]'); if (b2) { b2.disabled = true; b2.textContent = 'Sharing…'; }
       try {
         const id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36);
         const gid = draft.group || null;
@@ -1238,7 +1282,7 @@ const Social = (() => {
   /* ---------- private groups: families, friends, neighborhoods ---------- */
   const GEMO = ['🏡', '🏕️', '🌲', '⛰️', '🎣', '🦌', '🐻', '🛶', '🔥', '🌻', '🐾', '🚙', '❄️', '🍂', '⭐', '❤️'];
   const GCOL = ['#3f8f4f', '#2f7f9f', '#8a5a33', '#c96a2b', '#7a4fbf', '#c0465f', '#4f6f2f', '#3d5fa8'];
-  const inviteLink = g => SITE + '#join=' + g.invite_code;
+  const inviteLink = g => Fam.link(g);
   function needGroups() {
     if (!Cloud.on) { showToast('Groups need accounts, which are not on in this preview'); return false; }
     if (Cloud.groupsOff) { showToast('Groups turn on after the latest database update'); return false; }
@@ -1276,12 +1320,12 @@ const Social = (() => {
   function showInvite(g, fresh) {
     const link = inviteLink(g);
     sheet(`<div class="ginvite" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><h4>${fresh ? 'Invite your people' : 'Invite to ' + esc(g.name)}</h4>
-      <p class="fine">Send this link to family or friends. When they open it and sign in, they join ${esc(g.name)}.</p>
+      <p class="fine">Text or email this link to family. They tap it, type their email, and they're in. No app or password needed.</p>
       <div class="gcode">${esc(g.invite_code).split('').map((ch, i) => `<i style="animation-delay:${i * 40}ms">${ch}</i>`).join('')}</div>
       <div class="pk-acts"><button class="btn" data-copy>${svg('link', 'sm')} Copy link</button><button class="btn primary" data-share>${svg('send', 'sm')} Share invite</button></div>
       <p class="fine">Anyone with the link can join. ${g.role === 'owner' || fresh ? 'You can make a new code from Members if it gets passed around.' : ''}</p></div>`, s => {
       s.querySelector('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('Invite link copied'); } catch (e) { showToast(link); } };
-      s.querySelector('[data-share]').onclick = async () => { try { if (navigator.share) return await navigator.share({ title: `Join ${g.name} on Smokies Live`, text: `Join our private group "${g.name}" on Smokies Live. Code: ${g.invite_code}`, url: link }); } catch (e) { return; } try { await navigator.clipboard.writeText(link); showToast('Invite link copied'); } catch (e) { showToast(link); } };
+      s.querySelector('[data-share]').onclick = async () => { try { if (navigator.share) return await navigator.share({ title: `Join ${g.name} on Smokies Live`, text: `Join ${g.name} on Smokies Live, our private place for family photos. Tap the link to join:`, url: link }); } catch (e) { return; } try { await navigator.clipboard.writeText(link); showToast('Invite link copied'); } catch (e) { showToast(link); } };
     });
   }
   function joinGroup(code = '') {
@@ -1296,7 +1340,12 @@ const Social = (() => {
       };
     });
   }
-  async function pendingJoin() { const c = await Store.get('joinCode', ''); if (c && signedIn() && !Cloud.groupsOff) setTimeout(() => joinGroup(c), 600); }
+  async function pendingJoin() {
+    const c = await Store.get('joinCode', ''); if (!c || !signedIn() || Cloud.groupsOff) return;
+    const fv = $('#famView'); if (fv && !fv.hidden) return; // the welcome is already open and will carry on
+    let info = {}; try { info = JSON.parse(localStorage.getItem('sl-joinInfo') || '{}') || {}; } catch (e) { }
+    setTimeout(() => famOpen(c, info, true), 600);
+  }
   async function openMembers(g) {
     const { data } = await Cloud.sb.from('group_members').select('user_id, role, joined_at, profiles(handle, name, avatar_url)').eq('group_id', g.id).order('joined_at');
     const owner = g.role === 'owner'; const me = Cloud.user.id;
@@ -1316,6 +1365,115 @@ const Social = (() => {
     setTimeout(() => sheet(`<h4>${esc(title)}</h4><p class="fine" style="text-align:center;margin:0 0 14px">${esc(body)}</p><div class="menu"><button data-ok class="danger">${esc(label)}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-ok]').onclick = () => { closeSheet(); fn(); }; }), 280);
   }
 
+  /* ---------- family made easy: a welcome for invite links, and an easy view with bigger words and buttons ---------- */
+  const Easy = {
+    on: false,
+    load() { try { this.on = localStorage.getItem('sl-easy') === '1'; } catch (e) { } document.documentElement.classList.toggle('easy', this.on); },
+    set(on) {
+      this.on = !!on; try { localStorage.setItem('sl-easy', this.on ? '1' : '0'); } catch (e) { }
+      const r = document.documentElement; r.classList.add('easy-swap'); r.classList.toggle('easy', this.on); setTimeout(() => r.classList.remove('easy-swap'), 600);
+      if (S.view === 'feed') renderFeed();
+    },
+  };
+  const Fam = {
+    info: {}, code: '', g: null,
+    parse() { // ?fam=…&by=…&e=…&c=… rides along with #join=CODE (older links carry only the code)
+      const q = new URLSearchParams(location.search), g = (q.get('fam') || '').slice(0, 40);
+      if (!g) return null;
+      return { g, by: (q.get('by') || '').slice(0, 30), e: [...(q.get('e') || '')].slice(0, 4).join(''), c: /^#[0-9a-f]{6}$/i.test(q.get('c') || '') ? q.get('c') : '' };
+    },
+    link(g) {
+      const q = new URLSearchParams({ fam: g.name }), me = S.me, by = me && !(me.placeholder && me.name === me.handle) && me.name;
+      if (by && by !== 'You') q.set('by', by.split(' ')[0]);
+      if (g.emoji) q.set('e', g.emoji); if (g.color) q.set('c', g.color);
+      return SITE + '?' + q.toString() + '#join=' + g.invite_code;
+    },
+  };
+  let cloudReady = Promise.resolve();
+  function famOpen(code, info, resume) {
+    Fam.code = code; Fam.info = info || {}; Fam.g = null;
+    try { localStorage.setItem('sl-whoSkip', '1'); } catch (e) { }
+    if (window.UX && UX.closeSheet) UX.closeSheet();
+    let v = $('#famView'); if (!v) { v = document.createElement('div'); v.id = 'famView'; document.body.appendChild(v); }
+    v.hidden = false; v.className = '';
+    v.innerHTML = `<div class="fw-bg"></div><div class="fw-card" role="dialog" aria-modal="true" aria-label="Join your family"><div class="fw-body"></div></div>`;
+    if (resume) famJoin(); else famInvite();
+  }
+  function famSwap(html, after) { // each step rises in, a beat apart, and settles with a little overshoot
+    const b = $('#famView .fw-body'); if (!b) return; b.classList.remove('in'); void b.offsetWidth; b.innerHTML = html; b.classList.add('in');
+    const v = $('#famView'); if (v) v.scrollTop = 0; if (after) after(b);
+  }
+  const famBadge = () => `<div class="fw-badge" style="--c:${esc(Fam.info.c || '#3f8f4f')}"><span>${esc(Fam.info.e || '🏡')}</span></div>`;
+  const famWho = () => Fam.info.by ? esc(Fam.info.by) : 'whoever sent it';
+  function famInvite() {
+    const i = Fam.info;
+    famSwap(`<div class="fw-pols" aria-hidden="true"><i></i><i></i><i></i></div>${famBadge()}<h2>You're invited!</h2>
+      <p class="fw-lead">${i.by ? `<b>${esc(i.by)}</b> invited you to join` : 'You are invited to join'} <b>${esc(i.g || 'a private family group')}</b> on Smokies Live.</p>
+      <p class="fw-sub">${svg('lock', 'xs')} A private place for family photos. Only family can see it.</p>
+      <button class="btn primary xl" data-fw="join">Join ${i.g ? esc(i.g) : 'the family'}</button>
+      <button class="fw-later" data-fw="later">Not now</button>`, b => {
+      b.querySelector('[data-fw="join"]').onclick = async e => { const bt = e.currentTarget; bt.disabled = true; await cloudReady; bt.disabled = false; if (!Cloud.on) return showToast('Could not reach Smokies Live. Check your internet and try again.'); signedIn() ? famJoin() : famEmail(); };
+      b.querySelector('[data-fw="later"]').onclick = () => { Store.set('joinCode', ''); famClose(); showToast('No problem. Tap the invite link again any time.'); };
+    });
+  }
+  function famEmail() {
+    famSwap(`${famBadge()}<div class="fw-step">Step 1 of 2</div><h2>Type your email</h2><p class="fw-sub">We'll email you a button to sign in. No password needed.</p><div class="es"></div><button class="fw-later" data-fw="back">Back</button>`, b => {
+      emailSteps(b.querySelector('.es'), { terms: false, onDone: famJoin, onCode: () => { b.querySelector('.fw-step').textContent = 'Step 2 of 2'; b.querySelectorAll('h2,.fw-sub').forEach(x => x.remove()); b.querySelector('[data-fw="back"]').hidden = true; } });
+      b.querySelector('[data-fw="back"]').onclick = famInvite;
+    });
+  }
+  async function famJoin() {
+    famSwap(`${famBadge()}<div class="fw-spin" aria-hidden="true"></div><h2>Joining…</h2>`);
+    await cloudReady;
+    let g = S.groups.find(x => x.invite_code && x.invite_code.toUpperCase() === Fam.code);
+    if (!g) {
+      const { data, error } = await Cloud.sb.rpc('join_group', { code: Fam.code });
+      if (error) {
+        return famSwap(`${famBadge()}<h2>That invite didn't work</h2><p class="fw-sub">${/code/i.test(error.message) ? `The link may be old. Ask ${famWho()} to send you a new one.` : 'Something went wrong. Check your internet and try again.'}</p><button class="btn primary xl" data-fw="retry">Try again</button><button class="fw-later" data-fw="later">Close</button>`,
+          b => { b.querySelector('[data-fw="retry"]').onclick = famJoin; b.querySelector('[data-fw="later"]').onclick = famClose; });
+      }
+      g = data;
+    }
+    Store.set('joinCode', ''); try { localStorage.removeItem('sl-joinInfo'); } catch (e) { }
+    await Cloud.loadMe(); await Cloud.loadGroups(); await Cloud.loadFeed();
+    Fam.g = S.groups.find(x => x.id === g.id) || g;
+    Fam.info = { ...Fam.info, g: Fam.g.name, e: Fam.g.emoji || Fam.info.e, c: Fam.g.color || Fam.info.c };
+    S.scope = Fam.g.id; Store.set('scope', Fam.g.id); setView('feed');
+    const me = S.me || {}; if (!me.name || (me.placeholder && me.name === me.handle)) famName(); else famEasy();
+  }
+  function famName() {
+    famSwap(`${famBadge()}<h2>What should the family call you?</h2><p class="fw-sub">Family will see this name on your photos and notes.</p>
+      <form class="pform"><input name="name" maxlength="40" placeholder="Grandma Betty" autocomplete="name" autocapitalize="words" aria-label="Your name" required><button class="btn primary xl">Save my name</button></form><button class="fw-later" data-fw="skip">Skip for now</button>`, b => {
+      const f = b.querySelector('form'); setTimeout(() => f.name.focus(), 350);
+      f.onsubmit = async e => {
+        e.preventDefault(); const n = f.name.value.trim(); if (!n) return; const bt = f.querySelector('button'); bt.disabled = true; bt.textContent = 'Saving…';
+        const { error } = await Cloud.sb.from('profiles').update({ name: n }).eq('id', Cloud.user.id);
+        if (error) { bt.disabled = false; bt.textContent = 'Save my name'; return showToast('Could not save. Try again.'); }
+        await Cloud.loadMe(); await Cloud.loadMembers(); await Cloud.loadFeed(); famEasy();
+      };
+      b.querySelector('[data-fw="skip"]').onclick = famEasy;
+    });
+  }
+  function famEasy() {
+    famSwap(`<h2>Bigger words and buttons?</h2><p class="fw-sub">Pick the size that's easiest to read. You can change it any time under More.</p>
+      <div class="fw-easy"><button data-easy="0" aria-pressed="${!Easy.on}"><span class="aa">Aa</span><b>Regular</b></button><button data-easy="1" aria-pressed="${Easy.on}"><span class="aa lg">Aa</span><b>Bigger</b></button></div>
+      <button class="btn primary xl" data-fw="next">Continue</button>`, b => {
+      b.querySelectorAll('[data-easy]').forEach(x => x.onclick = () => { Easy.set(x.dataset.easy === '1'); b.querySelectorAll('[data-easy]').forEach(y => y.setAttribute('aria-pressed', y === x)); bump(x); });
+      b.querySelector('[data-fw="next"]').onclick = famDone;
+    });
+  }
+  function famDone() {
+    const g = Fam.g || {};
+    famSwap(`<div class="fw-confetti" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>${famBadge()}<h2>Welcome to the family!</h2>
+      <ul class="fw-tips"><li><span class="fi">${svg('grid', 'sm')}</span><span><b>Tap any photo</b> to see it bigger, like it, or write a note.</span></li><li><span class="fi">${svg('camera', 'sm')}</span><span><b>Add a photo</b> to share one with ${esc(g.name || 'the family')}.</span></li></ul>
+      <button class="btn primary xl" data-fw="go">See the family photos</button>`, b => { b.querySelector('[data-fw="go"]').onclick = famClose; });
+  }
+  function famClose() {
+    const v = $('#famView'); if (!v || v.hidden) return; v.classList.add('out');
+    setTimeout(() => { v.hidden = true; v.innerHTML = ''; v.classList.remove('out'); }, 320);
+    if (S.view === 'feed') renderFeed();
+  }
+
   /* ---------- install as an app (home screen, full screen, works offline for the shell) ---------- */
   let installEvt = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1332,13 +1490,14 @@ const Social = (() => {
 
   /* ---------- start ---------- */
   async function init() {
+    Easy.load();
     await loadLocal(); S.scope = await Store.get('scope', 'public'); S.wall = await Store.get('wall', true);
     shell(); registerSW(); Vid.init();
     // the app opens on the feed; the map is one tap away (and finishes loading behind it)
     setView('feed');
     if (standalone()) document.body.classList.add('app');
     drawUserPins();
-    Cloud.init().then(() => { if (Cloud.on) { refresh(); pendingJoin(); Inbox.load().then(() => Inbox.listen()); } });
+    cloudReady = Cloud.init().then(() => { if (Cloud.on) { refresh(); pendingJoin(); Inbox.load().then(() => Inbox.listen()); } });
     document.addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (b) { e.preventDefault(); openMessages(); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && signedIn()) Inbox.load(); });
     window.addEventListener('hashchange', () => { // a tapped phone notification lands here while the app is open
@@ -1365,8 +1524,13 @@ const Social = (() => {
       S.news.filter(n => !before.has(n.id)).forEach(n => S.freshNews.add(n.id));
       if (S.view === 'feed' && $('#socialView').scrollTop < 120) renderFeed();
     });
-    if (h.startsWith('#join=')) { const code = h.slice(6).replace(/[^A-Za-z0-9]/g, '').toUpperCase(); Store.set('joinCode', code); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { setView('feed'); Cloud.on ? joinGroup(code) : showToast('Open the full site to join this group'); }, 3500); }
+    if (h.startsWith('#join=')) { // an invite link: a big, plain welcome instead of the usual first-time questions
+      const code = h.slice(6).replace(/[^A-Za-z0-9]/g, '').toUpperCase(), info = Fam.parse() || {};
+      Store.set('joinCode', code); try { localStorage.setItem('sl-joinInfo', JSON.stringify(info)); localStorage.setItem('sl-whoSkip', '1'); } catch (e) { }
+      history.replaceState(null, '', location.pathname + (info.g ? '' : location.search));
+      setTimeout(() => famOpen(code, info, false), 400);
+    }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { init, S, setView, openCreate, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone };
+  return { init, S, Easy, famOpen, setView, openCreate, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone };
 })();
