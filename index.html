@@ -3017,8 +3017,8 @@ const Live = (() => {
   let alertsAt = null, hereT = 0;
   function hereMoved() { // a new spot: fetch the alerts for it and redraw the feed
     clearTimeout(hereT); hereT = setTimeout(() => {
-      const h = here(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: h }));
-      if (!alertsAt || kmTo(alertsAt, h) > 3) safe(loadAlerts, 'alerts').then(render);
+      const h = here(), tell = () => window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() }));
+      tell(); if (!alertsAt || kmTo(alertsAt, h) > 3) safe(loadAlerts, 'alerts').then(() => { render(); tell(); });
     }, 400);
   }
   function setFix(c) { gps = { lat: c.latitude, lng: c.longitude, t: Date.now() }; hereMoved(); }
@@ -3033,7 +3033,11 @@ const Live = (() => {
     if (area === 'all') return true;
     const p = n && n.place; if (!p || p.lat == null) return false;
     const h = here(), co = /^(.+) County$/.exec(p.name || '');
-    if (co) return co[1] === h.county; // county-wide stories count for everyone in that county
+    if (co) { // county-wide stories count for everyone in that county, unless the headline is really about a town that is not near you
+      if (co[1] !== h.county) return false;
+      const named = TOWNS_CO.filter(t => new RegExp('\\b' + t[0] + '\\b', 'i').test(n.title || ''));
+      return !named.length || named.some(t => t[0] === h.n || kmTo(h, { lat: t[1], lng: t[2] }) <= NEWS_KM);
+    }
     return kmTo(h, p) <= NEWS_KM;
   }
   const alertHere = a => area === 'all' || !!a.here;
