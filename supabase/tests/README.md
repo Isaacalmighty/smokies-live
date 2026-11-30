@@ -29,3 +29,9 @@ Website notifications (update 8): the encryption and signing in send-push are ch
     NODE_PATH=<that folder>/node_modules node webpush_test.mjs
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
+
+Report and block (update 11), after the same setup as update 5 (with or without 10_friends.sql, in either order):
+
+    psql -d t -f ../11_report_block.sql -f report_block_test.sql
+
+Expected: every line marked "(want N)" shows N. A block hides both people's profiles, posts, comments, likes, messages and notifications from each other and stops new messages; 3 reports hide a post; reports keep a copy of what was said; only moderators can list or act on reports, and nobody can make themselves one; a ban hides everything the person made and stops them posting; Undo brings it back; group posts stay members-only.

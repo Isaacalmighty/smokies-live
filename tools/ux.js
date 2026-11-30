@@ -264,8 +264,10 @@ const UX = (() => {
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-hub="board"', '🏪', 'Local business board', 'Deals, open now, jobs, music')}${item('data-hub="events"', '🏈', 'Local events', 'Games, church, community')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>
+      <div class="uxsec"><div class="uxeyebrow">Safety</div><div data-safety-mod></div>${item('data-safety="blocked"', '🚫', 'Blocked people', 'See or unblock people you blocked')}${item('data-safety="rules"', '🛡️', 'Community rules', 'What\'s allowed, and how reports work')}</div>
       <div class="uxsec"><div class="uxeyebrow">App</div>${Social.standalone && Social.standalone() ? '' : item('data-install', '📲', 'Get the app', 'Add Smokies Live to your home screen')}${item('data-about', 'ℹ️', 'About the data', 'Where everything comes from')}</div>
       <p class="uxfine">Smokies Live · made in Sevier County</p></div>`;
+    if (window.Safety) Safety.fillMore(el);
   }
 
   /* ---------- Notifications: one master switch, then a switch for each kind ---------- */
