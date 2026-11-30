@@ -73,10 +73,12 @@
       return ses.access_token && (!ses.expires_at || ses.expires_at * 1000 > Date.now() + 30000) ? ses.access_token : null;
     } catch (e) { return null; }
   };
+  const prefs = () => { try { return JSON.parse(LS.get('smokies.notify.off') || '[]'); } catch (e) { return []; } };
   const saveToken = async token => {
     LS.set('smokies.push.token', token);
-    const where = (() => { try { const c = typeof map !== 'undefined' && map.getCenter(); return c ? { lng: +c.lng.toFixed(3), lat: +c.lat.toFixed(3) } : {}; } catch (e) { return {}; } })();
-    const body = { p_token: token, p_platform: platform, p_lng: where.lng ?? null, p_lat: where.lat ?? null, p_topics: ['alerts'] };
+    const where = (() => { try { const h = window.Live && Live.home(); return h && h.lat ? { lng: +(+h.lng).toFixed(3), lat: +(+h.lat).toFixed(3) } : {}; } catch (e) { return {}; } })(); // home town, for weather warnings
+    const off = prefs(), topics = [...(off.includes('alerts') ? [] : ['alerts']), ...off.filter(k => k !== 'alerts').map(k => 'no:' + k)];
+    const body = { p_token: token, p_platform: platform, p_lng: where.lng ?? null, p_lat: where.lat ?? null, p_topics: topics };
     const jwt = accessToken();
     try {
       const r = await fetch(SUPA.url + '/rest/v1/rpc/register_device', { method: 'POST', headers: { apikey: SUPA.key, Authorization: 'Bearer ' + (jwt || SUPA.key), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -108,6 +110,8 @@
   let nState = 'off';
   window.WebPush = {
     state: () => nState,
+    prefs,
+    setPrefs: off => { LS.set('smokies.notify.off', JSON.stringify(off)); const t = LS.get('smokies.push.token'); return t ? saveToken(t) : Promise.resolve(); },
     turnOn: () => nState === 'blocked'
       ? (banner('Notifications are blocked', 'Open your phone\'s Settings → Apps → Smokies Live → Notifications, and turn them on.', ['Got it', 'Close'], null), Promise.resolve(false))
       : ask(),

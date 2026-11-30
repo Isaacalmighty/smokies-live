@@ -15,6 +15,9 @@
   const toast = t => { try { window.__smokies.showToast(t); } catch (e) { } };
   const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 
+  // which kinds the person switched off (More → Notifications); the server reads them as 'no:<kind>' topics
+  const prefs = () => { try { return JSON.parse(LS.get('smokies.notify.off') || '[]'); } catch (e) { return []; } };
+  const topics = () => { const off = prefs(); return [...(off.includes('alerts') ? [] : ['alerts']), ...off.filter(k => k !== 'alerts').map(k => 'no:' + k)]; };
   let state = 'off'; // on | off | blocked | install (iPhone, not on the Home Screen yet) | unsupported
   const listeners = new Set(); const setState = s => { if (s !== state) { state = s; listeners.forEach(f => { try { f(s); } catch (e) { } }); } };
 
@@ -38,7 +41,7 @@
   const stamp = () => { const h = home(); return `${accessToken() ? 'user' : 'anon'}|${h.lng},${h.lat}`; };
   async function save(sub) {
     const h = home();
-    const r = await rpc('register_web_push', { p_sub: sub.toJSON(), p_lng: h.lng, p_lat: h.lat, p_topics: ['alerts'] });
+    const r = await rpc('register_web_push', { p_sub: sub.toJSON(), p_lng: h.lng, p_lat: h.lat, p_topics: topics() });
     if (!r.ok) throw new Error('save ' + r.status);
     LS.set('smokies.wp.saved', stamp()); LS.set('smokies.wp.at', String(Date.now()));
   }
@@ -135,7 +138,11 @@
   // tapping a notification while the app is already open: the service worker tells us where to go
   if (supported) navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.smokiesOpen; if (u && u.startsWith('#')) location.hash = u; });
 
-  window.WebPush = { state: () => state, turnOn, turnOff, onChange: f => listeners.add(f), check };
+  async function setPrefs(off) {
+    LS.set('smokies.notify.off', JSON.stringify(off));
+    try { const sub = await (await registration()).pushManager.getSubscription(); if (sub) await save(sub); } catch (e) { }
+  }
+  window.WebPush = { state: () => state, turnOn, turnOff, prefs, setPrefs, onChange: f => listeners.add(f), check };
   LS.set('smokies.wp.visits', String((+LS.get('smokies.wp.visits') || 0) + 1));
   setTimeout(check, 5000);
   setTimeout(maybeInvite, 45000);
