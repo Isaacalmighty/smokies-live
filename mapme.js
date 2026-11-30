@@ -45,7 +45,7 @@ const MapMe = (() => {
     b.onclick = () => {
       press(b);
       if (!Me.watch) return startLocate(true);
-      if (Me.pos) { if (Me.follow) { Me.follow = false; setState(); toast('Stopped following you'); return; } centerOnMe(); }
+      if (Me.pos) { if (Me.follow) { Me.follow = false; if (window.__smokies.stopOrbit) __smokies.stopOrbit(); setState(); toast('Stopped following you'); return; } centerOnMe(); }
       else Me.wantCenter = true;
     };
     document.body.appendChild(b);
@@ -71,7 +71,7 @@ const MapMe = (() => {
     const prev = Me.pos; Me.pos = { ...ll, acc: c.accuracy || 50, heading: c.heading, speed: c.speed, t: Date.now() };
     drawMe(prev);
     if (Me.wantCenter) { Me.wantCenter = false; if (inMap(ll)) centerOnMe(); else toast('You are outside the map area right now. Your dot will show up when you are in the region.'); }
-    else if (Me.follow && onMap() && !map.isMoving()) map.easeTo({ center: [ll.lng, ll.lat], duration: 900, easing: easeOut, essential: true });
+    else if (Me.follow && onMap() && !map.isMoving() && !window.__smokies.spinning) map.easeTo({ center: [ll.lng, ll.lat], duration: 900, easing: easeOut, essential: true });
     setState();
     Fam.myMove();
     Brief.chip();
@@ -112,8 +112,13 @@ const MapMe = (() => {
     if (window.__smokies.stopOrbit) __smokies.stopOrbit();
     const z = Math.max(map.getZoom(), 14.6), far = km(map.getCenter(), P) > 30;
     // anticipation: a short settle back, then a smooth glide that lands softly
-    map.flyTo({ center: [P.lng, P.lat], zoom: z, pitch: Math.min(map.getPitch(), 55), bearing: map.getBearing(), duration: reduce ? 0 : far ? 2600 : 1400, curve: 1.42, easing: easeInOut, essential: true });
-    map.once('moveend', () => { Me.follow = true; setState(); const el = Me.marker && Me.marker.getElement(); if (el) { el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); } });
+    // lands a little lower and more tilted than before, so the hover spin that follows has some drama
+    map.flyTo({ center: [P.lng, P.lat], zoom: z, pitch: Math.max(56, Math.min(map.getPitch(), 64)), bearing: map.getBearing(), duration: reduce ? 0 : far ? 2600 : 1400, curve: 1.42, easing: easeInOut, essential: true });
+    map.once('moveend', () => {
+      Me.follow = true; setState(); const el = Me.marker && Me.marker.getElement(); if (el) { el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); }
+      // then hover over you and slowly circle, keeping you centered if you are on the move
+      if (window.__smokies.hoverSpin) __smokies.hoverSpin(() => Me.pos);
+    });
   }
 
   /* =====================================================================
