@@ -246,6 +246,8 @@ const Social = (() => {
     };
   }
   window.addEventListener('smokies:here', () => { fiAt = 0; if (S.view === 'feed' && S.scope === 'public') renderFeed(); });
+  // fresh news and alerts just arrived: redraw the feed, unless the person is already scrolling through it
+  window.addEventListener('smokies:feeds', () => { fiAt = 0; const sv = $('#socialView'); if (S.view === 'feed' && S.scope === 'public' && (!sv || sv.scrollTop < 120 || !document.querySelector('#feed .post'))) renderFeed(); });
   function allNews() { // stories from the 5-minute collector, plus the backup feed, one post per story
     const out = new Map();
     (S.news || []).forEach(n => out.set(nkey(n.title), { ...n, source: outletName(n.source) }));
@@ -509,7 +511,7 @@ const Social = (() => {
     v.querySelector('[data-x]').onclick = closeStory;
     v.querySelector('.tap.l').onclick = () => k > 0 ? openStory(i, k - 1) : openStory(Math.max(0, i - 1), 0);
     v.querySelector('.tap.r').onclick = () => openStory(i, k + 1);
-    const go = v.querySelector('[data-go]'); if (go) go.onclick = () => { closeStory(); setView('map'); stopOrbit(); map.flyTo({ ...(sl.fly || { center: [sl.place.lng, sl.place.lat], zoom: 14, pitch: 62 }), duration: 3000, curve: 1.5, easing: easeInOut, essential: true }); };
+    const go = v.querySelector('[data-go]'); if (go) go.onclick = () => { closeStory(); setView('map'); whenMap().then(() => { stopOrbit(); map.flyTo({ ...(sl.fly || { center: [sl.place.lng, sl.place.lat], zoom: 14, pitch: 62 }), duration: 3000, curve: 1.5, easing: easeInOut, essential: true }); }); };
     // swipe down to close
     let y0 = null; v.ontouchstart = e => y0 = e.touches[0].clientY; v.ontouchend = e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) closeStory(); y0 = null; };
     clearTimeout(storyT);
@@ -563,7 +565,7 @@ const Social = (() => {
     S.view = v; document.body.dataset.view = v; if (window.UX) UX.closeSheet();
     document.querySelectorAll('#tabbar button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v));
     const sv = $('#socialView');
-    if (v === 'map') { sv.classList.add('out'); setTimeout(() => { if (S.view === 'map') { sv.hidden = true; sv.classList.remove('out'); } }, 300); return; }
+    if (v === 'map') { if (window.__startMap) __startMap(); sv.classList.add('out'); setTimeout(() => { if (S.view === 'map') { sv.hidden = true; sv.classList.remove('out'); } }, 300); return; }
     sv.hidden = false; sv.classList.remove('out');
     ['feed', 'activity', 'profile', 'today', 'more'].forEach(k => $('#sv-' + k).hidden = k !== v);
     if (v === 'feed') renderFeed(); if (v === 'activity') renderActivity(); if (v === 'profile') renderProfile();
@@ -762,8 +764,10 @@ const Social = (() => {
   }
   function showOnMap(p) {
     setView('map');
-    if (p.refK) { Live.focus(p.refK, p.refI); return; }
-    if (p.place) { stopOrbit(); map.flyTo({ center: [p.place.lng, p.place.lat], zoom: 15.2, pitch: 62, duration: 2800, curve: 1.4, easing: easeInOut, essential: true }); setTimeout(() => focusPin(p.ref && p.ref.id), 2900); }
+    whenMap().then(() => { // the map may still be starting if this is tapped right after the app opens
+      if (p.refK) { Live.focus(p.refK, p.refI); return; }
+      if (p.place) { stopOrbit(); map.flyTo({ center: [p.place.lng, p.place.lat], zoom: 15.2, pitch: 62, duration: 2800, curve: 1.4, easing: easeInOut, essential: true }); setTimeout(() => focusPin(p.ref && p.ref.id), 2900); }
+    });
   }
   function sheet(html, onReady) {
     const s = $('#sheetView'); s.hidden = false; s.innerHTML = `<div class="scrim" data-x></div><div class="sheet"><i class="grab"></i>${html}</div>`;
@@ -813,7 +817,7 @@ const Social = (() => {
   const TAGS = ['Sighting', 'Wildlife', 'Trail', 'Weather', 'Traffic', 'Event', 'Food', 'View'];
   let draft = null;
   function openCreate(mode = 'post', cat = null) {
-    const c = map.getCenter();
+    const c = typeof map !== 'undefined' && map ? map.getCenter() : Live.here();
     draft = { mode, cat, img: null, caption: '', tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
     const v = $('#createView'); v.hidden = false; v.classList.remove('out');
     v.innerHTML = `<div class="cbox"><header><button class="ib" data-x aria-label="Close">${svg('close')}</button><div class="seg" role="tablist"><button data-mode="post">Post</button><button data-mode="report">Report</button><i></i></div><button class="link" data-share disabled>Share</button></header>
@@ -909,7 +913,7 @@ const Social = (() => {
     return out.sort((x, y) => x[0] - y[0]).slice(0, 8).map(x => x[1]);
   }
   function pickPlace(start, title) {
-    return new Promise(resolve => {
+    return whenMap().then(() => new Promise(resolve => {
       const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
       document.body.classList.add('picking'); stopOrbit();
       const v = document.createElement('div'); v.id = 'pickView';
@@ -944,7 +948,7 @@ const Social = (() => {
       lock = start && start.name && !/°N/.test(start.name) ? { ...start } : null;
       map.flyTo({ center: [start.lng, start.lat], zoom: Math.max(15, Math.min(17, map.getZoom() + 2)), pitch: 30, bearing: map.getBearing(), duration: 1100, essential: true });
       label(); placesReady();
-    });
+    }));
   }
   function clearVideo() { if (!draft) return; if (draft.prep) draft.prep.ctl.stop = true; if (draft.video) URL.revokeObjectURL(draft.video.url); draft.prep = null; draft.video = null; }
   function closeCreate() { clearVideo(); const v = $('#createView'); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 280); }
@@ -1086,6 +1090,7 @@ const Social = (() => {
 
   /* ---------- your posts as round photo pins on the map ---------- */
   function drawUserPins() {
+    if (typeof map === 'undefined' || !map) return; // the map starts after the feed is up; it draws these once it loads
     S.pins.forEach(m => m.remove()); S.pins = [];
     const mine = r => !!(Cloud.user && r.user_id === Cloud.user.id);
     [...S.remote.map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), grp: !!r.group_id, caption: r.caption, tag: r.tag, t: r.created_at, mine: mine(r), place: r.lng != null ? { lng: r.lng, lat: r.lat } : null, fid: 's' + r.id })), ...S.posts.map(p => ({ ...p, mine: true, fid: 'u' + p.id }))].forEach(p => {

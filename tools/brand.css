@@ -164,3 +164,8 @@ body:not([data-view="map"]):not(.picking) :is(#map,#stars,.maplibregl-marker){vi
 #rail .group.sl-folded>.eyebrow[data-fold]::after{rotate:-45deg;translate:-2px 0}
 #rail .group>.eyebrow[data-fold]:hover{color:var(--ink-dim)}
 #rail .group.sl-folded>:not(.eyebrow){display:none!important}
+/* open fast: a short fade, and no intro at all after the first open */
+#loader{transition:opacity .45s var(--ease-io)}
+#loader.quick{transition-duration:.22s}
+#loader.quick::before,#loader.quick::after,#loader.quick *{animation:none!important}
+#loader.quick h2,#loader.quick p{opacity:1;translate:none}

@@ -23,7 +23,9 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load without holding up the first screen (the text shows in the phone's font for a moment, then swaps) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: full-bleed 3D map; dark spruce-glass instrument panels float at the edges; one ember accent for action. */
 :root{
@@ -176,6 +178,11 @@ button{font:inherit;color:inherit}
 
 #loader{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(100% 80% at 50% 30%,#22332b,#0d1411);transition:opacity 1.1s var(--ease-io)}
 #loader.done{opacity:0;pointer-events:none}
+#mapWait{position:fixed;left:50%;top:45%;white-space:nowrap;translate:-50% -50%;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(14,22,18,.86);color:#e9efe9;font:600 14px/1.2 Barlow,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .35s}
+#mapWait i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#f2a65a;animation:mwspin .9s linear infinite}
+#mapWait.out{opacity:0}
+body:not([data-view="map"]) #mapWait{display:none}
+@keyframes mwspin{to{rotate:360deg}}
 #loader .inner{text-align:center}
 #loader h2{font-family:var(--font-display);font-size:40px;margin:16px 0 4px;letter-spacing:.02em}
 #loader p{color:var(--ink-dim);margin:0;font-size:14px}
@@ -1349,6 +1356,11 @@ body:not([data-view="map"]):not(.picking) :is(#map,#stars,.maplibregl-marker){vi
 #rail .group.sl-folded>.eyebrow[data-fold]::after{rotate:-45deg;translate:-2px 0}
 #rail .group>.eyebrow[data-fold]:hover{color:var(--ink-dim)}
 #rail .group.sl-folded>:not(.eyebrow){display:none!important}
+/* open fast: a short fade, and no intro at all after the first open */
+#loader{transition:opacity .45s var(--ease-io)}
+#loader.quick{transition-duration:.22s}
+#loader.quick::before,#loader.quick::after,#loader.quick *{animation:none!important}
+#loader.quick h2,#loader.quick p{opacity:1;translate:none}
 /* BRAND-CSS-END */
 /* UX-CSS-BEGIN */
 /* ---------- UX shell: clean map, one Show-on-map button, Today, Share, More ---------- */
@@ -1565,7 +1577,7 @@ body.ux .lmk-in>span{border-width:2.5px;box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 
       <path d="M4 70 L48 62 L100 66 L150 60 L216 66" stroke="#9cc0e0" stroke-width="1.5" opacity=".4"/>
     </svg>
     <h2>Smokies Live</h2>
-    <p id="loadMsg">Loading terrain and satellite imagery…</p>
+    <p id="loadMsg">Getting the latest from the mountains…</p>
   </div>
 </div>
 
@@ -1628,6 +1640,9 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
   function intro() {
     const L = document.getElementById('loader'); if (!L) return;
     const msg = document.getElementById('loadMsg');
+    // after the first open the intro is skipped: the app should feel like it was already open
+    let quick = false; try { quick = localStorage.getItem('sl-opened') === '1'; } catch (e) { }
+    if (quick) L.classList.add('quick');
     const inner = L.querySelector('.inner');
     inner.innerHTML = `<div class="slintro">${mark(132, { anim: !reduce })}</div><h2>${wordmark()}</h2><div class="sltrail"><i></i></div>`;
     if (msg) inner.appendChild(msg);
@@ -1638,9 +1653,10 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
     const mo = new MutationObserver(() => {
       if (!L.classList.contains('done')) return;
       mo.disconnect(); clearInterval(tick); bar.style.transform = 'scaleX(1)';
+      try { localStorage.setItem('sl-opened', '1'); } catch (e) { }
       // once it has faded out, take it off the page: its fog and contour loops kept the phone redrawing an invisible screen forever
-      setTimeout(() => { L.style.display = 'none'; }, 1300);
-      flyHome(inner.querySelector('.slintro svg'));
+      setTimeout(() => { L.style.display = 'none'; }, quick ? 260 : 600);
+      if (!quick) flyHome(inner.querySelector('.slintro svg'));
       document.body.classList.add('sl-revealed');
     });
     mo.observe(L, { attributes: true, attributeFilter: ['class'] });
@@ -1901,7 +1917,6 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1915,8 +1930,10 @@ const PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, s
 // Map pins are always drawn solid. MapLibre's own "fade pins behind mountains" check reads pixels back from the
 // GPU for every pin, ten times a second each. Each read makes the phone wait for the GPU to finish the whole frame,
 // so with twenty pins on screen the map stalls hundreds of times a second however fast the phone is. Skip it.
-if (maplibregl.Marker && maplibregl.Marker.prototype._updateOpacity) {
-  maplibregl.Marker.prototype._updateOpacity = function () { const o = this._opacity ?? '1'; if (this._element.style.opacity !== String(o)) this._element.style.opacity = o; };
+function patchMarkers() {
+  if (maplibregl.Marker && maplibregl.Marker.prototype._updateOpacity) {
+    maplibregl.Marker.prototype._updateOpacity = function () { const o = this._opacity ?? '1'; if (this._element.style.opacity !== String(o)) this._element.style.opacity = o; };
+  }
 }
 
 /* ---------- pack loader: tiles are bundled into small binary packs ---------- */
@@ -1947,7 +1964,7 @@ async function getTile(layer, z, x, y) {
   if (!e) return null;
   return p.buf.slice(p.start + e[0], p.start + e[0] + e[1]);
 }
-maplibregl.addProtocol('pk', async (params) => {
+function addPackProtocol() { maplibregl.addProtocol('pk', async (params) => {
   const m = params.url.match(/^pk:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/);
   const [, layer, z, x, y] = m;
   let data = await getTile(layer, +z, +x, +y);
@@ -1957,7 +1974,7 @@ maplibregl.addProtocol('pk', async (params) => {
     throw new Error('no tile');
   }
   return { data };
-});
+}); }
 // Outside the high-detail area, build a terrain tile by smoothly upsampling the nearest coarser tile.
 // The pixel work runs in a background worker so panning never waits on it, and finished tiles are kept.
 const SYNTH_SRC = `self.onmessage = async e => {
@@ -2072,7 +2089,41 @@ const START = { center: [-83.36, 35.58], zoom: 9.35, pitch: 58, bearing: -18 };
 const INTRO = { center: [-83.43, 35.62], zoom: 10.2, pitch: 66, bearing: 12 };
 
 setTimeout(() => $('#loader').classList.add('done'), 14000);
-fetch(BASE + 'manifest.json').then(r => r.json()).catch(() => ({})).then(m => { manifest = m; init(); });
+/* Open like a phone app: the feed comes first. The map library (the biggest download) and the 3D map start
+   only once the feed is on screen and the phone is idle, or right away if someone taps the Map tab. */
+const MAPLIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js';
+let mapStarted = false, mapReadyRes;
+const mapReady = new Promise(r => { mapReadyRes = r; });
+function startMap() {
+  if (mapStarted) return; mapStarted = true;
+  const lib = window.maplibregl ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = MAPLIB; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  const man = fetch(BASE + 'manifest.json').then(r => r.json()).catch(() => ({}));
+  Promise.all([lib, man]).then(([, m]) => { manifest = m; patchMarkers(); addPackProtocol(); init(); })
+    .catch(() => { mapStarted = false; setTimeout(startMap, 4000); }); // offline or the library didn't arrive: try again
+}
+function whenMap() { startMap(); return mapReady; }
+function bootFeed() {
+  Live.boot(); // last-seen news and alerts from this phone, then fresh ones
+  const lift = () => { const L = $('#loader'); if (L && !L.classList.contains('done')) { L.classList.add('done'); window.dispatchEvent(new CustomEvent('smokies:ready')); } };
+  const go = () => {
+    lift();
+    if (document.body.dataset.view === 'map') return startMap();
+    // let the feed paint and settle first, then build the map behind it
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+    setTimeout(() => idle(startMap, { timeout: 2500 }), 700);
+  };
+  Social.init().then(() => {
+    // first open on this phone: show the feed as soon as it has posts (or after 2.5 s); later opens: show it now
+    if (document.querySelector('#feed .post') || document.body.dataset.view !== 'feed') return go();
+    let n = 0; const t = setInterval(() => { if (document.querySelector('#feed .post') || ++n > 25) { clearInterval(t); go(); } }, 100);
+  }, e => { console.error('[feed]', e); go(); });
+}
+let mapIsReady = false; mapReady.then(() => { mapIsReady = true; const w = $('#mapWait'); if (w) { w.classList.add('out'); setTimeout(() => w.remove(), 400); } });
+// tapped Map before it finished starting: a small note instead of an empty screen
+window.__startMap = () => {
+  startMap(); if (mapIsReady || $('#mapWait')) return;
+  const w = document.createElement('div'); w.id = 'mapWait'; w.setAttribute('role', 'status'); w.innerHTML = '<i></i>Loading the 3D map…'; document.body.appendChild(w);
+};
 
 function init() {
   // only today's season imagery downloads at start
@@ -2089,9 +2140,8 @@ function init() {
     setSeason(seasonForDate(), false); $('#seasonRange').value = seasonVal;
     goLive(false);
     Live.init();
-    Social.init();
-    // the feed doesn't need map tiles, so lift the loader now instead of waiting for the map to finish drawing
-    setTimeout(() => { if (document.body.dataset.view && document.body.dataset.view !== 'map') $('#loader').classList.add('done'); }, 400);
+    Social.drawUserPins();
+    mapReadyRes();
     map.on('move', () => { if (!skyRaf) skyRaf = requestAnimationFrame(() => { skyRaf = 0; drawSkyCanvas(); }); });
     map.on('moveend', throttle(() => applySky(), 2000));
     let shown = false;
@@ -3183,16 +3233,20 @@ const Live = (() => {
     }
     const uniq = new Map(); [...seen.values()].forEach(f => { const p = f.properties; const k = p.event + '|' + (p.ends || p.expires); if (!uniq.has(k)) uniq.set(k, p); });
     uniq.forEach((p, k) => { p.here = mineKeys ? mineKeys.has(k) : true; }); // if we could not check your spot, show everything rather than hide a warning
-    alertsAt = me;
+    alertsAt = me; st.updated.alerts = Date.now();
     st.alerts = [...uniq.values()].sort((a, b) => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4) - ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[b.severity] ?? 4));
-    const src = map.getSource('alerts'); const fc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
+    st.alertFc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
+    alertBar(); drawAlertLayer();
+  }
+  function drawAlertLayer() { // the outlines on the map, once the map is up (the feed gets alerts before it)
+    const fc = st.alertFc; if (!attached || !fc) return;
+    const src = map.getSource('alerts');
     if (src) src.setData(fc);
     else {
       map.addSource('alerts', { type: 'geojson', data: fc });
       map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff3b30', '#ff9f0a'], 'fill-opacity': 0.08 } }, 'park-glow');
       map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts', paint: { 'line-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff5a4f', '#ffb340'], 'line-width': 2.2, 'line-blur': 1.5, 'line-opacity': 0.9 } }, 'park-glow');
     }
-    alertBar();
   }
   function alertBar() { // the strip on the map: only the alerts for where you are
     const bar = $('#alertBar'); if (!bar) return; const mine = st.alerts.filter(alertHere);
@@ -3298,10 +3352,34 @@ const Live = (() => {
 
   /* ---------- schedule ---------- */
   async function safe(fn, name) { try { await fn(); return true; } catch (e) { console.info('[live]', name, e && e.message); return false; } }
-  async function refreshFast() { await Promise.all([safe(loadAlerts, 'alerts'), safe(loadGauges, 'gauges')]); drawPins(); render(); }
-  async function refreshSlow() { await Promise.all([safe(loadWeather, 'weather'), safe(loadFeeds, 'feeds'), st.on.radar ? safe(loadRadar, 'radar') : null]); counts(); drawPins(); render(); }
+  async function refreshFast() { await Promise.all([safe(loadAlerts, 'alerts'), safe(loadGauges, 'gauges')]); drawPins(); render(); saveCache(); }
+  async function refreshSlow() { await Promise.all([safe(loadWeather, 'weather'), safe(loadFeeds, 'feeds'), st.on.radar ? safe(loadRadar, 'radar') : null]); counts(); drawPins(); render(); saveCache(); }
+
+  /* ---------- open instantly: the feed shows the last news, alerts and weather this phone saw, then refreshes ---------- */
+  const CACHE = 'sl-live-cache';
+  function saveCache() {
+    if (!st.news.length && !st.events.length) return;
+    try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), news: st.news, events: st.events, traffic: st.traffic, fires: st.fires, alerts: st.alerts, alertsT: st.updated.alerts || 0, wx: st.wx, wxT: st.updated.wx || null, gauges: st.gauges })); } catch (e) { }
+  }
+  function restoreCache() {
+    let c; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { } if (!c || !c.t || Date.now() - c.t > 3 * 864e5) return false;
+    st.news = c.news || []; st.events = c.events || []; st.traffic = c.traffic || st.traffic; st.fires = c.fires || []; st.gauges = c.gauges || [];
+    // a warning is only shown again if it is recent and has not run out; the fresh check replaces it within seconds anyway
+    if (Date.now() - (c.alertsT || 0) < 3 * 3600e3) st.alerts = (c.alerts || []).filter(a => !(a.ends || a.expires) || new Date(a.ends || a.expires) > Date.now());
+    if (c.wx && c.wxT && Date.now() - new Date(c.wxT) < 3 * 3600e3) { st.wx = c.wx; st.updated.wx = c.wxT; }
+    return true;
+  }
+  const tellFeed = () => window.dispatchEvent(new CustomEvent('smokies:feeds'));
+  let booted = 0, attached = false;
+  function boot() { // runs before the map exists: only what the feed needs
+    if (booted) return; booted = Date.now();
+    restoreCache();
+    safe(loadFeeds, 'feeds').then(ok => { if (ok) { saveCache(); tellFeed(); } });
+    safe(loadAlerts, 'alerts').then(ok => { if (ok) { saveCache(); tellFeed(); } });
+  }
   async function init() {
-    buildUI();
+    boot(); attached = true;
+    buildUI(); if (st.wx) chip(); drawAlertLayer();
     map.on('moveend', () => { if (st.grid) Rain.update(st.grid, st.wx); declutter(); });
     map.on('move', throttle(declutter, 140));
     const stamp = document.createElement('div'); stamp.id = 'radarStamp'; stamp.className = 'panel'; stamp.hidden = true; document.body.appendChild(stamp);
@@ -3330,7 +3408,7 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
+  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
 })();
 /* LIVE-END */
 window.Live = Live;
@@ -3583,6 +3661,8 @@ const Social = (() => {
     };
   }
   window.addEventListener('smokies:here', () => { fiAt = 0; if (S.view === 'feed' && S.scope === 'public') renderFeed(); });
+  // fresh news and alerts just arrived: redraw the feed, unless the person is already scrolling through it
+  window.addEventListener('smokies:feeds', () => { fiAt = 0; const sv = $('#socialView'); if (S.view === 'feed' && S.scope === 'public' && (!sv || sv.scrollTop < 120 || !document.querySelector('#feed .post'))) renderFeed(); });
   function allNews() { // stories from the 5-minute collector, plus the backup feed, one post per story
     const out = new Map();
     (S.news || []).forEach(n => out.set(nkey(n.title), { ...n, source: outletName(n.source) }));
@@ -3846,7 +3926,7 @@ const Social = (() => {
     v.querySelector('[data-x]').onclick = closeStory;
     v.querySelector('.tap.l').onclick = () => k > 0 ? openStory(i, k - 1) : openStory(Math.max(0, i - 1), 0);
     v.querySelector('.tap.r').onclick = () => openStory(i, k + 1);
-    const go = v.querySelector('[data-go]'); if (go) go.onclick = () => { closeStory(); setView('map'); stopOrbit(); map.flyTo({ ...(sl.fly || { center: [sl.place.lng, sl.place.lat], zoom: 14, pitch: 62 }), duration: 3000, curve: 1.5, easing: easeInOut, essential: true }); };
+    const go = v.querySelector('[data-go]'); if (go) go.onclick = () => { closeStory(); setView('map'); whenMap().then(() => { stopOrbit(); map.flyTo({ ...(sl.fly || { center: [sl.place.lng, sl.place.lat], zoom: 14, pitch: 62 }), duration: 3000, curve: 1.5, easing: easeInOut, essential: true }); }); };
     // swipe down to close
     let y0 = null; v.ontouchstart = e => y0 = e.touches[0].clientY; v.ontouchend = e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) closeStory(); y0 = null; };
     clearTimeout(storyT);
@@ -3900,7 +3980,7 @@ const Social = (() => {
     S.view = v; document.body.dataset.view = v; if (window.UX) UX.closeSheet();
     document.querySelectorAll('#tabbar button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v));
     const sv = $('#socialView');
-    if (v === 'map') { sv.classList.add('out'); setTimeout(() => { if (S.view === 'map') { sv.hidden = true; sv.classList.remove('out'); } }, 300); return; }
+    if (v === 'map') { if (window.__startMap) __startMap(); sv.classList.add('out'); setTimeout(() => { if (S.view === 'map') { sv.hidden = true; sv.classList.remove('out'); } }, 300); return; }
     sv.hidden = false; sv.classList.remove('out');
     ['feed', 'activity', 'profile', 'today', 'more'].forEach(k => $('#sv-' + k).hidden = k !== v);
     if (v === 'feed') renderFeed(); if (v === 'activity') renderActivity(); if (v === 'profile') renderProfile();
@@ -4099,8 +4179,10 @@ const Social = (() => {
   }
   function showOnMap(p) {
     setView('map');
-    if (p.refK) { Live.focus(p.refK, p.refI); return; }
-    if (p.place) { stopOrbit(); map.flyTo({ center: [p.place.lng, p.place.lat], zoom: 15.2, pitch: 62, duration: 2800, curve: 1.4, easing: easeInOut, essential: true }); setTimeout(() => focusPin(p.ref && p.ref.id), 2900); }
+    whenMap().then(() => { // the map may still be starting if this is tapped right after the app opens
+      if (p.refK) { Live.focus(p.refK, p.refI); return; }
+      if (p.place) { stopOrbit(); map.flyTo({ center: [p.place.lng, p.place.lat], zoom: 15.2, pitch: 62, duration: 2800, curve: 1.4, easing: easeInOut, essential: true }); setTimeout(() => focusPin(p.ref && p.ref.id), 2900); }
+    });
   }
   function sheet(html, onReady) {
     const s = $('#sheetView'); s.hidden = false; s.innerHTML = `<div class="scrim" data-x></div><div class="sheet"><i class="grab"></i>${html}</div>`;
@@ -4150,7 +4232,7 @@ const Social = (() => {
   const TAGS = ['Sighting', 'Wildlife', 'Trail', 'Weather', 'Traffic', 'Event', 'Food', 'View'];
   let draft = null;
   function openCreate(mode = 'post', cat = null) {
-    const c = map.getCenter();
+    const c = typeof map !== 'undefined' && map ? map.getCenter() : Live.here();
     draft = { mode, cat, img: null, caption: '', tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
     const v = $('#createView'); v.hidden = false; v.classList.remove('out');
     v.innerHTML = `<div class="cbox"><header><button class="ib" data-x aria-label="Close">${svg('close')}</button><div class="seg" role="tablist"><button data-mode="post">Post</button><button data-mode="report">Report</button><i></i></div><button class="link" data-share disabled>Share</button></header>
@@ -4246,7 +4328,7 @@ const Social = (() => {
     return out.sort((x, y) => x[0] - y[0]).slice(0, 8).map(x => x[1]);
   }
   function pickPlace(start, title) {
-    return new Promise(resolve => {
+    return whenMap().then(() => new Promise(resolve => {
       const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
       document.body.classList.add('picking'); stopOrbit();
       const v = document.createElement('div'); v.id = 'pickView';
@@ -4281,7 +4363,7 @@ const Social = (() => {
       lock = start && start.name && !/°N/.test(start.name) ? { ...start } : null;
       map.flyTo({ center: [start.lng, start.lat], zoom: Math.max(15, Math.min(17, map.getZoom() + 2)), pitch: 30, bearing: map.getBearing(), duration: 1100, essential: true });
       label(); placesReady();
-    });
+    }));
   }
   function clearVideo() { if (!draft) return; if (draft.prep) draft.prep.ctl.stop = true; if (draft.video) URL.revokeObjectURL(draft.video.url); draft.prep = null; draft.video = null; }
   function closeCreate() { clearVideo(); const v = $('#createView'); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 280); }
@@ -4423,6 +4505,7 @@ const Social = (() => {
 
   /* ---------- your posts as round photo pins on the map ---------- */
   function drawUserPins() {
+    if (typeof map === 'undefined' || !map) return; // the map starts after the feed is up; it draws these once it loads
     S.pins.forEach(m => m.remove()); S.pins = [];
     const mine = r => !!(Cloud.user && r.user_id === Cloud.user.id);
     [...S.remote.map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), grp: !!r.group_id, caption: r.caption, tag: r.tag, t: r.created_at, mine: mine(r), place: r.lng != null ? { lng: r.lng, lat: r.lat } : null, fid: 's' + r.id })), ...S.posts.map(p => ({ ...p, mine: true, fid: 'u' + p.id }))].forEach(p => {
@@ -4899,6 +4982,7 @@ const Social = (() => {
 /* SOCIAL-END */
 window.Social = Social;
 window.__smokies = { get map() { return map; }, getTile, synthTerrain, packName, fly, setSeason, applyNight, applySky, sky, goLive, grandTour, stopOrbit, hoverSpin, get spinning() { return spinning; }, cinematic, easeInOut, showToast, setFloodTint, BASE, EXAG, M2FT, BOUNDS, get nightOn() { return nightOn; }, seasonId: () => SEASONS[Math.round(seasonVal)].id };
+bootFeed();
 })();
 </script>
 

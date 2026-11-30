@@ -55,6 +55,9 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
   function intro() {
     const L = document.getElementById('loader'); if (!L) return;
     const msg = document.getElementById('loadMsg');
+    // after the first open the intro is skipped: the app should feel like it was already open
+    let quick = false; try { quick = localStorage.getItem('sl-opened') === '1'; } catch (e) { }
+    if (quick) L.classList.add('quick');
     const inner = L.querySelector('.inner');
     inner.innerHTML = `<div class="slintro">${mark(132, { anim: !reduce })}</div><h2>${wordmark()}</h2><div class="sltrail"><i></i></div>`;
     if (msg) inner.appendChild(msg);
@@ -65,9 +68,10 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
     const mo = new MutationObserver(() => {
       if (!L.classList.contains('done')) return;
       mo.disconnect(); clearInterval(tick); bar.style.transform = 'scaleX(1)';
+      try { localStorage.setItem('sl-opened', '1'); } catch (e) { }
       // once it has faded out, take it off the page: its fog and contour loops kept the phone redrawing an invisible screen forever
-      setTimeout(() => { L.style.display = 'none'; }, 1300);
-      flyHome(inner.querySelector('.slintro svg'));
+      setTimeout(() => { L.style.display = 'none'; }, quick ? 260 : 600);
+      if (!quick) flyHome(inner.querySelector('.slintro svg'));
       document.body.classList.add('sl-revealed');
     });
     mo.observe(L, { attributes: true, attributeFilter: ['class'] });
