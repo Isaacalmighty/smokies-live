@@ -5,7 +5,7 @@
    device-only store can be swapped for a shared backend later.
    ===================================================================== */
 const Social = (() => {
-  const SITE = 'https://isaacalmighty.github.io/smokies-live/';
+  const SITE = 'https://smokieslive.tech/';
   // Supabase project (public URL and anon key; data is protected by row-level security). Empty = device-only mode.
   const SUPA = { url: 'https://uamuqhkpbszogmdusfqr.supabase.co', key: 'sb_publishable_Y0fiNms2M0TI1Ph_ITWk0Q_hk2TS848' };
   const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js';

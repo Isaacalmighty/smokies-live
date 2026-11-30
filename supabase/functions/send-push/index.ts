@@ -21,7 +21,7 @@ import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'));
-const SITE = env('SITE_URL') || 'https://isaacalmighty.github.io/smokies-live/';
+const SITE = env('SITE_URL') || 'https://smokieslive.tech/';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization, apikey, x-client-info', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'content-type': 'application/json' } });
 

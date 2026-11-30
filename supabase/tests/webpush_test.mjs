@@ -17,7 +17,7 @@ const auth = crypto.randomBytes(16);
 const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc123', keys: { p256dh: M.b64u(ua.getPublicKey()), auth: M.b64u(auth) } };
 const jwk = await M.newVapidJwk(); const v = await M.vapidFromJwk(jwk);
 const msg = { title: 'Flash Flood Warning for your area', body: 'Until Mon 6:00 PM. Move to higher ground now. ✓ ünïcode', url: '#today' };
-const q = await M.webPushRequest(sub, msg, v, 'https://isaacalmighty.github.io/smokies-live/', true);
+const q = await M.webPushRequest(sub, msg, v, 'https://smokieslive.tech/', true);
 const body = Buffer.from(q.init.body);
 const plain = ece.decrypt(body, { version: 'aes128gcm', privateKey: ua, authSecret: auth });
 check(JSON.stringify(JSON.parse(plain.toString('utf8'))) === JSON.stringify(msg), 'http_ece decrypts the message exactly');

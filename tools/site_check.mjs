@@ -1,7 +1,7 @@
 // Loads the live site in headless Chromium and saves screenshots plus console errors.
 import { chromium } from 'playwright';
 import fs from 'fs';
-const URL = process.env.SITE || 'https://isaacalmighty.github.io/smokies-live/';
+const URL = process.env.SITE || 'https://smokieslive.tech/';
 const out = process.argv[2] || 'checks';
 fs.mkdirSync(out, { recursive: true });
 const log = [];

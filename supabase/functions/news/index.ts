@@ -8,7 +8,7 @@
 // Then run supabase/04_news.sql, which schedules it every 5 minutes.
 
 const GAZ_URL = 'https://raw.githubusercontent.com/Isaacalmighty/smokies-live/main/scripts/gazetteer.json';
-const UA = 'SmokiesLive/1.0 (+https://isaacalmighty.github.io/smokies-live/)';
+const UA = 'SmokiesLive/1.0 (+https://smokieslive.tech/)';
 
 // [outlet name, feed url, mode] mode: 'local' = everything is local; 'broad' = keep only stories that mention the Smokies area;
 // 'gn' = Google News search (the outlet name comes from the headline suffix)
