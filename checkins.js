@@ -406,10 +406,11 @@ const Checkins = (() => {
   /* ---------- hooks into the rest of the app ---------- */
   function addToShare() { // "I'm here" in the Share menu, right after Photo or video
     const g = $('#uxsheet[data-kind="share"] .uxshare'); if (!g || g.querySelector('[data-ck]')) return;
-    const b = document.createElement('button'); b.dataset.ck = '1'; b.style.setProperty('--i', 1);
+    const b = document.createElement('button'); b.dataset.ck = '1'; b.style.setProperty('--i', 2);
     b.innerHTML = `<span class="ic">📍</span><b>I'm here</b><small>Check in at a trail, overlook or place</small>`;
     b.onclick = () => { if (window.UX && UX.closeSheet) UX.closeSheet(); setTimeout(() => open(), 180); };
-    const first = g.firstElementChild; if (first && first.nextSibling) g.insertBefore(b, first.nextSibling); else g.appendChild(b);
+    const kids = [...g.children], post = kids.find(k => /^(Post|Photo or video)$/.test((k.querySelector('b') || {}).textContent || '')) || kids[0];
+    if (post && post.nextSibling) g.insertBefore(b, post.nextSibling); else g.appendChild(b);
   }
   function hook() {
     document.addEventListener('click', () => requestAnimationFrame(addToShare), true);
