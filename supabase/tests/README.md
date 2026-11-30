@@ -35,3 +35,8 @@ Events "I'm going" (update 16), after the same setup:
     psql -d t -f ../16_events.sql -f events_test.sql
 
 Expected: people can only add or remove their own "I'm going"; everyone (even signed out) gets the count; names come back only for people in a shared family group (and friends, once update 10 is run); blocked people never show; the helper that decides who knows whom can't be called directly.
+Friends (update 10), after the same setup:
+
+    psql -d t -f ../10_friends.sql -f friends_test.sql
+
+Expected: a request becomes a friendship only when the other person says yes, nobody can write friendships directly, friends-only posts reach only the author and their friends (not strangers or anon), strangers can't see anyone's friend list (only the count), unfriending hides friends-only posts again, and a block ends the friendship and stops new requests.
