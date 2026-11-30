@@ -46,6 +46,12 @@ Chat photos, videos and group chats (update 17), after the same setup as update 
 
 Expected: only the people in a chat can see or add its files; a 👻 snap's file can't be deleted until it's opened, then the opener can delete it; "Save in chat" keeps it; in a group a snap goes only after every member has opened it; strangers can't read, write or add people to a group chat; notification kinds from other updates are kept.
 
+
+Business pages and deals (update 12), after the plain setup:
+
+    cat supabase_stub.sql ../setup.sql ../12_businesses.sql businesses_test.sql | psql -q -d t
+
+Expected: 26 "ok" lines and ALL BUSINESS TESTS PASSED. New and renamed pages stay hidden until an admin approves, owners can't approve or feature themselves, strangers can't edit pages or post deals, deals end within 31 days, 3 pages per person and 20 running deals per page.
 Report and block (update 20), after the same setup as update 5 (with or without 10_friends.sql, in either order):
 
     psql -d t -f ../20_report_block.sql -f report_block_test.sql
