@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP off
--- Report and block (update 20). Run after the update 5 setup in README.md, then: psql -d t -f ../20_report_block.sql -f report_block_test.sql
+-- Report and block (update 20). Run after the update 5 setup in README.md, then: psql -d t -f ../20_report_block_1.sql -f ../20_report_block_2.sql -f ../20_report_block_3.sql -f ../20_report_block_4.sql -f report_block_test.sql
 -- people: 1 isaac (moderator), 2 mom, 3 troll, 4 neighbor
 insert into auth.users values ('11111111-1111-1111-1111-111111111111','isaac@x'),('22222222-2222-2222-2222-222222222222','mom@x'),('33333333-3333-3333-3333-333333333333','troll@x'),('44444444-4444-4444-4444-444444444444','neighbor@x') on conflict do nothing;
 update public.profiles set handle = split_part(u.email, '@', 1) from auth.users u where u.id = profiles.id;

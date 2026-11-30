@@ -3,7 +3,7 @@
    - Report a post, comment, message or account (a few big reason buttons).
    - Block someone: you stop seeing each other everywhere and they can't
      message you. They are not told. The database enforces it
-     (supabase/20_report_block.sql), the app only asks.
+     (supabase/20_report_block_1.sql to _4), the app only asks.
    - Blocked people list, to unblock.
    - Reports to review: only for moderators (the database decides who),
      with Remove, Ban account, Looks fine and Undo.
