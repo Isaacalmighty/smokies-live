@@ -888,3 +888,12 @@ html.easy .cform .link{flex:none;background:var(--ember);color:#1b130b;border-ra
 @media (prefers-reduced-motion:reduce){.psettings .uxitem{animation:none;opacity:1}}
 html.easy #sv-feed>.top [data-v="activity"]{display:none} /* Bigger words: room for the More button; Activity is inside More */
 html.easy #sv-feed>.top .logo{font-size:19px}
+
+/* ---------- "Update ready" note: drops in from the top, one tap refreshes ---------- */
+#updNote{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border:1px solid rgba(242,166,90,.55);border-radius:999px;background:rgba(20,28,24,.96);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;text-align:left;font:inherit;transform:translateX(-50%);animation:updIn .7s var(--ease-out) both}
+#updNote .ic{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(242,166,90,.2);font-size:18px}
+#updNote b{display:block;font-size:16px}#updNote small{display:block;font-size:13px;color:var(--ember)}
+#updNote:active{transform:translateX(-50%) scale(.95)}
+#updNote.go{transition:transform .18s ease-in,opacity .18s;transform:translateX(-50%) scale(.9);opacity:0}
+@keyframes updIn{0%{opacity:0;transform:translate(-50%,-140%)}60%{opacity:1;transform:translate(-50%,6px)}80%{transform:translate(-50%,-2px)}100%{transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#updNote{animation:none}}
