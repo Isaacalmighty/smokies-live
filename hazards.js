@@ -62,6 +62,10 @@
 .hzwind .chev{animation:hzdrift 2.4s cubic-bezier(.45,0,.55,1) infinite;opacity:0;will-change:transform,opacity}
 .hzwind .chev:nth-of-type(2){animation-delay:.8s}.hzwind .chev:nth-of-type(3){animation-delay:1.6s}
 @keyframes hzdrift{0%{transform:translateY(18px);opacity:0}25%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+#hzStamp{position:fixed;z-index:30;left:50%;transform:translate(-50%,8px) scale(.96);opacity:0;padding:8px 14px;border-radius:999px;background:rgba(12,19,16,.92);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 14px var(--font-body,sans-serif);white-space:nowrap;pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#hzStamp.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#hzStamp b{font-family:var(--font-data,monospace);color:var(--ember,#f2a65a);margin-right:6px}
+#hzStamp.water b{color:#8cc8ff}
 .hzme{width:16px;height:16px;border-radius:50%;background:#4aa3ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(74,163,255,.25)}
 @media (prefers-reduced-motion:reduce){#hzSheet,#hzSheet .body>*,.hzwind .chev{animation:none!important;transition:none!important}.hzwind .chev{opacity:.8}}
 `;
@@ -94,6 +98,10 @@
   const topUI = () => { let b = 0; ['#live', '#mmBrief'].forEach(q => { const el = $(q); if (el && el.offsetParent !== null) b = Math.max(b, el.getBoundingClientRect().bottom); }); return Math.min(b, innerHeight * 0.3); };
   const camera = (center, zoom, extra = {}) => { const h = sheetH(), t = innerWidth <= 760 ? topUI() : 0; return map.flyTo({ center, zoom, pitch: 50, offset: [innerWidth > 760 ? -212 : 0, (t - h) / 2], duration: 2600, curve: 1.3, easing: ease, essential: true, ...extra }); };
 
+  function stamp(html, cls) { // a small label over the map that says what the map is showing right now
+    let el = $('#hzStamp'); if (!el) { el = document.createElement('div'); el.id = 'hzStamp'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    const sh = sheetH(); el.style.bottom = (innerWidth <= 760 ? sh + 12 : 32) + 'px'; el.className = (cls || '') + ' on'; el.innerHTML = html;
+  }
   function prep(kind) {
     close(true); token++; active = kind;
     if (window.UX && UX.closeSheet) UX.closeSheet();
@@ -113,6 +121,7 @@
     ['hz-hand', 'hz-fire'].forEach(id => { if (map.getSource(id)) map.removeSource(id); });
     if (was === 'flood') S.setFloodTint(0);
     fireRun = null;
+    const st = $('#hzStamp'); if (st) st.className = '';
     if (cloudsWas && window.Live) { cloudsWas = false; Live.setOn('clouds', true); }
     const s = $('#hzSheet');
     if (s && !s.hidden) { if (silent) { s.hidden = true; s.classList.remove('in'); } else { s.classList.add('out'); s.classList.remove('in'); setTimeout(() => { if (!active) s.hidden = true; }, 340); } }
@@ -149,13 +158,21 @@
      FLOOD: only for an NWS flood alert. Says how much rain is coming, then
      shows how high water could reach around the person's own spot.
      ===================================================================== */
-  const LEVELS = [
-    { ft: 5, n: 'Creeks over their banks', d: 'Common with a flood watch or advisory' },
-    { ft: 10, n: 'Serious flooding', d: 'Warning-level water on rivers and low roads' },
-    { ft: 20, n: 'Rare, historic flood', d: 'Like the worst floods on record here' },
-  ];
-  let floodAnim = 0, floodM = 0, floodLevel = 0, floodCtx = null;
+  // The 3, 6 and 12 hour buttons show how high creeks could run by then. The rise comes from the
+  // rain forecast for those hours (about 3.5 ft per inch on these steep mountain creeks, on top of a
+  // little rise already), capped by how serious the alert is. A rough guide, not a river forecast.
+  const FHOURS = [3, 6, 12];
+  const CAP = [8, 15, 25]; // watch or advisory, warning, emergency (ft above normal)
+  let floodAnim = 0, floodM = 0, floodIdx = 0, floodCtx = null;
   const levelFor = a => /emergency/i.test(a.event) || a.severity === 'Extreme' ? 2 : /warning/i.test(a.event) ? 1 : 0;
+  function riseFt(i) { // feet above normal creek level by FHOURS[i]
+    const c = floodCtx, cap = CAP[c.lv];
+    // creeks keep rising for hours after rain falls, so each later hour sits at least a foot higher
+    let ft = 0;
+    for (let k = 0; k <= i; k++) ft = Math.min(cap, Math.max(c.rainBy ? Math.round(1 + 3.5 * c.rainBy[k]) : Math.round(cap * [0.35, 0.6, 1][k]), ft + 1));
+    return ft;
+  }
+  const curFt = () => riseFt(floodIdx);
   function nwsRain(a) { // the official wording wins: "rainfall amounts of 2 to 4 inches"
     const t = [a.description, a.headline, a.instruction].filter(Boolean).join(' ').replace(/\s+/g, ' ');
     let m = t.match(/(\d+(?:\.\d+)?)\s*(?:to|-|–)\s*(\d+(?:\.\d+)?)\s*inch/i); if (m) return `${m[1]} to ${m[2]} inches`;
@@ -168,10 +185,12 @@
     const j = await fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     const now = Date.now(); let end = endISO ? new Date(endISO).valueOf() : now + 48 * 3600e3;
     if (!(end > now + 6 * 3600e3)) end = now + 24 * 3600e3; if (end > now + 60 * 3600e3) end = now + 60 * 3600e3;
-    const hrs = j.hourly.time.map((t, i) => [localHour(t), j.hourly.precipitation[i] || 0]).filter(([t]) => t >= now - 3600e3 && t <= end);
+    const all = j.hourly.time.map((t, i) => [localHour(t), j.hourly.precipitation[i] || 0]);
+    const hrs = all.filter(([t]) => t >= now - 3600e3 && t <= end);
     const total = hrs.reduce((s, h) => s + h[1], 0);
     let peak = null; for (let i = 0; i + 2 < hrs.length; i++) { const v = hrs[i][1] + hrs[i + 1][1] + hrs[i + 2][1]; if (!peak || v > peak.v) peak = { v, t: hrs[i][0] }; }
-    return { total, end, peak };
+    const by = h => all.filter(([t]) => t >= now - 6 * 3600e3 && t <= now + h * 3600e3) /* rain from the last 6 hours is still running off */.reduce((s, x) => s + x[1], 0);
+    return { total, end, peak, by };
   }
   async function handAt(ll) { // how far above the nearest creek or river this spot sits, in meters
     const z = 14; const [x, y] = lngLatToTile(ll.lng, ll.lat, z); const tx = Math.floor(x), ty = Math.floor(y);
@@ -179,18 +198,18 @@
     const px = Math.min(t.w - 1, Math.floor((x - tx) * t.w)), py = Math.min(t.w - 1, Math.floor((y - ty) * t.w));
     return terrarium(t.d, (py * t.w + px) * 4);
   }
-  const waterColor = m => ['interpolate', ['linear'], ['elevation'], 0, 'rgba(14,58,120,0.9)', m * 0.5, 'rgba(26,95,180,0.82)', Math.max(m * 0.5 + 0.01, m - 0.05), 'rgba(70,160,235,0.7)', m, 'rgba(120,200,255,0)'];
+  const waterColor = m => ['interpolate', ['linear'], ['elevation'], 0, 'rgba(22,92,175,0.94)', m * 0.6, 'rgba(45,140,225,0.9)', m, 'rgba(120,205,255,0.85)', m + 0.06, 'rgba(120,205,255,0)']; // crisp bright shoreline so the edge is easy to see
   function setWater(m) { if (map.getLayer('hz-flood')) map.setPaintProperty('hz-flood', 'color-relief-color', m < 0.15 ? 'rgba(0,0,0,0)' : waterColor(m)); }
   function riseTo(m) { // water eases up (or down) to the new level instead of jumping
     cancelAnimationFrame(floodAnim); S.setFloodTint(0);
-    const from = floodM, t0 = performance.now(), dur = 1100;
+    const from = floodM, t0 = performance.now(), dur = 1400 + Math.min(1600, Math.abs(m - from) * 500);
     const step = now => { const u = Math.min(1, (now - t0) / dur); floodM = from + (m - from) * ease(u); setWater(floodM); if (u < 1) floodAnim = requestAnimationFrame(step); else { S.setFloodTint(m); map.once('idle', countBuildings); } };
     floodAnim = requestAnimationFrame(step);
   }
   function countBuildings() {
     const el = $('#hzBldg'); if (!el || active !== 'flood') return;
     if (!map.getLayer('buildings') || map.getZoom() < 13.2) { el.innerHTML = '<span>🏠</span><div>Zoom in to see which buildings sit low<small>Buildings at or below the water level turn orange</small></div>'; return; }
-    const m = LEVELS[floodLevel].ft / M2FT, seen = new Set(); let n = 0;
+    const m = curFt() / M2FT, seen = new Set(); let n = 0;
     map.queryRenderedFeatures({ layers: ['buildings'] }).forEach(f => { const k = f.id != null ? f.id : JSON.stringify(f.geometry.coordinates[0] && f.geometry.coordinates[0][0]); if (seen.has(k)) return; seen.add(k); if (f.properties.f != null && f.properties.f < m) n++; });
     el.innerHTML = `<span>🏠</span><div>${n ? `${n.toLocaleString('en-US')} building${n > 1 ? 's' : ''} in view sit at or below this level` : 'No buildings in view sit below this level'}<small>Shown in orange. Move the map to check other places.</small></div>`;
   }
@@ -198,8 +217,8 @@
     const el = $('#hzYou'); if (!el) return;
     const who = o.live ? 'Your spot' : esc(o.n);
     if (h == null) { el.innerHTML = `<span>📍</span><div>${who} is outside the detailed flood map<small>The water layer covers the park and the gateway towns.</small></div>`; return; }
-    const ft = Math.max(0, Math.round(h * M2FT)), lv = LEVELS[floodLevel].ft;
-    const sub = ft <= lv ? 'At the level shown, water could reach this spot. Know your way to higher ground.' : ft <= lv * 2 ? 'Higher than the water shown, but nearby roads and driveways could still flood.' : 'Well above the water shown. Roads in the valleys could still flood.';
+    const ft = Math.max(0, Math.round(h * M2FT)), lv = curFt();
+    const sub = ft <= lv ? 'At the water shown, it could reach this spot. Know your way to higher ground.' : ft <= lv * 2 ? 'Higher than the water shown, but nearby roads and driveways could still flood.' : 'Well above the water shown. Roads in the valleys could still flood.';
     el.innerHTML = `<span>📍</span><div>${who} ${o.live ? 'is' : 'sits'} about ${ft.toLocaleString('en-US')} ft above the nearest creek or river<small>${sub}</small></div>`;
   }
   function gaugeRow(o) {
@@ -211,13 +230,13 @@
   }
   async function flood(a) {
     if (!a) return; const my = prep('flood'); const o = origin();
-    floodLevel = levelFor(a); floodM = 0; floodCtx = { a, o };
+    floodIdx = 0; floodM = 0; floodCtx = { a, o, lv: levelFor(a), rainBy: null };
     const official = nwsRain(a);
     const place = o.live ? 'your area' : esc(o.n);
     const s = showSheet(`<header class="hzh"><div><small>🌊 ${esc(a.event)}${a.ends || a.expires ? ' · until ' + esc(when(a.ends || a.expires)) : ''}</small><b>What this means near ${o.live ? 'you' : esc(o.n)}</b></div><button class="hzx" aria-label="Close">✕</button></header>
       <div class="hzlead"><p class="hzbig" id="hzRain">${official ? `The National Weather Service expects ${esc(official)} of rain.` : '<span class="hzwait"></span>Checking how much rain is coming…'}</p><p id="hzRain2">${official ? '' : ''}Flooding is possible along creeks, rivers and low roads. Homes on higher ground usually stay dry, but roads can still be cut off.</p></div>
-      <div class="hzk">How high water could reach</div>
-      <div class="hzchips" role="group" aria-label="Water level">${LEVELS.map((l, i) => `<button data-lv="${i}" aria-pressed="${i === floodLevel}"><b>${l.ft} ft</b><small>${l.n}</small></button>`).join('')}</div>
+      <div class="hzk">How high creeks could run</div>
+      <div class="hzchips" role="group" aria-label="Hours from now" id="hzFchips">${chipsHtml()}</div>
       <div style="margin-top:6px">
         <div class="hzrow" id="hzYou"><span>📍</span><div><span class="hzwait"></span>Checking your spot…</div></div>
         <div class="hzrow" id="hzBldg"><span>🏠</span><div>Looking at buildings nearby…</div></div>
@@ -226,26 +245,33 @@
       <div class="hzdo"><b>Good to know</b><ul><li>Turn around, don't drown: never drive into water on a road. A foot of moving water can float a car.</li><li>If you are told to move to higher ground, go right away.</li></ul></div>
       <p class="hzfine">Water levels are an estimate from the terrain (height above the nearest creek or river), not an official forecast. Official instructions come first: the National Weather Service, Sevier County Emergency Management, and 911 in an emergency.</p>
       <div class="hzacts"><a class="btn" href="https://www.weather.gov/mrx/" target="_blank" rel="noopener">NWS Morristown</a><button class="btn primary" data-center>${o.live ? 'Back to me' : 'Back to ' + esc(o.n)}</button></div>`);
-    s.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => {
-      floodLevel = +b.dataset.lv; s.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b));
-      const el = $('#hzBldg'); if (el) el.innerHTML = '<span>🏠</span><div>Looking at buildings nearby…</div>';
-      riseTo(LEVELS[floodLevel].ft / M2FT); if (floodCtx.h !== undefined) youRow(floodCtx.h, o);
-    });
+    $('#hzFchips').onclick = e => { const b = e.target.closest('[data-fi]'); if (b) showHour(+b.dataset.fi); };
     s.querySelector('[data-center]').onclick = () => camera([o.ll.lng, o.ll.lat], 14.6);
     // the water layer exists only while this view is open
     map.addSource('hz-hand', { type: 'raster-dem', tiles: ['pk://hand/{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 10, maxzoom: 14, bounds: S.BOUNDS });
     map.addLayer({ id: 'hz-flood', type: 'color-relief', source: 'hz-hand', paint: { 'color-relief-opacity': 0.86, 'color-relief-color': 'rgba(0,0,0,0)' } }, map.getLayer('landuse') ? 'landuse' : undefined);
     meMarker(o);
-    camera([o.ll.lng, o.ll.lat], 14.6);
-    map.once('moveend', () => { if (my === token) riseTo(LEVELS[floodLevel].ft / M2FT); });
+    camera([o.ll.lng, o.ll.lat], 14.9);
+    map.once('moveend', () => { if (my === token) showHour(floodIdx); });
     map.on('moveend', onFloodMove);
     handAt(o.ll).then(h => { if (my !== token) return; floodCtx.h = h; youRow(h, o); }).catch(() => { if (my === token) youRow(null, o); });
-    if (!official) rainForecast(o.ll, a.ends || a.expires).then(r => {
-      if (my !== token) return; const el = $('#hzRain'); if (!el) return;
+    rainForecast(o.ll, a.ends || a.expires).then(r => {
+      if (my !== token) return;
+      floodCtx.rainBy = FHOURS.map(h => r.by(h)); $('#hzFchips').innerHTML = chipsHtml(); if (floodCtx.shown) showHour(floodIdx);
+      const el = $('#hzRain'); if (!el || official) return;
       const amt = r.total < 0.05 ? 'Little rain' : r.total < 0.95 ? `About ${r.total.toFixed(1)} inch${r.total >= 0.95 ? 'es' : ''} of rain` : `About ${r.total.toFixed(1)} inches of rain`;
       el.textContent = `${amt} ${r.total < 0.05 ? 'is' : 'is'} in the forecast for ${o.live ? 'your area' : o.n} through ${when(new Date(r.end).toISOString())}.`;
       if (r.peak && r.peak.v >= 0.3) $('#hzRain2').textContent = `Heaviest around ${when(new Date(r.peak.t).toISOString())}. ` + $('#hzRain2').textContent;
-    }).catch(() => { if (my === token && $('#hzRain')) $('#hzRain').textContent = `Heavy rain is possible in ${place}. Check the alert for amounts.`; });
+    }).catch(() => { if (my === token && $('#hzRain') && !official) $('#hzRain').textContent = `Heavy rain is possible in ${place}. Check the alert for amounts.`; });
+  }
+  function chipsHtml() {
+    const c = floodCtx; return FHOURS.map((h, i) => `<button data-fi="${i}" aria-pressed="${i === floodIdx}"><b>${h} hr</b><small>${c.rainBy ? `${c.rainBy[i] < 0.05 ? 'little rain' : c.rainBy[i].toFixed(1) + ' in rain'} · ` : ''}about ${riseFt(i)} ft</small></button>`).join('');
+  }
+  function showHour(i) { // tap 3, 6 or 12 hours: the water eases up (or back down) to that time's level
+    floodIdx = i; floodCtx.shown = true; document.querySelectorAll('#hzFchips [data-fi]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.fi === i));
+    const ft = curFt(), el = $('#hzBldg'); if (el) el.innerHTML = '<span>🏠</span><div>Looking at buildings nearby…</div>';
+    stamp(`<b>In ${FHOURS[i]} hours</b>creeks about ${ft} ft above normal`, 'water');
+    riseTo(ft / M2FT); if (floodCtx.h !== undefined) youRow(floodCtx.h, floodCtx.o);
   }
   function onFloodMove() { if (active !== 'flood') { map.off('moveend', onFloodMove); return; } map.once('idle', countBuildings); }
 
@@ -328,31 +354,62 @@
     return T;
   }
   // a calm, flat estimate: amber area with a soft edge, no flames
-  function paintFire(cv, run, tmin) {
+  // the estimate as it grows: older ground darker, the newest ground glowing amber, a bright front
+  // line, and thin growth rings where it had reached at each earlier hour button
+  function paintFire(cv, run, tmin, growing) {
     const N = run.N, T = run.T, g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
+    const rings = HOURS.map(h => h * 60).filter(r => r < tmin - 5), front = Math.max(20, tmin * 0.08);
+    const flick = growing ? performance.now() / 160 : 0;
+    const inside = k => T[k] <= tmin;
     for (let k = 0; k < N * N; k++) {
       const a = T[k]; if (!(a <= tmin)) continue;
       const x = k % N, y = (k / N) | 0, o = k * 4;
-      const edge = x === 0 || y === 0 || x === N - 1 || y === N - 1 || !(T[k - 1] <= tmin) || !(T[k + 1] <= tmin) || !(T[k - N] <= tmin) || !(T[k + N] <= tmin);
-      if (edge) { d[o] = 255; d[o + 1] = 214; d[o + 2] = 150; d[o + 3] = 240; continue; }
-      const u = Math.min(1, a / Math.max(1, tmin));
-      d[o] = 214 + 30 * u; d[o + 1] = 104 + 60 * u; d[o + 2] = 40 + 30 * u; d[o + 3] = 120 + 40 * (1 - u);
+      const edge = x === 0 || y === 0 || x === N - 1 || y === N - 1 || !inside(k - 1) || !inside(k + 1) || !inside(k - N) || !inside(k + N);
+      if (edge) { const f = growing ? 0.85 + 0.15 * Math.sin(flick + k * 0.37) : 1; d[o] = 255; d[o + 1] = 222 * f; d[o + 2] = 150 * f; d[o + 3] = 250; continue; }
+      let ring = false;
+      for (const r of rings) if (a <= r && (T[k - 1] > r || T[k + 1] > r || T[k - N] > r || T[k + N] > r)) { ring = true; break; }
+      if (ring) { d[o] = 255; d[o + 1] = 236; d[o + 2] = 205; d[o + 3] = 170; continue; }
+      const age = tmin - a;
+      if (age < front) { const u = age / front; d[o] = 255; d[o + 1] = 150 + 40 * (1 - u); d[o + 2] = 50; d[o + 3] = 215; } // newest ground
+      else { const u = Math.min(1, a / Math.max(1, tmin)); d[o] = 150 + 70 * u; d[o + 1] = 70 + 50 * u; d[o + 2] = 35 + 15 * u; d[o + 3] = 175; } // older ground
     }
     g.putImageData(img, 0, 0);
   }
+  function fireBounds(run, tmin) { // lng/lat box around the estimate at this time, at least about 1 km wide
+    const N = run.N, T = run.T; let x0 = N, y0 = N, x1 = 0, y1 = 0;
+    for (let k = 0; k < N * N; k++) if (T[k] <= tmin) { const x = k % N, y = (k / N) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const minC = Math.ceil(500 / run.cellM), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (x1 < x0) { x0 = x1 = cx; } const hx = Math.max((x1 - x0) / 2, minC), hy = Math.max((y1 - y0) / 2, minC);
+    const [nw, , se] = run.coords, lng = u => nw[0] + (se[0] - nw[0]) * u / N, lat = v => nw[1] + (se[1] - nw[1]) * v / N;
+    return [[lng(cx - hx), lat(cy + hy)], [lng(cx + hx), lat(cy - hy)]];
+  }
+  function frameFire(h, dur) { // move the camera so the whole estimate for this hour fits above the sheet
+    const run = fireRun; if (!run) return; const pad = 50;
+    map.fitBounds(fireBounds(run, h * 60), { padding: { top: pad + topUI(), left: pad, right: pad + (innerWidth > 760 ? 424 : 0), bottom: pad + sheetH() }, maxZoom: 14.2, pitch: 38, bearing: map.getBearing(), duration: dur, easing: ease, essential: true });
+  }
   const acresAt = (run, tmin) => { let n = 0; for (let k = 0; k < run.T.length; k++) if (run.T[k] <= tmin) n++; return n * run.cellM * run.cellM / 4046.86; };
-  function growTo(h) { // the shaded area eases out to the new time instead of jumping
+  const clockTxt = m => { const h = Math.floor(m / 60), mm = Math.round(m % 60 / 10) * 10; return mm === 60 ? `${h + 1} hr` : h ? `${h} hr${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`; };
+  function growTo(h) { // the fire spreads outward to the chosen hour (or shrinks back), a few seconds long
     const run = fireRun; if (!run) return; cancelAnimationFrame(fireAnim);
-    const src = map.getSource('hz-fire'); const from = fireH, to = h * 60, t0 = performance.now(), dur = 1200;
+    const src = map.getSource('hz-fire'); const from = fireH, to = h * 60, t0 = performance.now();
+    const dur = Math.min(4200, 1600 + Math.abs(to - from) / 60 * 300);
+    frameFire(h, dur);
     if (src && src.play) src.play();
-    const step = now => { if (fireRun !== run) return; const u = Math.min(1, (now - t0) / dur); fireH = from + (to - from) * ease(u); paintFire(run.cv, run, fireH); if (u < 1) fireAnim = requestAnimationFrame(step); else if (src && src.pause) src.pause(); };
+    const step = now => {
+      if (fireRun !== run) return; const u = Math.min(1, (now - t0) / dur);
+      fireH = from + (to - from) * ease(u); paintFire(run.cv, run, fireH, u < 1);
+      const ac = acresAt(run, fireH);
+      stamp(`<b>+${clockTxt(fireH)}</b>about ${acresTxt(ac)} acres if not contained`);
+      if (u < 1) fireAnim = requestAnimationFrame(step); else if (src && src.pause) src.pause();
+    };
     fireAnim = requestAnimationFrame(step);
   }
+  const acresTxt = ac => ac < 10 ? String(Math.max(1, Math.round(ac))) : ac >= 1000 ? (Math.round(ac / 100) * 100).toLocaleString('en-US') : (Math.round(ac / 10) * 10).toLocaleString('en-US');
   function fireStats(h) {
     const run = fireRun, el = $('#hzAcres'); if (!el) return;
     if (!run) { el.innerHTML = '<span>🗺️</span><div>The spread estimate works inside the detailed map area<small>Wind is still shown on the map.</small></div>'; return; }
-    const ac = acresAt(run, h * 60);
-    el.innerHTML = `<span>🗺️</span><div>About ${ac < 10 ? Math.max(1, Math.round(ac)) : Math.round(ac / 10) * 10 > 1000 ? (Math.round(ac / 100) * 100).toLocaleString('en-US') : (Math.round(ac / 10) * 10).toLocaleString('en-US')} acres after ${h} hours, if no one fights it<small>Shaded on the map. Real fires are usually slowed by crews, roads, creeks and rain.</small></div>`;
+    const ac = acresAt(run, h * 60), small = acresAt(run, HOURS[HOURS.length - 1] * 60) < 5;
+    el.innerHTML = `<span>🗺️</span><div>About ${acresTxt(ac)} acres after ${h} hours, if no one fights it<small>${small ? 'In this weather it would likely stay small. ' : 'Watch it spread on the map; the thin lines show where it had reached at earlier hours. '}Real fires are usually slowed by crews, roads, creeks and rain.</small></div>`;
   }
   const confText = c => ({ l: 'low', n: 'medium', h: 'high', low: 'low', nominal: 'medium', high: 'high' }[String(c).toLowerCase()] || (isFinite(+c) ? (+c >= 80 ? 'high' : +c >= 40 ? 'medium' : 'low') : 'unknown'));
   function seenAt(f) { if (!f.date) return ''; const t = String(f.time || '0000').padStart(4, '0'); const d = new Date(`${f.date}T${t.slice(0, 2)}:${t.slice(2)}:00Z`); return isNaN(d) ? f.date : d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
@@ -382,7 +439,7 @@
     markers.push(new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map', rotation: to }).setLngLat(ll).addTo(map));
     meMarker(o);
     camera([ll.lng, ll.lat], 12.1, { pitch: 38 });
-    // the estimate is worked out once, then drawn as a still picture (no frame-by-frame animation)
+    // the estimate is worked out once; it only animates for the few seconds it grows to a new hour
     const run = await spread(ll, w).catch(e => { console.warn('[hazards] spread', e); return null; });
     if (my !== token) return;
     if (!run) { fireStats(HOURS[0]); return; }

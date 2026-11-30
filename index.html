@@ -2513,7 +2513,7 @@ window.Hazards = (() => {
   const FLOOD = /flood|hydrologic|heavy rain|excessive rain|tropical storm|hurricane/i;
   let loading = null;
   const load = () => loading || (loading = new Promise((ok, no) => {
-    const sc = document.createElement('script'); sc.src = 'hazards.js?v=1';
+    const sc = document.createElement('script'); sc.src = 'hazards.js?v=2';
     sc.onload = () => window.HazardViews ? ok(window.HazardViews) : no(new Error('hazards.js'));
     sc.onerror = () => { loading = null; no(new Error('hazards.js')); };
     document.head.appendChild(sc);
