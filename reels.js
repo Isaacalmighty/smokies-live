@@ -45,14 +45,15 @@ const Reels = (() => {
   /* ---------- the clips: public video posts, newest you haven't watched first ---------- */
   const seen = new Set(store.get('seen', []));
   function markSeen(id) { if (seen.has(id)) return; seen.add(id); store.set('seen', [...seen].slice(-400)); }
+  const notStory = r => !/^story(:\d)?$/.test(r.tag || ''); // stories vanish after a day, so they stay in the stories row
   async function fetchRows() {
     const k = K(); if (!k) return [];
     const C = k.Cloud;
     if (C && C.on && C.sb) {
-      const { data, error } = await C.sb.from('post_feed').select('*').not('video_url', 'is', null).is('group_id', null).order('created_at', { ascending: false }).limit(60);
-      if (!error && data) return data;
+      const { data, error } = await C.sb.from('post_feed').select('*').not('video_url', 'is', null).is('group_id', null).or('tag.is.null,tag.not.like.story*').order('created_at', { ascending: false }).limit(60);
+      if (!error && data) return data.filter(notStory);
     }
-    return (k.S.remote || []).filter(r => r.video_url && !r.group_id);
+    return (k.S.remote || []).filter(r => r.video_url && !r.group_id && notStory(r));
   }
   async function load(force) {
     if (!force && R.loadedAt && Date.now() - R.loadedAt < 60000) return R.rows;
