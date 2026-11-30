@@ -603,16 +603,20 @@ const Live = (() => {
     }
     const uniq = new Map(); [...seen.values()].forEach(f => { const p = f.properties; const k = p.event + '|' + (p.ends || p.expires); if (!uniq.has(k)) uniq.set(k, p); });
     uniq.forEach((p, k) => { p.here = mineKeys ? mineKeys.has(k) : true; }); // if we could not check your spot, show everything rather than hide a warning
-    alertsAt = me;
+    alertsAt = me; st.updated.alerts = Date.now();
     st.alerts = [...uniq.values()].sort((a, b) => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4) - ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[b.severity] ?? 4));
-    const src = map.getSource('alerts'); const fc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
+    st.alertFc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
+    alertBar(); drawAlertLayer();
+  }
+  function drawAlertLayer() { // the outlines on the map, once the map is up (the feed gets alerts before it)
+    const fc = st.alertFc; if (!attached || !fc) return;
+    const src = map.getSource('alerts');
     if (src) src.setData(fc);
     else {
       map.addSource('alerts', { type: 'geojson', data: fc });
       map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff3b30', '#ff9f0a'], 'fill-opacity': 0.08 } }, 'park-glow');
       map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts', paint: { 'line-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff5a4f', '#ffb340'], 'line-width': 2.2, 'line-blur': 1.5, 'line-opacity': 0.9 } }, 'park-glow');
     }
-    alertBar();
   }
   function alertBar() { // the strip on the map: only the alerts for where you are
     const bar = $('#alertBar'); if (!bar) return; const mine = st.alerts.filter(alertHere);
@@ -718,10 +722,34 @@ const Live = (() => {
 
   /* ---------- schedule ---------- */
   async function safe(fn, name) { try { await fn(); return true; } catch (e) { console.info('[live]', name, e && e.message); return false; } }
-  async function refreshFast() { await Promise.all([safe(loadAlerts, 'alerts'), safe(loadGauges, 'gauges')]); drawPins(); render(); }
-  async function refreshSlow() { await Promise.all([safe(loadWeather, 'weather'), safe(loadFeeds, 'feeds'), st.on.radar ? safe(loadRadar, 'radar') : null]); counts(); drawPins(); render(); }
+  async function refreshFast() { await Promise.all([safe(loadAlerts, 'alerts'), safe(loadGauges, 'gauges')]); drawPins(); render(); saveCache(); }
+  async function refreshSlow() { await Promise.all([safe(loadWeather, 'weather'), safe(loadFeeds, 'feeds'), st.on.radar ? safe(loadRadar, 'radar') : null]); counts(); drawPins(); render(); saveCache(); }
+
+  /* ---------- open instantly: the feed shows the last news, alerts and weather this phone saw, then refreshes ---------- */
+  const CACHE = 'sl-live-cache';
+  function saveCache() {
+    if (!st.news.length && !st.events.length) return;
+    try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), news: st.news, events: st.events, traffic: st.traffic, fires: st.fires, alerts: st.alerts, alertsT: st.updated.alerts || 0, wx: st.wx, wxT: st.updated.wx || null, gauges: st.gauges })); } catch (e) { }
+  }
+  function restoreCache() {
+    let c; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { } if (!c || !c.t || Date.now() - c.t > 3 * 864e5) return false;
+    st.news = c.news || []; st.events = c.events || []; st.traffic = c.traffic || st.traffic; st.fires = c.fires || []; st.gauges = c.gauges || [];
+    // a warning is only shown again if it is recent and has not run out; the fresh check replaces it within seconds anyway
+    if (Date.now() - (c.alertsT || 0) < 3 * 3600e3) st.alerts = (c.alerts || []).filter(a => !(a.ends || a.expires) || new Date(a.ends || a.expires) > Date.now());
+    if (c.wx && c.wxT && Date.now() - new Date(c.wxT) < 3 * 3600e3) { st.wx = c.wx; st.updated.wx = c.wxT; }
+    return true;
+  }
+  const tellFeed = () => window.dispatchEvent(new CustomEvent('smokies:feeds'));
+  let booted = 0, attached = false;
+  function boot() { // runs before the map exists: only what the feed needs
+    if (booted) return; booted = Date.now();
+    restoreCache();
+    safe(loadFeeds, 'feeds').then(ok => { if (ok) { saveCache(); tellFeed(); } });
+    safe(loadAlerts, 'alerts').then(ok => { if (ok) { saveCache(); tellFeed(); } });
+  }
   async function init() {
-    buildUI();
+    boot(); attached = true;
+    buildUI(); if (st.wx) chip(); drawAlertLayer();
     map.on('moveend', () => { if (st.grid) Rain.update(st.grid, st.wx); declutter(); });
     map.on('move', throttle(declutter, 140));
     const stamp = document.createElement('div'); stamp.id = 'radarStamp'; stamp.className = 'panel'; stamp.hidden = true; document.body.appendChild(stamp);
@@ -750,5 +778,5 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
+  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
 })();

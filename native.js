@@ -1,6 +1,6 @@
 /* Smokies Live native bridge.
    Runs only inside the iOS/Android app (Capacitor shell in app/). In a normal browser it does nothing.
-   - hides the splash once the map has drawn
+   - hides the splash as soon as the feed shows
    - light status bar text over the map, Android back button, haptic taps
    - native share sheet for navigator.share
    - neighbor alerts: asks politely, registers the device for push, opens the right place on tap */
@@ -14,14 +14,13 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('native', 'native-' + platform);
 
-  /* ---------- splash: fade out once the map is ready (or after 4s whatever happens) ---------- */
+  /* ---------- splash: off the moment the feed is on screen (it used to wait for the map, up to 4 s every open) ---------- */
   let hidden = false;
-  const hideSplash = () => { if (hidden) return; hidden = true; P.SplashScreen && P.SplashScreen.hide({ fadeOutDuration: calm ? 0 : 450 }).catch(() => {}); };
-  setTimeout(hideSplash, 4000);
-  const waitMap = setInterval(() => {
-    try { if (typeof map !== 'undefined' && map && map.loaded && map.loaded()) { clearInterval(waitMap); setTimeout(hideSplash, 150); } } catch (e) {}
-  }, 120);
-  setTimeout(() => clearInterval(waitMap), 6000);
+  const hideSplash = () => { if (hidden) return; hidden = true; P.SplashScreen && P.SplashScreen.hide({ fadeOutDuration: calm ? 0 : 200 }).catch(() => {}); };
+  const L = document.getElementById('loader');
+  if (!L || L.classList.contains('done')) hideSplash();
+  else { window.addEventListener('smokies:ready', hideSplash, { once: true }); new MutationObserver(() => { if (L.classList.contains('done')) hideSplash(); }).observe(L, { attributes: true, attributeFilter: ['class'] }); }
+  setTimeout(hideSplash, 2500); // whatever happens
 
   /* ---------- status bar ---------- */
   if (P.StatusBar) { P.StatusBar.setStyle({ style: 'DARK' }).catch(() => {}); if (platform === 'android') P.StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {}); }
