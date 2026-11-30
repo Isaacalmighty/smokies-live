@@ -1525,8 +1525,16 @@ const Social = (() => {
   function registerSW() {
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|usercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.smokiesUpdate) updateNote(); });
   }
 
+  function updateNote() { // a newer Smokies Live was just saved on this phone: one tap opens it
+    if ($('#updNote')) return;
+    const b = document.createElement('button'); b.id = 'updNote'; b.type = 'button';
+    b.innerHTML = `<span class="ic">✨</span><span><b>Update ready</b><small>Tap to refresh</small></span>`;
+    b.onclick = () => { b.classList.add('go'); setTimeout(() => location.reload(), 180); };
+    document.body.appendChild(b);
+  }
   /* ---------- start ---------- */
   async function init() {
     Easy.load();
