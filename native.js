@@ -94,10 +94,17 @@
     else if (d.lng && d.lat) { try { map.flyTo({ center: [+d.lng, +d.lat], zoom: +d.zoom || 14, duration: 2400, essential: true }); } catch (e) {} }
   });
   Push.addListener('pushNotificationReceived', n => { // app open: show it as an in-app banner instead of a system one
+    chime();
     banner(n.title || 'Smokies Live', n.body || '', null, () => { const d = n.data || {}; if (d.url) location.hash = d.url.replace(/^.*#/, '#'); });
   });
 
-  if (platform === 'android') Push.createChannel({ id: 'alerts', name: 'Neighbor alerts', description: 'Floods, wildfire, road closures and storms near you', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#F2A65A' }).catch(() => {});
+  // Android fixes a channel's sound when it is first made, so the Smokies chime gets a new channel ('smokies');
+  // the old silent-default 'alerts' channel is removed. The chime lives in app/android/app/src/main/res/raw.
+  if (platform === 'android') {
+    Push.createChannel({ id: 'smokies', name: 'Smokies Live', description: 'Messages, family posts, likes, comments and weather warnings', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#F2A65A', sound: 'smokies_chime.ogg' }).catch(() => {});
+    Push.deleteChannel({ id: 'alerts' }).catch(() => {});
+  }
+  const chime = () => { try { const a = new Audio('sounds/chime.mp3'); a.volume = 0.8; a.play().catch(() => {}); } catch (e) {} };
   const register = () => Push.register().catch(() => {});
   const ask = async () => {
     const p = await Push.requestPermissions().catch(() => ({ receive: 'denied' }));
