@@ -100,12 +100,23 @@
   const ask = async () => {
     const p = await Push.requestPermissions().catch(() => ({ receive: 'denied' }));
     LS.set('smokies.push.asked', String(Date.now()));
-    if (p.receive === 'granted') { register(); toast('Neighbor alerts are on'); }
+    if (p.receive === 'granted') { register(); toast('Notifications are on'); nState = 'on'; }
+    else if (p.receive === 'denied') nState = 'blocked';
+    return p.receive === 'granted';
+  };
+  // the More → Notifications switch (tools/ux.js) talks to this, same as the website's webpush.js
+  let nState = 'off';
+  window.WebPush = {
+    state: () => nState,
+    turnOn: () => nState === 'blocked'
+      ? (banner('Notifications are blocked', 'Open your phone\'s Settings → Apps → Smokies Live → Notifications, and turn them on.', ['Got it', 'Close'], null), Promise.resolve(false))
+      : ask(),
+    turnOff: () => { banner('Turn off notifications', 'Open your phone\'s Settings → Apps → Smokies Live → Notifications, and switch them off.', ['Got it', 'Close'], null); return Promise.resolve(false); },
   };
 
   Push.checkPermissions().then(p => {
-    if (p.receive === 'granted') { register(); return; }
-    if (p.receive === 'denied') return;
+    if (p.receive === 'granted') { nState = 'on'; register(); return; }
+    if (p.receive === 'denied') { nState = 'blocked'; return; }
     const asked = +LS.get('smokies.push.asked') || 0;
     if (Date.now() - asked < 7 * 864e5) return; // "Not now" means not for a week
     setTimeout(() => banner('Get neighbor alerts?', 'Floods, wildfire, road closures and storms near you, the moment they happen.', ['Turn on', 'Not now'], ask, () => LS.set('smokies.push.asked', String(Date.now()))), 9000);

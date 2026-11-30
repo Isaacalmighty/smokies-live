@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "888746059980",
+    "project_id": "smokies-live-5de06",
+    "storage_bucket": "smokies-live-5de06.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:888746059980:android:c486cd6926ef878eae3a69",
+        "android_client_info": {
+          "package_name": "net.offnon.smokieslive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZi4C1YBQCo6OUsYvsjIaH8YTWU9D6To4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
