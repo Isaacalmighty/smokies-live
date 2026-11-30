@@ -529,11 +529,11 @@ const Social = (() => {
   function shell() {
     const nav = document.createElement('nav'); nav.id = 'tabbar'; nav.setAttribute('aria-label', 'Main');
     nav.innerHTML = `<div class="logo">${window.Brand ? Brand.mark(30) : ''}<span>Smokies <em>Live</em></span></div>` +
-      [['feed', 'home', 'Feed'], ['map', 'map', 'Map'], ['create', 'plus', 'Share'], ['today', 'sun', 'Today'], ['more', 'menu', 'More']].map(([k, ic, l]) => `<button data-v="${k}" aria-label="${l}"${k === 'feed' ? ' aria-current="page"' : ''}>${k === 'profile' ? `<span class="me">${svg(ic)}</span>` : svg(ic)}<span>${l}</span>${k === 'feed' ? '<i class="dot" hidden></i>' : ''}</button>`).join('');
+      [['feed', 'home', 'Feed'], ['map', 'map', 'Map'], ['create', 'plus', 'Share'], ['today', 'sun', 'Today'], ['profile', 'user', 'Profile'], ['more', 'menu', 'More']].map(([k, ic, l]) => `<button data-v="${k}" aria-label="${l}"${k === 'feed' ? ' aria-current="page"' : ''}>${svg(ic)}<span>${l}</span>${k === 'feed' ? '<i class="dot" hidden></i>' : ''}</button>`).join('');
     document.body.appendChild(nav);
     nav.querySelectorAll('button').forEach(b => b.onclick = () => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.dataset.v === 'create' ? (window.UX ? UX.share() : openCreate()) : setView(b.dataset.v); });
     const v = document.createElement('div'); v.id = 'socialView'; v.hidden = true;
-    v.innerHTML = `<div class="col"><div id="sv-feed" class="pane"><div class="ptr" aria-hidden="true"><i></i></div><header class="top"><div class="logo"><span>Smokies <em>Live</em></span></div><button class="rbtn" data-report>${svg('alert', 'sm')} Report</button><button class="ib" data-v="activity" aria-label="Activity">${svg('heart')}</button><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header><div id="scopes" class="scopes" role="tablist" hidden></div><div id="stories" class="stories"></div><div id="fchips" class="chips" role="tablist"></div><div id="feed"></div></div>
+    v.innerHTML = `<div class="col"><div id="sv-feed" class="pane"><div class="ptr" aria-hidden="true"><i></i></div><header class="top"><div class="logo"><span>Smokies <em>Live</em></span></div><button class="rbtn" data-report>${svg('alert', 'sm')} Report</button><button class="ib" data-v="activity" aria-label="Activity">${svg('heart')}</button><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header><div id="scopes" class="scopes" role="tablist" hidden></div><div id="stories" class="stories"></div><div id="fchips" class="chips" role="tablist"></div><div id="feed"></div></div>
       <div id="sv-activity" class="pane"></div><div id="sv-profile" class="pane"></div><div id="sv-today" class="pane"></div><div id="sv-more" class="pane"></div></div><aside class="side" id="sv-side"></aside>`;
     document.body.appendChild(v);
     v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -570,7 +570,7 @@ const Social = (() => {
     ['feed', 'activity', 'profile', 'today', 'more'].forEach(k => $('#sv-' + k).hidden = k !== v);
     if (v === 'feed') renderFeed(); if (v === 'activity') renderActivity(); if (v === 'profile') renderProfile();
     if ((v === 'today' || v === 'more') && window.UX) UX.render(v, $('#sv-' + v));
-    document.querySelectorAll('#tabbar button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v || (b.dataset.v === 'more' && (v === 'activity' || v === 'profile'))));
+    document.querySelectorAll('#tabbar button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v || (b.dataset.v === 'feed' && (v === 'activity' || (v === 'more' && matchMedia('(max-width:760px)').matches)))));
     renderSide(); sv.scrollTop = 0;
     if (typeof closeMobile === 'function') closeMobile();
     if ($('#lcard')) $('#lcard').hidden = true;
@@ -1264,11 +1264,12 @@ const Social = (() => {
   function renderProfile() {
     const me = meAcct();
     const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id).map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), vid: !!r.video_url, caption: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null })).concat(S.posts) : S.posts;
-    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b></header>
+    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
       <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div><div><b>${Object.keys(S.likes).length}</b><span>liked</span></div><div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}</div>
       <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
       ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button></div></div>` : ''}
+      ${settingsRows()}
       ${installRow()}
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>
       <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${p.img}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
@@ -1277,9 +1278,18 @@ const Social = (() => {
     if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; q('[data-new]').onclick = openCreate;
     if (q('[data-in]')) q('[data-in]').onclick = () => needSignIn('Post photos, like and comment with everyone in the Smokies.');
     if (q('[data-install]')) q('[data-install]').onclick = install;
+    v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+    if (q('[data-notify]')) q('[data-notify]').onclick = e => window.UX && UX.notify(e);
+    if (q('[data-peasy]')) q('[data-peasy]').onclick = e => { const b = e.currentTarget; Easy.set(!Easy.on); b.setAttribute('aria-checked', Easy.on); setTimeout(renderProfile, 260); };
     v.querySelectorAll('.pgroups [data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
     if (q('[data-out]')) q('[data-out]').onclick = async () => { await Cloud.sb.auth.signOut(); S.me = await Store.get('me', null); refresh(); };
     v.querySelectorAll('.pgrid button[data-id]').forEach(b => b.onclick = () => { const p = L.find(x => x.id === b.dataset.id); if (p && p.place) showOnMap({ place: p.place, ref: { id: p.id } }); });
+  }
+  function settingsRows() { // the two settings people look for most, right on their profile
+    const W = window.WebPush, st = W ? W.state() : null;
+    const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || 'Choose what you get told about';
+    const row = (attr, ic, n, d, tail) => `<button class="uxitem uxeasy" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${tail}</button>`;
+    return `<div class="psettings">${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
   }
   function editProfile() {
     const m = S.me || {};
@@ -1504,7 +1514,8 @@ const Social = (() => {
 
   /* ---------- install as an app (home screen, full screen, works offline for the shell) ---------- */
   let installEvt = null;
-  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const inApp = () => /SmokiesLiveApp/.test(navigator.userAgent) || !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); // the Android/iPhone app
+  const standalone = () => inApp() || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function installRow() { return standalone() ? '' : `<button class="install" data-install>${svg('phone')}<div><b>Get the app</b><span>Add Smokies Live to your home screen. It opens full screen like any app.</span></div></button>`; }
   async function install() {
@@ -1562,5 +1573,5 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { init, S, Easy, famOpen, setView, openCreate, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone };
+  return { init, S, Easy, famOpen, setView, openCreate, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp };
 })();

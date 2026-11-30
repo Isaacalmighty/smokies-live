@@ -4,7 +4,7 @@
    Sends: likes, comments, messages, family group posts and tags (if signed in), and National Weather
    Service warnings for the home town picked in Today. Server side: supabase/functions/send-push. */
 (() => {
-  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return; // native.js handles the app
+  if (/SmokiesLiveApp/.test(navigator.userAgent) || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return; // native.js handles the app
   const SUPA = { url: 'https://uamuqhkpbszogmdusfqr.supabase.co', key: 'sb_publishable_Y0fiNms2M0TI1Ph_ITWk0Q_hk2TS848' };
   const FN = SUPA.url + '/functions/v1/send-push';
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
