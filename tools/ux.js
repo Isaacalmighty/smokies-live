@@ -256,9 +256,9 @@ const UX = (() => {
     const stops = [...document.querySelectorAll('#tourList .stop')].map((b, i) => `<button data-stop="${i}">${esc(b.querySelector('span:not(.dot)').textContent)}</button>`).join('');
     const easy = !!(window.Social && Social.Easy && Social.Easy.on);
     const wp = window.WebPush ? WebPush.state() : 'unsupported';
-    const wpSub = { on: 'On: family posts, messages, weather warnings near home', off: 'Family posts, messages, weather warnings near home', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first' }[wp];
+    const wpSub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first' }[wp];
     el.innerHTML = `<header class="uxtop"><div><b>More</b></div></header><div class="uxbody">
-      <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-wpush role="switch" aria-checked="${wp === 'on'}" style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>` : ''}</div>
+      <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-notify style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><i>›</i></button>` : ''}</div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile"', '👤', 'Your profile', 'Posts, saved, sign in')}${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
@@ -267,11 +267,40 @@ const UX = (() => {
       <p class="uxfine">Smokies Live · made in Sevier County</p></div>`;
   }
 
+  /* ---------- Notifications: one master switch, then a switch for each kind ---------- */
+  const NKINDS = [
+    ['dm', '💬', 'Messages', 'When someone sends you a message'],
+    ['group_post', '👪', 'Family posts', 'New photos and posts in your family groups'],
+    ['comment', '🗨️', 'Comments', 'When someone comments on your post'],
+    ['like', '❤️', 'Likes', 'When someone likes your post'],
+    ['tag', '🏷️', 'Tagged in a photo', 'When family tags you in a photo'],
+    ['group_join', '👋', 'New family members', 'When someone joins your family group'],
+    ['alerts', '⛈️', 'Weather warnings', 'Floods, storms and fire warnings near your home town'],
+  ];
+  function notifySheet() {
+    const W = window.WebPush, st = W.state(), on = st === 'on', off = new Set(W.prefs ? W.prefs() : []);
+    const sw = (attr, ic, n, d, chk, dis) => `<button class="uxitem uxeasy uxnk" ${attr} role="switch" aria-checked="${chk}"${dis ? ' aria-disabled="true"' : ''}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>`;
+    const note = { blocked: 'Your phone or browser is blocking notifications. Tap the switch to see how to allow them.', install: 'On iPhone, add Smokies Live to your Home Screen first. Tap the switch for the steps.' }[st] || '';
+    const s = sheet('notify', `<header class="uxh"><div><b>Notifications</b><small>Pick what Smokies Live tells you about. They show up on your phone even when the app is closed.</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
+      ${sw('data-nmaster', '🔔', on ? 'Notifications are on' : 'Turn on notifications', on ? 'Tap to turn them all off' : 'Tap to turn them on', on)}
+      ${note ? `<p class="uxfine" style="margin:8px 2px">${note}</p>` : ''}
+      <div class="uxeyebrow" style="margin:16px 2px 8px">Tell me about</div>
+      <div class="uxnlist${on ? '' : ' dim'}">${NKINDS.map(([k, ic, n, d]) => sw(`data-nkind="${k}"`, ic, n, d, !off.has(k), !on)).join('')}</div>
+      <p class="uxfine" style="margin:12px 2px 4px">Messages, comments, likes and family posts need you signed in.</p>`);
+    s.querySelector('[data-nmaster]').onclick = async e => { const b = e.currentTarget; press(b); await (on ? W.turnOff() : W.turnOn()); notifySheet(); if (document.body.dataset.view === 'more') more($('#sv-more')); };
+    s.querySelectorAll('[data-nkind]').forEach(b => b.onclick = () => {
+      if (W.state() !== 'on') { W.turnOn().then(() => notifySheet()); return; }
+      const k = b.dataset.nkind, now = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', now);
+      const o = new Set(W.prefs()); if (now) o.delete(k); else o.add(k); W.setPrefs([...o]);
+    });
+  }
+
   /* ---------- clicks inside Today and More ---------- */
   function onPane(e) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.easy != null && window.Social && Social.Easy) { Social.Easy.set(!Social.Easy.on); b.setAttribute('aria-checked', Social.Easy.on); setTimeout(() => more($('#sv-more')), 260); return; }
-    if (d.wpush != null && window.WebPush) { const on = WebPush.state() === 'on'; b.setAttribute('aria-checked', !on); (on ? WebPush.turnOff() : WebPush.turnOn()).then(() => more($('#sv-more'))); return; }
+    if (d.notify != null && window.WebPush) { notifySheet(); return; }
     if (d.who != null) { askWho(true); return; }
     if (d.home != null) { askHome(false); return; }
     if (d.setwho) { setWho(d.setwho); more($('#sv-more')); return; }

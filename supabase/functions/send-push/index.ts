@@ -1,4 +1,5 @@
 // Smokies Live: send notifications to phones and computers (Supabase Edge Function).
+// Each device's topics hold its choices: 'alerts' = weather warnings on, 'no:like' etc. = that kind off.
 //
 // Three kinds of sender:
 //   POST { notification_id }        from the database for likes, comments, messages, group posts (05_videos_messages.sql)
@@ -132,7 +133,7 @@ async function forNotification(id: number) {
   const who = a?.name || a?.handle || 'Someone';
   const [title, body] = (LINES[n.kind] ?? (() => ['Smokies Live', n.text ?? '']))(who, n.n ?? 1, n.text ?? '');
   const url = n.kind === 'dm' ? `#dm=${n.thread_id}` : n.post_id ? `#post=s${n.post_id}` : '#activity';
-  return { title, body, url, tag: n.kind === 'dm' ? `dm${n.thread_id}` : `n${n.id}`, user_ids: [n.user_id], topic: '*' };
+  return { title, body, url, tag: n.kind === 'dm' ? `dm${n.thread_id}` : `n${n.id}`, user_ids: [n.user_id], topic: n.kind };
 }
 
 // Weather warnings worth waking someone for. Watches and advisories stay in the app (no panic).
@@ -258,8 +259,11 @@ Deno.serve(async req => {
   if (m.user_ids) q = q.in('user_id', m.user_ids);
   const { data: devs, error } = await q;
   if (error) return new Response(error.message, { status: 500, headers: CORS });
+  // Likes, comments, messages and family posts are on unless the person switched that kind off ('no:<kind>'
+  // under More → Notifications); weather and manual alerts go only to devices that keep 'alerts' on.
   const topic = m.topic || 'alerts';
-  const list = (devs ?? []).filter(d => (topic === '*' || (d.topics ?? []).includes(topic)) &&
+  const wants = (d: Dev) => topic === '*' || (topic in LINES ? !(d.topics ?? []).includes('no:' + topic) : (d.topics ?? []).includes(topic));
+  const list = (devs ?? []).filter(d => wants(d) &&
     (m.lng == null || m.lat == null || d.lng == null || km(m.lng, m.lat, d.lng, d.lat!) <= (m.radius_km ?? 40)));
   return json(await deliver(list, m));
 });
