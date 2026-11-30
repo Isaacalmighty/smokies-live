@@ -205,7 +205,7 @@ async function deliver(list: Dev[], m: any) {
         const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, { method: 'POST',
           headers: { authorization: 'Bearer ' + await fcmAccess(sa), 'content-type': 'application/json' },
           body: JSON.stringify({ message: { token: d.token, notification: { title: m.title, body: m.body ?? '' }, data,
-            android: { priority: 'high', notification: { channel_id: 'alerts', color: '#F2A65A' } } } }) });
+            android: { priority: 'high', notification: { channel_id: 'smokies', sound: 'smokies_chime', color: '#F2A65A' } } } }) });
         if (r.ok) sent++; else if (r.status === 404 || r.status === 400) dead.push(d.token);
       } else if (d.platform === 'ios' && env('APNS_KEY')) {
         const r = await fetch(`${apnsHost}/3/device/${d.token}`, { method: 'POST',
