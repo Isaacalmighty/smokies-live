@@ -79,7 +79,7 @@
     try { const j = await jget(FEEDS + 'flow.json?t=' + Math.floor(Date.now() / 300e3), 12000); if (Date.now() - new Date(j.updated) < 3 * 3600e3) S.flow = j; } catch (e) { S.flow = null; }
   }
   async function loadNps() { // park alerts (road closures) ride along in the traffic feed
-    try { const j = await jget(FEEDS + 'traffic.json?t=' + Math.floor(Date.now() / 300e3), 12000); S.nps = (j.incidents || []).filter(x => x.source === 'National Park Service'); } catch (e) { S.nps = []; }
+    try { const j = await jget(FEEDS + 'traffic.json?t=' + Math.floor(Date.now() / 300e3), 12000); S.nps = (window.Live && Live.liveIncidents ? Live.liveIncidents(j) : j.incidents || []).filter(x => x.source === 'National Park Service'); } catch (e) { S.nps = []; }
   }
   const idxOf = (h, key) => h.time.indexOf(key);
   const at = (k, v, i) => { const s = S.wx && S.wx[k]; return s ? s.h[v][i] : null; };
@@ -367,7 +367,7 @@
     W: { name: 'Sightings', one: 'sighting', cats: { bear: ['Black bear', '🐻', 6], elk: ['Elk', '🦌', 6], deer: ['Deer', '🦌', 4], turkey: ['Wild turkey', '🦃', 4], owl: ['Other wildlife', '🦉', 6], fireflies: ['Fireflies', '✨', 30], flowers: ['Wildflowers', '🌸', 24 * 6], color: ['Fall color', '🍁', 24 * 5], ice: ['Rime ice or snow', '❄️', 24 * 2], falls: ['Waterfall running big', '💧', 30] } },
     M: { name: 'Memories', one: 'memory', cats: { m: ['Memory', '📜', 1e9] } },
     B: { name: 'Board', one: 'post', cats: { deal: ['Deal', '🏷️', 24 * 7], local: ['Locals-only deal', '🔑', 24 * 14], open: ['Open now', '🟢', 24], job: ['Hiring', '🧰', 24 * 30], event: ['Happening tonight', '🎶', 18] } },
-    O: { name: 'Outages', one: 'outage', cats: { power: ['Power out', '⚡', 12], water: ['Water out', '🚱', 24], boil: ['Boil-water notice', '💧', 72], net: ['Internet or phone down', '📶', 12] } },
+    O: { name: 'Outages', one: 'outage', cats: { power: ['Power out', '⚡', 12], water: ['Water out', '🚱', 24], boil: ['Boil-water notice', '💧', 24], net: ['Internet or phone down', '📶', 12] } },
     P: { name: 'Pets', one: 'pet', cats: { lostpet: ['Lost pet', '🐕', 24 * 14], foundpet: ['Found pet', '🐾', 24 * 14] } },
     T: { name: 'Trails', one: 'trail report', cats: { good: ['Good shape', '✅', 72], mud: ['Muddy', '🟤', 72], ice: ['Icy', '🧊', 48], tree: ['Tree down', '🌲', 24 * 7], bear: ['Bear activity', '🐻', 48], water: ['High water crossing', '🌊', 48], closed: ['Closed', '⛔', 24 * 7] } },
     E: { name: 'Events', one: 'event', cats: { sports: ['High school sports', '🏈', 0], score: ['Final score', '🏆', 48], church: ['Church', '⛪', 0], community: ['Community', '🎪', 0] } },
