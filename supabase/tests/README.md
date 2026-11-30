@@ -30,8 +30,8 @@ Website notifications (update 8): the encryption and signing in send-push are ch
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
 
-Business pages and deals (update 11), after the plain setup:
+Business pages and deals (update 12), after the plain setup:
 
-    cat supabase_stub.sql ../setup.sql ../11_businesses.sql businesses_test.sql | psql -q -d t
+    cat supabase_stub.sql ../setup.sql ../12_businesses.sql businesses_test.sql | psql -q -d t
 
 Expected: 26 "ok" lines and ALL BUSINESS TESTS PASSED. New and renamed pages stay hidden until an admin approves, owners can't approve or feature themselves, strangers can't edit pages or post deals, deals end within 31 days, 3 pages per person and 20 running deals per page.

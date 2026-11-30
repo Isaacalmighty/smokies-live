@@ -1,7 +1,7 @@
--- Business pages and deals (update 11). Run after supabase_stub.sql, ../setup.sql, ../11_businesses.sql
+-- Business pages and deals (update 12). Run after supabase_stub.sql, ../setup.sql, ../12_businesses.sql
 \set ON_ERROR_STOP on
 insert into auth.users values ('aaaaaaaa-0000-0000-0000-00000000000a', 'admin@x'), ('bbbbbbbb-0000-0000-0000-00000000000b', 'owner@x'), ('cccccccc-0000-0000-0000-00000000000c', 'stranger@x');
-insert into public.app_admins values ('aaaaaaaa-0000-0000-0000-00000000000a');
+insert into public.moderators (user_id) values ('aaaaaaaa-0000-0000-0000-00000000000a');
 
 create or replace function pg_temp.as_user(uid text) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', uid, false); execute 'set role ' || case when uid = '' then 'anon' else 'authenticated' end; end $$;

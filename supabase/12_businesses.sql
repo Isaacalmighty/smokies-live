@@ -1,4 +1,4 @@
--- Smokies Live update 11: local business pages and deals.
+-- Smokies Live update 12: local business pages and deals.
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 --
 -- What it adds:
@@ -8,20 +8,23 @@
 --                back for approval. The map's own place names are never touched.
 --   deals        specials, deals, live music, hiring. Each one ends on its own (at most 30 days).
 --   business_follows   people who follow a business see its deals first.
---   app_admins   who can approve pages and feature a business. Add yourself with one line
---                (sent to you in the chat), never from the app.
+--   Moderators (the same public.moderators list as update 11, report and block) approve pages
+--                and feature a business. Nobody can make themselves one from the app.
 -- featured_until is room for paid "Featured" spots later. Only an admin can set it.
 
 ------------------------------------------------------------------------------------------------
--- admins
+-- who approves pages: the moderators from update 11 (created here too, so either order works)
 ------------------------------------------------------------------------------------------------
-create table if not exists public.app_admins (user_id uuid primary key references auth.users on delete cascade);
-alter table public.app_admins enable row level security;
-revoke all on public.app_admins from anon, authenticated;
+create table if not exists public.moderators (
+  user_id uuid primary key references public.profiles on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.moderators enable row level security;
+revoke all on public.moderators from anon, authenticated;
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.app_admins where user_id = auth.uid())
+  select auth.uid() is not null and exists (select 1 from public.moderators where user_id = auth.uid())
 $$;
 grant execute on function public.is_admin() to anon, authenticated;
 
@@ -90,14 +93,14 @@ create trigger business_guard before insert or update on public.businesses for e
 create or replace function public.review_business(bid uuid, new_status text, why text default null) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'Only the app admin can do that'; end if;
+  if not public.is_admin() then raise exception 'Only a moderator can do that'; end if;
   if new_status not in ('pending', 'live', 'hidden') then raise exception 'Unknown status'; end if;
   update public.businesses set status = new_status, note = left(why, 200) where id = bid;
 end $$;
 create or replace function public.feature_business(bid uuid, days int) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'Only the app admin can do that'; end if;
+  if not public.is_admin() then raise exception 'Only a moderator can do that'; end if;
   update public.businesses set featured_until = case when days > 0 then now() + make_interval(days => least(days, 366)) end where id = bid;
 end $$;
 revoke all on function public.review_business(uuid, text, text) from public, anon;

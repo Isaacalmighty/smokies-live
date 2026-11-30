@@ -4,7 +4,7 @@
    (photo, hours, call, directions, website) and post deals and specials
    that end on their own. People follow the places they like.
    - New pages and renamed pages wait for the admin's OK before anyone
-     else sees them (supabase/11_businesses.sql enforces it), so nobody
+     else sees them (supabase/12_businesses.sql enforces it), so nobody
      can make a fake page for someone else's business. Map place names
      are never changed by this.
    - "Featured" is set only by the admin: room for paid spots later.
