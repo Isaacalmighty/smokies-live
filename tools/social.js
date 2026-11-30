@@ -44,6 +44,7 @@ const Social = (() => {
     sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
     video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
   };
   const svg = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
@@ -87,7 +88,7 @@ const Social = (() => {
       const { data: lk } = await this.sb.from('likes').select('post_id').eq('user_id', this.user.id);
       S.serverLikes = Object.fromEntries((lk || []).map(r => ['s' + r.post_id, 1]));
     },
-    async loadFeed() { const { data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150); if (!error) S.remote = data || []; await Promise.all([this.loadVotes(), this.signPhotos()]); },
+    async loadFeed() { const { data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150); if (!error) { const all = data || []; S.remote = all.filter(r => !isStory(r.tag)); S.storyRows = all.filter(r => isStory(r.tag)); } await Promise.all([this.loadVotes(), this.signPhotos()]); },
     newsOff: false,
     async loadNews() {
       let { data, error } = await this.sb.from('news_items').select('id,source,title,summary,link,img,published,place,cat,author').order('published', { ascending: false }).limit(150);
@@ -111,7 +112,7 @@ const Social = (() => {
       (data || []).forEach(m => { (S.members[m.group_id] = S.members[m.group_id] || []).push({ id: m.user_id, ...authorOf(m.profiles || {}) }); });
     },
     async signPhotos() { // group photos are private: get short-lived links for the ones in view
-      const need = [...new Set(S.remote.flatMap(r => [r.image_url, r.video_url]).filter(u => u && u.startsWith('gp:') && !S.signed[u.slice(3)]))].map(u => u.slice(3));
+      const need = [...new Set([...S.remote, ...(S.storyRows || [])].flatMap(r => [r.image_url, r.video_url]).filter(u => u && u.startsWith('gp:') && !S.signed[u.slice(3)]))].map(u => u.slice(3));
       if (!need.length) return;
       const { data } = await this.sb.storage.from('group-photos').createSignedUrls(need, 6 * 3600);
       (data || []).forEach(d => { if (d.signedUrl) S.signed[d.path] = d.signedUrl; });
@@ -209,6 +210,7 @@ const Social = (() => {
     foundpet: ['Found pet', '🐾', '#7a4fbf', 24 * 14], help: ['Help needed', '🙋', '#d6457a', 24], info: ['Heads up', '📣', '#3d6fd6', 12],
   };
   const isReport = tag => /^R:/.test(tag || '');
+  const isStory = tag => /^story(:\d)?$/.test(tag || '');
   const rcat = tag => (RC[(tag || '').slice(2)] ? (tag || '').slice(2) : 'info');
   function voteOf(id) {
     if (S.votes[id]) return S.votes[id];
@@ -269,7 +271,7 @@ const Social = (() => {
     S.posts = await Store.get('posts', []);
     S.likes = await Store.get('likes', {}); S.saved = await Store.get('saved', {}); S.comments = await Store.get('comments', {});
     S.seen = await Store.get('seen', 0); S.rvotes = await Store.get('rvotes', {});
-    S.remote = []; S.serverLikes = {};
+    S.remote = []; S.storyRows = []; S.serverLikes = {};
   }
   const persist = k => Store.set(k, S[k]);
 
@@ -302,6 +304,7 @@ const Social = (() => {
     const news = (() => { const all = by('news'), lead = [], seenSrc = new Set(); all.forEach(x => { if (!seenSrc.has(x.a.name) && Date.now() - new Date(x.t || 0) < 3 * 864e5) { seenSrc.add(x.a.name); lead.push(x); } }); return [...lead, ...all.filter(x => !lead.includes(x))]; })();
     const evs = out.filter(x => x.kind === 'event').sort((x, y) => Math.abs(new Date(x.start || x.t || 0) - Date.now()) - Math.abs(new Date(y.start || y.t || 0) - Date.now()));
     const mixed = [...head]; let n = 0;
+    if (head.some(x => x.kind === 'user') && (news.length || cams.length || evs.length)) mixed.push({ id: 'caught', kind: 'caught' }); // people first, then the world
     while (news.length || cams.length || evs.length || roads.length) {
       if (news.length) mixed.push(news.shift());
       n++;
@@ -313,16 +316,18 @@ const Social = (() => {
     return mixed.slice(0, 120);
   }
   const vAR = m => m && m.w && m.h ? ` style="aspect-ratio:${Math.max(0.8, Math.min(1.91, m.w / m.h)).toFixed(3)}"` : ''; // tall clips show 4:5 in the feed, full height in stories and reels
-  const pic = p => p.vid ? `<video class="fv"${vAR(p.vm)} data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" muted playsinline loop preload="none" disablepictureinpicture></video><button class="vplay" data-act="vplay" aria-label="Play video">${svg('play')}</button><button class="snd" data-act="sound" aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>`
+  const pic = p => p.vid ? `<video class="fv"${vAR(p.vm)} data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" muted playsinline loop preload="none" disablepictureinpicture></video><button class="vplay" data-act="vplay" aria-label="Play video">${svg('play')}</button><button class="snd" data-act="sound" aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>${p.ref && p.ref.remote && !p.group ? `<button class="vfull" data-act="reels" aria-label="Watch in Smoky Reels">${svg('play', 'xs')} Reels</button>` : ''}`
     : `<img loading="lazy" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('broken')">`;
   function card(p, j) {
     if (p.kind === 'news') return newsCard(p, j);
+    if (p.kind === 'caught') return `<div class="caught" role="separator"><span class="ck">${svg('check')}</span><b>You're all caught up</b><small>That's the newest from people. Next: local news, webcams and events.</small></div>`;
     const liked = !!(S.likes[p.id] || S.serverLikes[p.id]), saved = !!S.saved[p.id];
     let media = '';
     const R = p.kind === 'report' ? p.rs : null;
     if (R && p.img) media = `<div class="media${p.vid ? ' vid' : ''}">${pic(p)}<span class="rbadge" style="--c:${R.col}">${R.emo} ${esc(R.label)}</span><i class="burst">${svg('heart')}</i></div>`;
     else if (R) media = `<div class="media txt report" style="--c:${R.col}"><div><span class="remo">${R.emo}</span><small>Community report</small><h3>${esc(R.label)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`;
-    else if (!p.img && p.group && p.kind === 'user' && p.text) { const n = p.text.length; media = `<div class="media say${n <= 40 ? ' big' : n > 160 ? ' long' : ''}"><p class="hw">${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
+    else if (!p.img && p.group && p.kind === 'user' && p.text) { const n = p.text.length; Wall.loadFont(); media = `<div class="media say${n <= 40 ? ' big' : n > 160 ? ' long' : ''}"><p class="hw">${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
+    else if (!p.img && p.kind === 'user' && p.text && p.text.length <= 280) { const n = p.text.length; media = `<div class="media words${n <= 60 ? ' big' : ''}" style="--c:${p.a.c}"><p>${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
     else if (p.img) media = `<div class="media${p.live ? ' live' : ''}${p.vid ? ' vid' : ''}">${pic(p)}${p.live ? '<span class="badge">LIVE</span>' : ''}<i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'alert') media = `<div class="media txt alert"><div><small>National Weather Service</small><h3>${esc(p.title)}</h3><p>${esc(p.text.slice(0, 220))}</p></div><i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'event') { const d = p.start ? new Date(p.start) : null; media = `<div class="media txt event"><div>${d && !isNaN(d) ? `<span class="date"><b>${d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' })}</b>${d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' })}</span>` : '<small>Event</small>'}<h3>${esc(p.title)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`; }
@@ -330,7 +335,7 @@ const Social = (() => {
     else if (p.card === 'cam') media = `<a class="media txt camlink" href="${esc(p.link || '#')}" target="_blank" rel="noopener"><span class="badge">LIVE</span><div><small>Live webcam</small><h3>${esc(p.title)}</h3>${p.spot ? `<p>${svg('pin', 'sm')} ${esc(p.spot)}</p>` : ''}<span class="watch">${svg('eye', 'sm')} Watch live</span></div></a>`;
     else if (p.card === 'headline') media = `<div class="media txt headline" style="--c:${p.a.c}"><div><small>${esc(p.a.name)}</small><h3>${esc(p.title)}</h3></div><i class="burst">${svg('heart')}</i></div>`;
     if (p.fresh && p.kind === 'news') media = media.replace('<i class="burst">', '<span class="newtag">NEW</span><i class="burst">');
-    const cap = media.includes('media say') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : esc(p.text || '');
+    const cap = media.includes('media say') || media.includes('media words') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : esc(p.text || '');
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
     return `<article class="post" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
@@ -477,55 +482,188 @@ const Social = (() => {
   }
   function closeArticle() { const v = $('#newsView'); if (!v || v.hidden) return; v.classList.add('out'); document.body.classList.remove('reading'); setTimeout(() => { v.hidden = true; v.classList.remove('out', 'swap'); v.innerHTML = ''; }, 260); }
 
-  /* ---------- stories: the live world as tap-through slides ---------- */
+  /* ---------- stories: 24-hour photos, videos and words, kept apart from posts ---------- */
+  // A story is a row in posts tagged "story" (or "story:N" for words on colour N). They never show in the feed,
+  // on profiles or on the map; they live in the round bubbles at the top and are gone after a day.
+  const STORY_BG = ['linear-gradient(165deg,#f2a65a 0%,#d9482b 100%)', 'linear-gradient(165deg,#5fae7f 0%,#1b4a37 100%)', 'linear-gradient(165deg,#5aa8e6 0%,#1f3f78 100%)', 'linear-gradient(165deg,#b57be0 0%,#45246e 100%)', 'linear-gradient(165deg,#f0c04a 0%,#a8561a 100%)', 'linear-gradient(165deg,#3d4a7a 0%,#0b1018 100%)'];
+  const storyBg = tag => STORY_BG[(+String(tag || '').split(':')[1] || 0) % STORY_BG.length];
+  const Seen = { // which story slides you've watched, on this device, for two days
+    m: null,
+    load() { if (this.m) return this.m; try { this.m = JSON.parse(localStorage.getItem('sl-storySeen') || '{}') || {}; } catch (e) { this.m = {}; } return this.m; },
+    has(id) { return !!this.load()[id]; },
+    add(id) { const m = this.load(); if (m[id]) return; m[id] = Date.now(); const cut = Date.now() - 2 * 864e5; for (const k in m) if (m[k] < cut) delete m[k]; try { localStorage.setItem('sl-storySeen', JSON.stringify(m)); } catch (e) { } },
+  };
   function buildStories() {
     const L = Live.st; const st = [];
-    if (S.posts.length) st.push({ a: meAcct(), label: 'Your story', slides: S.posts.slice(0, 8).map(p => ({ img: p.img, text: p.caption, place: p.place, t: p.t })) });
-    const day = S.remote.filter(r => !r.group_id && !isReport(r.tag) && r.image_url && Date.now() - new Date(r.created_at) < 864e5), byU = new Map();
-    day.forEach(r => { if (!byU.has(r.user_id)) byU.set(r.user_id, []); byU.get(r.user_id).push(r); });
-    const isMe = rs => !!(Cloud.user && rs[0].user_id === Cloud.user.id);
-    [...byU.values()].sort((a, b) => isMe(b) - isMe(a) || b.some(r => r.video_url) - a.some(r => r.video_url)).slice(0, 12).forEach(rs => st.push({ a: authorOf(rs[0]), label: isMe(rs) ? 'Your story' : rs[0].handle || 'someone', slides: rs.slice(0, 10).reverse().map(r => ({ img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, text: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null, t: r.created_at })) }));
-    if (L.wx) { const c = L.wx.current; st.push({ a: acct('Weather'), label: 'Weather', slides: [{ wx: true, title: `${Math.round(c.temperature_2m)}° in Gatlinburg`, text: `Feels like ${Math.round(c.apparent_temperature)}°. Wind ${Math.round(c.wind_speed_10m)} mph, gusts ${Math.round(c.wind_gusts_10m)}. ${Math.round(c.cloud_cover)}% cloud cover.${L.grid && L.grid.summit ? ` Le Conte summit ${Math.round(L.grid.summit.temperature_2m)}°.` : ''}`, fly: { center: [-83.47, 35.64], zoom: 11.2, pitch: 74, bearing: 200 } }] }); }
+    const gid = S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null;
+    const live = (Cloud.on ? S.storyRows || [] : []).filter(r => Date.now() - new Date(r.created_at) < 864e5 && (!gid || r.group_id === gid)), byU = new Map();
+    live.forEach(r => { if (!byU.has(r.user_id)) byU.set(r.user_id, []); byU.get(r.user_id).push(r); });
+    const me = Cloud.user && Cloud.user.id;
+    const people = [...byU.values()].map(rs => {
+      rs.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); // oldest first, like every story app
+      const mine = rs[0].user_id === me;
+      const slides = rs.slice(-20).map(r => ({ sid: r.id, seenKey: 'p' + r.id, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, words: !r.image_url && !r.video_url, bg: storyBg(r.tag), caption: r.caption, t: r.created_at, group: groupOf(r.group_id) }));
+      return { a: mine ? meAcct() : authorOf(rs[0]), uid: rs[0].user_id, mine, person: true, label: mine ? 'Your story' : (rs[0].name || rs[0].handle || 'someone').split(' ')[0], slides, latest: +new Date(rs[rs.length - 1].created_at) };
+    });
+    people.forEach(p => p.unseen = p.slides.some(s => !Seen.has(s.seenKey)));
+    const mineP = people.find(p => p.mine);
+    if (mineP) st.push(mineP);
+    people.filter(p => !p.mine).sort((a, b) => b.unseen - a.unseen || b.latest - a.latest).slice(0, 30).forEach(p => st.push(p));
+    if (gid) { S.stories = st; return; } // a family group's row is just its people
+    // then the live world: weather, alerts, webcams, events, rivers, the sky tonight
+    const hr = Math.floor(Date.now() / 36e5);
+    const lv = o => { o.slides.forEach((s, j) => s.seenKey = s.seenKey || `l:${o.label}:${hr}:${j}`); o.unseen = o.slides.some(s => !Seen.has(s.seenKey)); st.push(o); };
     const myAl = L.alerts.filter(alertHere);
-    if (myAl.length) st.push({ a: acct('Weather'), label: 'Alerts', hot: true, slides: myAl.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220) })) });
-    L.traffic.cameras.filter(c => c.img && (c.still || c.live)).forEach(c => st.push({ a: { ...acct(c.source), photo: c.img }, label: c.name.replace(/ Webcam$/, ''), slides: [{ img: c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img, title: c.name, live: true, place: { name: c.name, lng: c.lng, lat: c.lat } }] }));
+    if (myAl.length) lv({ a: acct('Weather'), label: 'Alerts', hot: true, slides: myAl.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220), seenKey: 'al:' + (a.id || a.event) })) });
+    if (L.wx) { const c = L.wx.current; lv({ a: acct('Weather'), label: 'Weather', slides: [{ wx: true, title: `${Math.round(c.temperature_2m)}° in Gatlinburg`, text: `Feels like ${Math.round(c.apparent_temperature)}°. Wind ${Math.round(c.wind_speed_10m)} mph, gusts ${Math.round(c.wind_gusts_10m)}. ${Math.round(c.cloud_cover)}% cloud cover.${L.grid && L.grid.summit ? ` Le Conte summit ${Math.round(L.grid.summit.temperature_2m)}°.` : ''}`, fly: { center: [-83.47, 35.64], zoom: 11.2, pitch: 74, bearing: 200 } }] }); }
+    L.traffic.cameras.filter(c => c.img && (c.still || c.live)).forEach(c => lv({ a: { ...acct(c.source), photo: c.img }, label: c.name.replace(/ Webcam$/, ''), slides: [{ img: c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img, title: c.name, live: true, place: { name: c.name, lng: c.lng, lat: c.lat } }] }));
     const today = L.events.filter(e => e.place).slice(0, 8);
-    if (today.length) st.push({ a: acct('Gatlinburg'), label: 'Events', slides: today.map(e => ({ img: e.img, title: e.title, text: e.place.name, place: e.place })) });
+    if (today.length) lv({ a: acct('Gatlinburg'), label: 'Events', slides: today.map(e => ({ img: e.img, title: e.title, text: e.place.name, place: e.place })) });
     const risers = L.gauges.filter(g => g.cfs24 && g.cfs24.length > 3 && g.cfs24[g.cfs24.length - 1] > g.cfs24[g.cfs24.length - 4] * 1.15);
-    if (L.gauges.length) st.push({ a: acct('Rivers'), label: 'Rivers', hot: risers.length > 0, slides: [{ title: risers.length ? `${risers.length} river${risers.length > 1 ? 's' : ''} rising` : 'Rivers steady', text: L.gauges.slice(0, 5).map(g => `${g.name.replace(/ (NR|AT|AB|BL) .*/, '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}: ${g.cfs != null ? Math.round(g.cfs).toLocaleString() + ' cfs' : ''}`).join('\n') }] });
-    if (sky.sun) st.push({ a: { name: 'Sky', h: 'smokies.sky', c: '#33406b', i: '☾' }, label: 'Tonight', slides: [{ title: sky.sun.alt > 0 ? 'Sunset is coming' : 'The sky right now', text: `${phaseName(sky.sun.alt)}. ${moonName(sky.illum.phase)}, ${Math.round(sky.illum.frac * 100)}% lit.${Live.st.iss && Live.st.iss.alt > 0 ? ' The space station is overhead.' : ''}`, fly: { center: [-83.50, 35.60], zoom: 11, pitch: 80, bearing: 180 }, night: true }] });
+    if (L.gauges.length) lv({ a: acct('Rivers'), label: 'Rivers', hot: risers.length > 0, slides: [{ title: risers.length ? `${risers.length} river${risers.length > 1 ? 's' : ''} rising` : 'Rivers steady', text: L.gauges.slice(0, 5).map(g => `${g.name.replace(/ (NR|AT|AB|BL) .*/, '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}: ${g.cfs != null ? Math.round(g.cfs).toLocaleString() + ' cfs' : ''}`).join('\n') }] });
+    if (sky.sun) lv({ a: { name: 'Sky', h: 'smokies.sky', c: '#33406b', i: '☾' }, label: 'Tonight', slides: [{ title: sky.sun.alt > 0 ? 'Sunset is coming' : 'The sky right now', text: `${phaseName(sky.sun.alt)}. ${moonName(sky.illum.phase)}, ${Math.round(sky.illum.frac * 100)}% lit.${Live.st.iss && Live.st.iss.alt > 0 ? ' The space station is overhead.' : ''}`, fly: { center: [-83.50, 35.60], zoom: 11, pitch: 80, bearing: 180 }, night: true }] });
     S.stories = st;
   }
   function renderStories() {
     const el = $('#stories'); if (!el) return;
-    el.innerHTML = `<button class="story add" data-s="add">${avatar(meAcct(), 62)}<i>+</i><span>Post</span></button>` + S.stories.map((s, i) => `<button class="story${s.hot ? ' hot' : ''}" data-s="${i}">${avatar(s.a, 62, true)}<span>${esc(s.label)}</span></button>`).join('');
-    el.querySelectorAll('.story').forEach(b => b.onclick = () => b.dataset.s === 'add' ? openCreate() : openStory(+b.dataset.s));
+    const mine = S.stories[0] && S.stories[0].mine ? S.stories[0] : null;
+    const bub = (s, i) => `<button class="story${s.person ? ' person' : ' live'}${s.unseen ? ' new' : ' seen'}${s.hot ? ' hot' : ''}" data-s="${i}" aria-label="${esc(s.label)}${s.person ? '\'s story' : ''}">${avatar(s.a, 62)}<span>${esc(s.label)}</span></button>`;
+    const firstLive = S.stories.findIndex(s => !s.person);
+    el.innerHTML = `<button class="story me${mine ? (mine.unseen ? ' new' : ' seen') : ' add'}" data-s="${mine ? 0 : 'add'}" aria-label="${mine ? 'See your story' : 'Add to your story'}">${avatar(meAcct(), 62)}<i data-add aria-label="Add to your story">+</i><span>Your story</span></button>`
+      + S.stories.map((s, i) => s.mine ? '' : (i === firstLive && i > (mine ? 1 : 0) ? '<i class="sdiv" aria-hidden="true"></i>' : '') + bub(s, i)).join('');
+    el.querySelectorAll('.story').forEach(b => b.onclick = e => { bump(b.querySelector('.av') || b); if (e.target.closest('[data-add]') || b.dataset.s === 'add') return openStoryMaker(); openStory(+b.dataset.s); });
   }
-  let storyT = 0;
-  function openStory(i, k = 0) {
+  /* the viewer: tap right for next, left for back, hold to pause, swipe sideways for the next person, down to close */
+  let storyT = 0; const SV = { i: 0, k: 0, left: 0, at: 0, paused: false };
+  function storyNext() { const s = S.stories[SV.i]; if (s && SV.k + 1 < s.slides.length) openStory(SV.i, SV.k + 1); else nextPerson(1); }
+  function storyPrev() { if (SV.k > 0) openStory(SV.i, SV.k - 1); else if (SV.i > 0) openStory(SV.i - 1, 0, -1); else openStory(SV.i, 0); }
+  function nextPerson(dir) { const j = SV.i + dir; if (j < 0 || j >= S.stories.length) return closeStory(); openStory(j, dir > 0 ? Math.max(0, S.stories[j].slides.findIndex(x => !Seen.has(x.seenKey))) : 0, dir); }
+  function storyTimer(ms) { clearTimeout(storyT); SV.left = ms; SV.at = Date.now(); SV.paused = false; storyT = setTimeout(storyNext, ms); }
+  function storyHold(on) {
+    const v = $('#storyView'); if (!v || v.hidden) return; const sv = v.querySelector('.slide video');
+    if (on && !SV.paused) { SV.paused = true; clearTimeout(storyT); SV.left -= Date.now() - SV.at; if (sv) sv.pause(); v.classList.add('held'); }
+    else if (!on && SV.paused) { SV.paused = false; v.classList.remove('held'); if (sv) sv.play().catch(() => {}); else { SV.at = Date.now(); storyT = setTimeout(storyNext, Math.max(300, SV.left)); } }
+  }
+  function openStory(i, k = 0, dir = 0) {
     const s = S.stories[i]; if (!s) return closeStory();
-    S.storyAt = i; const sl = s.slides[k]; if (!sl) return openStory(i + 1, 0);
-    const v = $('#storyView'); v.hidden = false;
-    v.innerHTML = `<div class="bars">${s.slides.map((_, j) => `<i class="${j < k ? 'done' : j === k ? 'run' : ''}"><b></b></i>`).join('')}</div>
-      <header>${avatar(s.a, 32)}<b>${esc(s.a.h)}</b><span>${sl.t ? ago(sl.t) : 'live'}</span><button class="ib" data-x aria-label="Close">${svg('close')}</button></header>
-      <div class="slide ${sl.alert ? 'alert' : sl.night ? 'night' : sl.wx ? 'wx' : ''}">${sl.vid ? `<video src="${esc(sl.vid)}" poster="${esc(sl.img || '')}" playsinline muted></video><button class="snd" data-snd aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>` : sl.img ? `<img src="${esc(sl.img)}" alt="">` : ''}<div class="txt">${sl.live ? '<span class="badge">LIVE</span>' : ''}${sl.title ? `<h3>${esc(sl.title)}</h3>` : ''}${sl.text ? `<p>${esc(sl.text).replace(/\n/g, '<br>')}</p>` : ''}${sl.place || sl.fly ? `<button class="btn primary" data-go>${svg('pin', 'sm')} See it on the map</button>` : ''}</div></div>
-      <button class="tap l" aria-label="Previous"></button><button class="tap r" aria-label="Next"></button>`;
+    const sl = s.slides[k]; if (!sl) return nextPerson(1);
+    const swap = SV.i !== i; SV.i = i; SV.k = k; S.storyAt = i;
+    const v = $('#storyView'), first = v.hidden; v.hidden = false; v.classList.remove('out', 'held', 'keep');
+    const P = s.person, cls = sl.words ? 'words' : sl.alert ? 'alert' : sl.night ? 'night' : sl.wx ? 'wx' : '';
+    const media = sl.vid ? `<video src="${esc(sl.vid)}" poster="${esc(sl.img || '')}" playsinline muted></video><button class="snd" data-snd aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>` : sl.img ? `<img src="${esc(sl.img)}" alt="">` : '';
+    const body = P ? (sl.words ? `<div class="say"><p>${esc(sl.caption || '').replace(/\n/g, '<br>')}</p></div>` : sl.caption ? `<div class="txt cap"><p>${esc(sl.caption).replace(/\n/g, '<br>')}</p></div>` : '')
+      : `<div class="txt">${sl.live ? '<span class="badge">LIVE</span>' : ''}${sl.title ? `<h3>${esc(sl.title)}</h3>` : ''}${sl.text ? `<p>${esc(sl.text).replace(/\n/g, '<br>')}</p>` : ''}${sl.place || sl.fly ? `<button class="btn primary" data-go>${svg('pin', 'sm')} See it on the map</button>` : ''}</div>`;
+    const foot = !P ? '' : s.mine ? `<footer class="sfoot"><button data-sadd>${svg('plus', 'sm')} Add more</button><span class="sp"></span><button data-sdel>${svg('trash', 'sm')} Delete</button></footer>`
+      : `<footer class="sfoot"><button class="reply" data-sreply>${svg('send', 'sm')} Send ${esc(s.a.name.split(' ')[0])} a message</button></footer>`;
+    v.innerHTML = `<div class="stage${swap && !first ? (dir < 0 ? ' fromL' : ' fromR') : ''}"><div class="bars">${s.slides.map((_, j) => `<i class="${j < k ? 'done' : j === k ? 'run' : ''}"><b></b></i>`).join('')}</div>
+      <header>${avatar(s.a, 34)}<div class="swho"><b>${esc(P ? s.a.name : s.a.h)}</b><span>${sl.t ? ago(sl.t) : 'live'}${sl.group ? ` · ${svg('lock', 'xs')} ${esc(sl.group.name)}` : ''}</span></div><button class="ib" data-x aria-label="Close">${svg('close')}</button></header>
+      <div class="slide ${cls}"${sl.words ? ` style="background:${sl.bg}"` : ''}>${media}${body}</div>
+      <div class="tapzone" aria-hidden="true"></div>${foot}</div>`;
+    Seen.add(sl.seenKey);
     v.querySelector('[data-x]').onclick = closeStory;
-    v.querySelector('.tap.l').onclick = () => k > 0 ? openStory(i, k - 1) : openStory(Math.max(0, i - 1), 0);
-    v.querySelector('.tap.r').onclick = () => openStory(i, k + 1);
     const go = v.querySelector('[data-go]'); if (go) go.onclick = () => { closeStory(); setView('map'); whenMap().then(() => { stopOrbit(); map.flyTo({ ...(sl.fly || { center: [sl.place.lng, sl.place.lat], zoom: 14, pitch: 62 }), duration: 3000, curve: 1.5, easing: easeInOut, essential: true }); }); };
-    // swipe down to close
-    let y0 = null; v.ontouchstart = e => y0 = e.touches[0].clientY; v.ontouchend = e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) closeStory(); y0 = null; };
+    const add = v.querySelector('[data-sadd]'); if (add) add.onclick = () => { closeStory(); openStoryMaker(); };
+    const del = v.querySelector('[data-sdel]'); if (del) del.onclick = () => deleteStory(sl);
+    const rep = v.querySelector('[data-sreply]'); if (rep) rep.onclick = () => { closeStory(); messageUser(s.uid); };
+    // one gesture layer: a quick tap moves on, holding pauses, a swipe changes person or closes
+    const tz = v.querySelector('.tapzone'); let g = null;
+    tz.onpointerdown = e => { g = { x: e.clientX, y: e.clientY, t: Date.now() }; setTimeout(() => { if (g && Date.now() - g.t >= 220) storyHold(true); }, 230); };
+    tz.onpointerup = e => {
+      if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Date.now() - g.t; g = null;
+      if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return closeStory();
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { storyHold(false); return nextPerson(dx < 0 ? 1 : -1); }
+      if (dt < 220) { const r = v.getBoundingClientRect(); return e.clientX - r.left < r.width * 0.33 ? storyPrev() : storyNext(); }
+      storyHold(false);
+    };
+    tz.onpointercancel = () => { g = null; storyHold(false); };
+    tz.oncontextmenu = e => e.preventDefault();
     clearTimeout(storyT);
-    const sv = v.querySelector('.slide video');
-    if (sv) { // a video slide runs as long as the video, with sound if you turned it on
+    const sv = v.querySelector('.slide video'), bar = v.querySelector('.bars i.run b');
+    if (sv) { // a video runs as long as the video, with sound if you turned it on
       Vid.stop(); sv.muted = !Vid.sound; sv.play().catch(() => { sv.muted = true; sv.play().catch(() => {}); });
-      sv.onloadedmetadata = () => { const b = v.querySelector('.bars i.run b'); if (b && isFinite(sv.duration)) b.style.animationDuration = sv.duration.toFixed(1) + 's'; };
-      sv.onended = () => openStory(i, k + 1); storyT = setTimeout(() => openStory(i, k + 1), 62000);
+      sv.onloadedmetadata = () => { if (bar && isFinite(sv.duration)) bar.style.animationDuration = sv.duration.toFixed(1) + 's'; };
+      sv.onended = storyNext; storyT = setTimeout(storyNext, 62000);
       v.querySelector('[data-snd]').onclick = e => { e.stopPropagation(); Vid.toggle(); sv.muted = !Vid.sound; if (sv.paused) sv.play().catch(() => {}); };
-    } else storyT = setTimeout(() => openStory(i, k + 1), sl.img ? 6000 : 5000);
+    } else { const ms = sl.words ? Math.min(9000, 4000 + (sl.caption || '').length * 45) : sl.img ? 6000 : 5000; if (bar) bar.style.animationDuration = ms + 'ms'; storyTimer(ms); }
   }
-  function closeStory() { clearTimeout(storyT); const v = $('#storyView'); const sv = v.querySelector('video'); if (sv) sv.pause(); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.classList.remove('out'); v.innerHTML = ''; }, 280); }
+  function closeStory() { clearTimeout(storyT); const v = $('#storyView'); if (!v || v.hidden) return; const sv = v.querySelector('video'); if (sv) sv.pause(); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.classList.remove('out', 'held'); v.innerHTML = ''; }, 280); SV.i = -1; renderStories(); }
+  async function deleteStory(sl) {
+    const v = $('#storyView'), b = v.querySelector('[data-sdel]');
+    if (b && !b.classList.contains('sure')) { b.classList.add('sure'); b.innerHTML = `${svg('trash', 'sm')} Tap again to delete`; storyHold(true); v.classList.add('keep'); return; }
+    const { error } = await Cloud.sb.from('posts').delete().eq('id', sl.sid);
+    if (error) return showToast('Could not delete: ' + String(error.message).slice(0, 60));
+    const r = (S.storyRows || []).find(x => x.id === sl.sid); if (r) Cloud.dropFiles([r.image_url, r.video_url]);
+    S.storyRows = (S.storyRows || []).filter(x => x.id !== sl.sid); closeStory(); buildStories(); renderStories(); showToast('Deleted from your story');
+  }
+  /* making a story: a photo, a video or just words on colour. One screen, one button. */
+  let sm = null;
+  function openStoryMaker() {
+    if (Cloud.on && !signedIn()) return needSignIn('Sign in to add to your story.', () => openStoryMaker());
+    if (!Cloud.on) return showToast('Stories need the internet. Try again when you have signal.');
+    sm = { img: null, video: null, prep: null, text: '', bg: Math.floor(Math.random() * STORY_BG.length), group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null, busy: false };
+    let v = $('#storyMake'); if (!v) { v = document.createElement('div'); v.id = 'storyMake'; document.body.appendChild(v); }
+    v.hidden = false; v.classList.remove('out'); drawStoryMaker();
+  }
+  function drawStoryMaker() {
+    const v = $('#storyMake'), media = sm.video || sm.img, words = !media && !sm.prep;
+    v.innerHTML = `<div class="mk${media ? ' has' : ''}" style="${words ? `background:${STORY_BG[sm.bg]}` : ''}">
+      ${sm.video ? `<video class="mkm" src="${sm.video.url}" poster="${sm.img}" muted playsinline autoplay loop></video>` : sm.img ? `<img class="mkm" src="${sm.img}" alt="">` : ''}
+      <header><button class="ib" data-mx aria-label="Close">${svg('close')}</button><b>Your story</b><span class="sp"></span>${media ? `<button class="mkchip" data-mclear>${svg('pen', 'sm')} Words only</button>` : ''}</header>
+      ${sm.prep ? `<div class="mkprep">${svg('video', 'big')}<span>Getting your video ready <b>${Math.round(sm.prep.pct * 100)}%</b></span><div class="vbar"><i style="width:${Math.round(sm.prep.pct * 100)}%"></i></div></div>` : ''}
+      <div class="mkwrite${media ? ' cap' : ''}"><textarea maxlength="${media ? 300 : 220}" rows="${media ? 2 : 4}" placeholder="${media ? 'Add a few words (optional)' : 'Tap to write something'}" aria-label="Words for your story">${esc(sm.text)}</textarea></div>
+      ${words ? `<label class="mkpick"><input type="file" accept="image/*,video/*" hidden>${svg('camera', 'big')}<b>Add a photo or video</b><small>or just write on the colour</small></label>` : ''}
+      <footer>
+        ${words ? `<div class="mkbg" role="radiogroup" aria-label="Background colour">${STORY_BG.map((b, j) => `<button role="radio" aria-checked="${j === sm.bg}" aria-label="Colour ${j + 1}" data-bg="${j}" style="background:${b}"></button>`).join('')}</div>` : ''}
+        ${S.groups.length ? `<div class="mkto"><small>Who sees it</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...S.groups].map(g => `<button data-mg="${g.id || ''}" class="${(sm.group || null) === g.id ? 'on' : ''}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
+        <button class="btn primary xl" data-mshare disabled>${avatar(meAcct(), 26)} Share to your story</button>
+        <p>Gone in 24 hours. It won't show up in your posts.</p>
+      </footer></div>`;
+    v.querySelector('[data-mx]').onclick = closeStoryMaker;
+    const ta = v.querySelector('textarea'); ta.oninput = () => { sm.text = ta.value; mkReady(); };
+    const clr = v.querySelector('[data-mclear]'); if (clr) clr.onclick = () => { mkClearVideo(); sm.img = null; drawStoryMaker(); };
+    v.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { sm.bg = +b.dataset.bg; v.querySelector('.mk').style.background = STORY_BG[sm.bg]; v.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-checked', x === b)); bump(b); });
+    v.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { sm.group = b.dataset.mg || null; v.querySelectorAll('[data-mg]').forEach(x => x.classList.toggle('on', x === b)); bump(b); });
+    v.querySelector('[data-mshare]').onclick = shareStory;
+    const inp = v.querySelector('input[type=file]');
+    if (inp) inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const isVid = /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name), mine = sm;
+      if (!isVid) { sm.img = await shrink(f); return drawStoryMaker(); }
+      const ctl = { stop: false }; sm.prep = { pct: 0, ctl }; drawStoryMaker();
+      try {
+        const r = await prepVideo(f, pct => { if (mine.prep) mine.prep.pct = pct; const bar = $('#storyMake .vbar i'), t = $('#storyMake .mkprep b'); if (bar) bar.style.width = Math.round(pct * 100) + '%'; if (t) t.textContent = Math.round(pct * 100) + '%'; }, ctl);
+        if (sm !== mine || ctl.stop) return URL.revokeObjectURL(r.url);
+        mine.video = r; mine.img = r.poster; mine.prep = null; drawStoryMaker();
+        if (r.trimmed) showToast('Stories can be up to a minute, so it keeps the first 60 seconds');
+      } catch (e) { if (sm !== mine || ctl.stop) return; mine.prep = null; drawStoryMaker(); showToast(String(e.message || e)); }
+    };
+    mkReady();
+    if (words && !sm.text) setTimeout(() => { if (sm && !sm.img) { const t = $('#storyMake textarea'); if (t && matchMedia('(hover:hover)').matches) t.focus(); } }, 350);
+  }
+  function mkReady() { const b = $('#storyMake [data-mshare]'); if (b) b.disabled = !sm || sm.busy || !!sm.prep || !(sm.img || sm.video || sm.text.trim()); }
+  function mkClearVideo() { if (sm && sm.video) { URL.revokeObjectURL(sm.video.url); sm.video = null; } if (sm && sm.prep) { sm.prep.ctl.stop = true; sm.prep = null; } }
+  function closeStoryMaker() { mkClearVideo(); sm = null; const v = $('#storyMake'); if (!v) return; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 280); }
+  async function shareStory() {
+    if (!sm || sm.busy) return; sm.busy = true; mkReady();
+    const b = $('#storyMake [data-mshare]'); b.innerHTML = 'Sharing…';
+    const d = sm, id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36), gid = d.group || null;
+    let image_url = null, video_url = null;
+    try {
+      image_url = d.img ? (gid ? await Cloud.uploadGroup(d.img, gid, id) : await Cloud.upload(d.img, id)) : null;
+      if (d.video) b.innerHTML = 'Uploading video…';
+      video_url = d.video ? await Cloud.uploadVideo(d.video.blob, gid, id) : null;
+      const row = { caption: d.text.trim().slice(0, 800), tag: image_url || video_url ? 'story' : 'story:' + d.bg, image_url };
+      if (gid) row.group_id = gid;
+      if (video_url) { row.video_url = video_url; row.video_meta = { dur: Math.round(d.video.dur * 10) / 10, w: d.video.w, h: d.video.h }; }
+      const { error } = await Cloud.sb.from('posts').insert(row); if (error) throw error;
+      await Cloud.loadFeed(); closeStoryMaker(); if (S.view !== 'feed') setView('feed'); else renderFeed();
+      showToast(gid ? `Added to your story for ${groupOf(gid).name}` : 'Added to your story');
+      requestAnimationFrame(() => { const me = $('#stories .story.me'); if (me) { me.classList.remove('fresh'); void me.offsetWidth; me.classList.add('fresh'); } });
+    } catch (e) {
+      Cloud.dropFiles([image_url, video_url]); d.busy = false; if (sm === d) { b.innerHTML = `${avatar(meAcct(), 26)} Share to your story`; mkReady(); }
+      const m = String(e.message || e); showToast(/video_url|mime|not supported|exceeded|too large/i.test(m) && d.video ? 'Video stories are not switched on yet. Try a photo.' : 'Could not share: ' + m.slice(0, 60));
+    }
+  }
 
   /* ---------- views ---------- */
   function shell() {
@@ -545,7 +683,7 @@ const Social = (() => {
     $('#feed').addEventListener('click', onFeedClick);
     v.querySelector('[data-report]').onclick = () => openCreate('report');
     $('#scopes').onclick = e => { const b = e.target.closest('[data-scope]'); if (b) { bump(b); setScope(b.dataset.scope); } };
-    $('#fchips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'near' && !S.here && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { S.here = { lng: p.coords.longitude, lat: p.coords.latitude }; renderFeed(); }, () => {}, { timeout: 8000, maximumAge: 300000 }); S.filter = f; renderFeed(); $('#socialView').scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('#fchips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'reels') { if (window.Reels) Reels.open(); return; } if (f === 'near' && !S.here && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { S.here = { lng: p.coords.longitude, lat: p.coords.latitude }; renderFeed(); }, () => {}, { timeout: 8000, maximumAge: 300000 }); S.filter = f; renderFeed(); $('#socialView').scrollTo({ top: 0, behavior: 'smooth' }); };
     pullToRefresh(v);
     $('#feed').addEventListener('dblclick', e => { const m = e.target.closest('.media'); if (m && !e.target.closest('.snd,.vplay')) { const id = m.closest('.post').dataset.id; if (S.likes[id] || S.serverLikes[id]) { const h = m.querySelector('.burst'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } else like(id, true, m); } });
     let lastTap = 0; $('#feed').addEventListener('touchend', e => { const m = e.target.closest('.media'); if (!m || e.target.closest('.snd,.vplay')) return; const n = Date.now(); if (n - lastTap < 300) { const id = m.closest('.post').dataset.id; if (!(S.likes[id] || S.serverLikes[id])) like(id, true, m); else { const h = m.querySelector('.burst'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } e.preventDefault(); } lastTap = n; });
@@ -578,7 +716,7 @@ const Social = (() => {
     if ($('#lcard')) $('#lcard').hidden = true;
   }
   let feedCache = [];
-  const FILTERS = [['all', 'For you'], ['friends', 'Friends'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
+  const FILTERS = [['all', 'For you'], ['reels', 'Reels'], ['friends', 'Friends'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
   function filtered(all) {
     const f = S.filter; if (f === 'all') return all;
     if (f === 'friends') { const F = Friends.ids(); return all.filter(x => x.ref && x.ref.uid && F.has(x.ref.uid) && !x.group); }
@@ -587,7 +725,7 @@ const Social = (() => {
   }
   function renderChips(all) {
     const n = all.filter(x => x.kind === 'report').length;
-    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
+    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : k === 'reels' ? svg('play', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
@@ -606,9 +744,10 @@ const Social = (() => {
     const items = S.remote.filter(r => r.group_id === g.id).map(remoteItem);
     items.forEach(x => { if (isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     feedCache = items.filter(x => !(x.kind === 'report' && x.rs.gone));
+    buildStories(); renderStories(); $('#stories').classList.toggle('gstories', S.stories.length > 0);
     const n = (S.members[g.id] || []).length, wall = S.wall; Wall.loadFont();
     $('#feed').innerHTML = `<div class="ghead" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this</span></div>
-      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
+      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="chat">${svg('comment', 'sm')} Chat</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
       <div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div></div>` +
       (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo or note for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
         : wall ? Wall.html(feedCache, g.id) : feedCache.map(card).join(''));
@@ -616,6 +755,7 @@ const Social = (() => {
     f.querySelector('[data-g="post"]').onclick = () => openCreate('post');
     f.querySelector('[data-g="write"]').onclick = () => openCreate('write');
     f.querySelector('[data-g="invite"]').onclick = () => showInvite(g);
+    f.querySelector('[data-g="chat"]').onclick = () => openMessages('g:' + g.id);
     f.querySelector('[data-g="members"]').onclick = () => openMembers(g);
     f.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w === 'wall'; if (w === S.wall) return; S.wall = w; Store.set('wall', w); renderGroupFeed(g); });
     if (wall) Wall.wire(f);
@@ -665,14 +805,14 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { drawFeed(); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
   function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
     if (S.filter === 'news') return renderNewsroom(f);
     feedCache = filtered(all);
     if (!feedCache.length && all.length) { f.innerHTML = `<div class="empty">${svg(S.filter === 'report' ? 'alert' : 'search', 'big')}<b>${S.filter === 'report' ? 'All quiet right now' : S.filter === 'friends' ? 'No posts from friends yet' : 'Nothing here yet'}</b><span>${S.filter === 'report' ? 'No open community reports. See something on the road or trail? Let people know.' : S.filter === 'near' ? 'Nothing posted within 25 km of you.' : S.filter === 'friends' ? 'When your friends share photos, they show up here.' : 'Try another filter.'}</span>${S.filter === 'report' || S.filter === 'near' ? '<button class="btn primary" data-newrep>Report something</button>' : ''}</div>`; const nb = f.querySelector('[data-newrep]'); if (nb) nb.onclick = () => openCreate('report'); return; }
     if (feedCache.length) return pageFeed(f);
-    f.innerHTML = feedCache.length ? feedCache.map(card).join('') : `<div class="empty"${Live.st.blocked ? '' : ' data-wait'}>${Live.st.blocked ? `The feed needs live data, which this preview blocks. Open <a href="${SITE}" target="_blank" rel="noopener">the full site</a>.` : 'Loading the latest from the mountains…'}</div>`; }
+    f.innerHTML = feedCache.length ? feedCache.map(card).join('') : `<div class="empty"${Live.st.blocked ? '' : ' data-wait'}>${Live.st.blocked ? `The feed needs live data, which this preview blocks. Open <a href="${SITE}" target="_blank" rel="noopener">the full site</a>.` : '<span class="skel" aria-label="Loading the latest from the mountains"><i></i><i></i><i></i></span>'}</div>`; }
   // the feed draws a page at a time as you scroll, so phones stay smooth
   const PAGE = 10; let shown = 0, pager = null;
   function pageFeed(f) {
@@ -726,6 +866,7 @@ const Social = (() => {
     if (act === 'more') openMore(p);
     if (act === 'read') { if (e.target.closest('a')) return; openArticle(p, b); }
     if (act === 'sound') Vid.toggle();
+    if (act === 'reels' && window.Reels) Reels.open(p.ref.sid);
     if (act === 'vplay') { const v = b.parentNode.querySelector('video'); if (v) { v.dataset.go = 1; v.paused ? Vid.play(v) : v.pause(); } }
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -1132,42 +1273,64 @@ const Social = (() => {
   function focusPin(id) { const el = document.querySelector(`.ppin[data-id="${id}"]`); if (el) { el.classList.remove('focus'); void el.offsetWidth; el.classList.add('focus'); } }
 
   /* ---------- messages and notifications ---------- */
-  // Private one-to-one messages and a list of what people did with your posts. The database
-  // decides who can read what (see supabase/05_videos_messages.sql); this is just the screens.
+  // Private one-to-one messages, group chats (every private group has one) and a list of what
+  // people did with your posts. Photos and videos can go in any chat, Snapchat style: they
+  // disappear once opened unless someone taps "Save in chat". The database decides who can read
+  // what (see supabase/05_videos_messages.sql and 17_chat_snaps.sql); this is just the screens.
   const Inbox = {
-    notes: [], threads: [], open: null, msgs: [], off: false, ch: null,
+    notes: [], threads: [], gchats: [], open: null, msgs: [], off: false, gOff: false, ch: null,
     async load() {
       Friends.load();
-      if (!signedIn()) { this.notes = []; this.threads = []; return this.badge(); }
+      if (!signedIn()) { this.notes = []; this.threads = []; this.gchats = []; return this.badge(); }
       const me = Cloud.user.id;
-      const [n, t] = await Promise.all([
+      const [n, t, g] = await Promise.all([
         Cloud.sb.from('notifications').select('*,who:profiles!notifications_actor_fkey(handle,name,avatar_url)').order('created_at', { ascending: false }).limit(60),
         Cloud.sb.from('dm_threads').select('*,pa:profiles!dm_threads_a_fkey(id,handle,name,avatar_url),pb:profiles!dm_threads_b_fkey(id,handle,name,avatar_url)').order('last_at', { ascending: false }).limit(80),
+        Cloud.groupsOff ? { error: 1 } : Cloud.sb.from('group_members').select('chat_read,groups(id,name,emoji,color,created_at,last_at,last_text,last_from)').eq('user_id', me),
       ]);
       if (n.error || t.error) { this.off = true; return this.badge(); }
       this.off = false; this.notes = n.data || [];
-      this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
+      this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, kind: 'dm', other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
+      this.gOff = !!g.error; // group chats wait for update 17
+      this.gchats = (g.data || []).filter(r => r.groups).map(r => ({ ...r.groups, kind: 'g', g: r.groups, last_at: r.groups.last_at || r.groups.created_at, unread: !!r.groups.last_from && r.groups.last_from !== me && new Date(r.groups.last_at) > new Date(r.chat_read) }));
       this.badge();
     },
+    chats() { return [...this.threads, ...this.gchats].sort((a, b) => new Date(b.last_at || 0) - new Date(a.last_at || 0)); },
     listen() {
       if (this.ch || !signedIn() || this.off) return;
       const me = Cloud.user.id;
       this.ch = Cloud.sb.channel('inbox-' + me)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (/^friend_/.test(n.kind)) Friends.load().then(() => { if (People.uid === n.actor) drawUser(); if (n.kind === 'friend_accept') Cloud.loadFeed().then(refresh); }); if (S.view === 'activity') renderActivity(); }))
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.incoming(m))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm' && n.kind !== 'group_msg') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (/^friend_/.test(n.kind)) Friends.load().then(() => { if (People.uid === n.actor) drawUser(); if (n.kind === 'friend_accept') Cloud.loadFeed().then(refresh); }); if (S.view === 'activity') renderActivity(); }))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.incoming(m, 'dm'))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.changed(m, 'dm'))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages' }, ({ new: m }) => this.incoming(m, 'g'))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'group_messages' }, ({ new: m }) => this.changed(m, 'g'))
         .subscribe();
     },
-    incoming(m) {
-      const here = this.open && this.open.id === m.thread_id;
-      if (here) { if (!this.msgs.some(x => x.id === m.id)) { this.msgs.push(m); drawChat(true); } if (m.sender !== Cloud.user.id) Cloud.sb.rpc('read_dm', { tid: m.thread_id }); }
+    isOpen(m, kind) { const o = this.open; return !!o && o.kind === kind && o.id === (kind === 'g' ? m.group_id : m.thread_id); },
+    async incoming(m, kind) {
+      const here = this.isOpen(m, kind), me = Cloud.user.id;
+      if (here) {
+        if (!this.msgs.some(x => x.id === m.id) && !this.msgs.some(x => x.pending && x.media_path && x.media_path === m.media_path)) { await signChat([m]); this.msgs.push(m); drawChat(true); }
+        if (m.sender !== me) markRead(this.open);
+      }
       this.load().then(() => {
         if ($('#dmView') && !$('#dmView').hidden && !this.open) drawInbox();
-        if (m.sender !== Cloud.user.id && !here) { const t = this.threads.find(x => x.id === m.thread_id); showToast(`${t ? t.other.name || t.other.handle : 'New message'}: ${m.body.slice(0, 70)}`); }
+        if (m.sender !== me && !here) {
+          const line = m.media_kind ? (m.once ? '👻 sent a snap' : m.media_kind === 'video' ? '🎥 Video' : '📷 Photo') : (m.body || '').slice(0, 70);
+          if (kind === 'g') { const g = this.gchats.find(x => x.id === m.group_id); showToast(`${nameIn(m.group_id, m.sender)} in ${g ? g.name : 'your group'}: ${line}`); }
+          else { const t = this.threads.find(x => x.id === m.thread_id); showToast(`${t ? t.other.name || t.other.handle : 'New message'}: ${line}`); }
+        }
       });
     },
-    unread() { return this.notes.filter(n => !n.read_at && n.kind !== 'dm').length; },
+    changed(m, kind) { // a snap was opened or saved
+      if (!this.isOpen(m, kind)) return;
+      const i = this.msgs.findIndex(x => x.id === m.id); if (i < 0) return;
+      this.msgs[i] = { ...this.msgs[i], ...m }; signChat([this.msgs[i]]).then(() => drawChat(true));
+    },
+    unread() { return this.notes.filter(n => !n.read_at && n.kind !== 'dm' && n.kind !== 'group_msg').length; },
     badge() {
-      const d = this.threads.filter(t => t.unread).length;
+      const d = this.threads.filter(t => t.unread).length + this.gchats.filter(t => t.unread).length;
       document.querySelectorAll('[data-dm] .cnt').forEach(b => { b.textContent = d > 9 ? '9+' : d; b.hidden = !d; });
       const dot = $('#tabbar .dot'); if (dot && this.unread() && S.view !== 'activity') dot.hidden = false;
     },
@@ -1178,12 +1341,17 @@ const Social = (() => {
     if (n.kind === 'like') return `${w}${n.n > 1 ? ` and ${n.n - 1} other${n.n > 2 ? 's' : ''}` : ''} liked your post`;
     if (n.kind === 'comment') return `${w} commented: ${e(n.text)}`;
     if (n.kind === 'dm') return `${w} sent you ${n.n > 1 ? n.n + ' messages' : 'a message'}: ${e(n.text)}`;
+    if (n.kind === 'group_msg') return `${w} in ${gn}${n.n > 1 ? ` (${n.n} new)` : ''}: ${e(n.text)}`;
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'friend_request') return `${w} wants to be friends`;
     if (n.kind === 'friend_accept') return `${w} said yes. You're friends now`;
     if (n.kind === 'group_post') return `${w} posted in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     return `${w} joined ${gn}`;
   }
+  const nameIn = (gid, uid) => { const m = (S.members[gid] || []).find(x => x.id === uid); return m ? m.name || m.h : 'Someone'; };
+  const chatName = t => t.kind === 'g' ? t.name : t.other.name || t.other.handle || 'someone';
+  const chatAvatar = (t, size) => t.kind === 'g' ? `<span class="av gav" style="width:${size}px;height:${size}px;--c:${esc(t.color || '#3f8f4f')}"><b style="font-size:${Math.round(size * 0.48)}px">${esc(t.emoji || '🏕️')}</b></span>` : avatar(authorOf(t.other), size);
+  function markRead(t) { if (!t) return; (t.kind === 'g' ? Cloud.sb.rpc('read_group_chat', { gid: t.id }) : Cloud.sb.rpc('read_dm', { tid: t.id })).then(() => Inbox.load()); }
   function openMessages(tid) {
     if (!Cloud.on) return showToast('Messages need an internet connection');
     if (!signedIn()) return needSignIn('Sign in to send and get private messages.');
@@ -1194,24 +1362,50 @@ const Social = (() => {
   }
   function closeMessages() { const v = $('#dmView'); if (!v) return; Inbox.open = null; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 260); }
   function drawInbox() {
-    const v = $('#dmView'); if (!v) return; const me = Cloud.user && Cloud.user.id;
+    const v = $('#dmView'); if (!v) return; const me = Cloud.user && Cloud.user.id, all = Inbox.chats();
+    const last = t => t.kind === 'g' ? (t.last_text ? `${t.last_from === me ? 'You' : esc(nameIn(t.id, t.last_from))}: ${esc(t.last_text)}` : 'Group chat · say hi 👋') : `${t.last_from === me ? 'You: ' : ''}${esc(t.last_text || 'Say hi 👋')}`;
     v.innerHTML = `<header class="dmtop"><button class="ib" data-x aria-label="Back">${svg('back')}</button><b>Messages</b><button class="ib" data-new aria-label="New message">${svg('plus')}</button></header>
-      <div class="dmlist">${Inbox.off ? '<p class="fine">Messages are not switched on yet. They will be soon.</p>' : Inbox.threads.length ? Inbox.threads.map((t, i) => `<button class="dmrow${t.unread ? ' unread' : ''}" data-t="${t.id}" style="animation-delay:${Math.min(i, 8) * 40}ms">${avatar(authorOf(t.other), 52)}<div><b>${esc(t.other.name || t.other.handle || 'someone')}</b><span>${t.last_from === me ? 'You: ' : ''}${esc(t.last_text || 'Say hi 👋')}</span></div><small>${ago(t.last_at)}</small>${t.unread ? '<i class="udot"></i>' : ''}</button>`).join('')
-        : `<div class="dmempty">${svg('send', 'big')}<b>Your messages</b><p>Send a private message to a neighbor, a friend or family. Only the two of you can read it.</p><button class="btn primary" data-new>Start a conversation</button></div>`}</div>`;
+      <div class="dmlist">${Inbox.off ? '<p class="fine">Messages are not switched on yet. They will be soon.</p>' : all.length ? all.map((t, i) => `<button class="dmrow${t.unread ? ' unread' : ''}" data-t="${t.kind === 'g' ? 'g:' : ''}${t.id}" style="animation-delay:${Math.min(i, 8) * 40}ms">${chatAvatar(t, 52)}<div><b>${esc(chatName(t))}${t.kind === 'g' ? ` <i class="gtag">${svg('users', 'xs')}</i>` : ''}</b><span>${last(t)}</span></div><small>${ago(t.last_at)}</small>${t.unread ? '<i class="udot"></i>' : ''}</button>`).join('')
+        : `<div class="dmempty">${svg('send', 'big')}<b>Your messages</b><p>Send a private message, photo or video to a neighbor, a friend or family. Only the people in the chat can see it.</p><button class="btn primary" data-new>Start a conversation</button></div>`}</div>`;
     v.querySelector('[data-x]').onclick = closeMessages;
     v.querySelectorAll('[data-new]').forEach(b => b.onclick = newMessage);
     v.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openThread(b.dataset.t));
   }
-  function newMessage() { // find someone by name or handle
-    sheet(`<h4>New message</h4><label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" placeholder="Search people by name or @handle" autocomplete="off" aria-label="Search people"></label><div class="dmfound"></div>`, s => {
+  async function findPeopleIn(q) { // name or handle, any word (same search as the Friends screen)
+    if (q.trim().replace(/^@/, '').length < 2) return null;
+    return (await findPeople(q.trim())) || [];
+  }
+  function newMessage() { // find someone by name or handle, or start a group chat
+    sheet(`<h4>New message</h4>${Inbox.gOff ? '' : `<button class="gnew" data-group>${svg('users')}<div><b>New group chat</b><small>Family, friends or neighbors, all in one chat</small></div></button>`}<label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" placeholder="Search people by name or @handle" autocomplete="off" aria-label="Search people"></label><div class="dmfound"></div>`, s => {
       const inp = s.querySelector('input'), out = s.querySelector('.dmfound'); let tm = 0;
+      const gb = s.querySelector('[data-group]'); if (gb) gb.onclick = () => { closeSheet(); setTimeout(newGroupChat, 280); };
       setTimeout(() => inp.focus(), 250);
       inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
-        const q = inp.value.trim(); if (q.replace(/^@/, '').length < 2) { out.innerHTML = ''; return; }
-        const data = await findPeople(q);
-        out.innerHTML = (data || []).length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div></button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
+        const data = await findPeopleIn(inp.value); if (!data) { out.innerHTML = ''; return; }
+        out.innerHTML = data.length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div></button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
         out.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { closeSheet(); messageUser(b.dataset.u); });
       }, 220); };
+    });
+  }
+  function newGroupChat() { // a name, then tap the people to add
+    const picked = new Map(); // id -> profile
+    sheet(`<h4>New group chat</h4><input class="gname" maxlength="40" placeholder="Name it, like Harker Family" autocapitalize="words" aria-label="Group name"><div class="gpicked"></div><label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" class="gq" placeholder="Add people by name or @handle" autocomplete="off" aria-label="Add people"></label><div class="dmfound"></div><button class="btn primary xl" data-go disabled>Start group chat</button><p class="fine">Only the people you add can read this chat. They can leave any time.</p>`, s => {
+      const nm = s.querySelector('.gname'), inp = s.querySelector('.gq'), out = s.querySelector('.dmfound'), chips = s.querySelector('.gpicked'), go = s.querySelector('[data-go]'); let tm = 0;
+      const sync = () => { go.disabled = !nm.value.trim() || !picked.size; chips.innerHTML = [...picked.values()].map(p => `<button data-rm="${p.id}">${avatar(authorOf(p), 26)}${esc((p.name || p.handle).split(' ')[0])} ${svg('close', 'xs')}</button>`).join(''); chips.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { picked.delete(b.dataset.rm); sync(); }); };
+      nm.oninput = sync; setTimeout(() => nm.focus(), 250);
+      inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
+        const data = await findPeopleIn(inp.value); if (!data) { out.innerHTML = ''; return; }
+        out.innerHTML = data.length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div>${picked.has(p.id) ? svg('check', 'sm') : ''}</button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
+        out.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = data.find(x => x.id === b.dataset.u); if (picked.has(p.id)) picked.delete(p.id); else picked.set(p.id, p); inp.value = ''; out.innerHTML = ''; sync(); inp.focus(); });
+      }, 220); };
+      go.onclick = async () => {
+        go.disabled = true; go.textContent = 'Starting…';
+        const { data: g, error } = await Cloud.sb.rpc('create_group', { gname: nm.value.trim(), gemoji: '💬', gcolor: '#2f7a8f' });
+        if (error || !g) { go.disabled = false; go.textContent = 'Start group chat'; return showToast('Could not start it: ' + String(error && error.message || '').slice(0, 60)); }
+        const { error: e2 } = await Cloud.sb.rpc('add_group_people', { gid: g.id, people: [...picked.keys()] });
+        if (e2) showToast('Started, but some people could not be added');
+        closeSheet(); await Cloud.loadGroups(); await Inbox.load(); openThread('g:' + g.id);
+      };
     });
   }
   async function messageUser(uid) {
@@ -1220,45 +1414,258 @@ const Social = (() => {
     if (error) return showToast(/function|schema|exist/i.test(error.message) ? 'Messages are not switched on yet' : error.message);
     await Inbox.load(); openMessages(data);
   }
+  const chatTable = t => t.kind === 'g' ? 'group_messages' : 'dm_messages';
   async function openThread(tid) {
-    let t = Inbox.threads.find(x => x.id === tid);
-    if (!t) { await Inbox.load(); t = Inbox.threads.find(x => x.id === tid); if (!t) { drawInbox(); return showToast('That conversation is not available'); } }
+    const isG = String(tid).startsWith('g:'), id = isG ? tid.slice(2) : tid, list = () => isG ? Inbox.gchats : Inbox.threads;
+    let t = list().find(x => x.id === id);
+    if (!t) { await Inbox.load(); t = list().find(x => x.id === id); if (!t) { drawInbox(); return showToast(isG && Inbox.gOff ? 'Group chats turn on after the latest update' : 'That conversation is not available'); } }
     Inbox.open = t; Inbox.msgs = []; drawChat();
-    const { data } = await Cloud.sb.from('dm_messages').select('*').eq('thread_id', tid).order('created_at', { ascending: false }).limit(200);
+    const { data } = await Cloud.sb.from(chatTable(t)).select('*').eq(isG ? 'group_id' : 'thread_id', id).order('created_at', { ascending: false }).limit(200);
     if (Inbox.open !== t) return;
-    Inbox.msgs = (data || []).reverse(); drawChat(true);
-    Cloud.sb.rpc('read_dm', { tid }).then(() => Inbox.load());
+    Inbox.msgs = (data || []).reverse(); await signChat(Inbox.msgs); if (Inbox.open !== t) return; drawChat(true);
+    markRead(t); sweepSnaps(t);
   }
-  const emptyChat = t => `<div class="dmempty">${avatar(authorOf(t.other), 72)}<b>${esc(t.other.name || t.other.handle || 'someone')}</b><p>Only the two of you can read this conversation.</p></div>`;
+  const emptyChat = t => t.kind === 'g' ? `<div class="dmempty">${chatAvatar(t, 72)}<b>${esc(t.name)}</b><p>Only the ${(S.members[t.id] || []).length || ''} people in this group can read this chat. Send a hello, a photo or a quick video.</p></div>` : `<div class="dmempty">${avatar(authorOf(t.other), 72)}<b>${esc(t.other.name || t.other.handle || 'someone')}</b><p>Only the two of you can read this conversation. Send a hello, a photo or a quick video.</p></div>`;
+
+  /* chat photos and videos: private files in the chat-media bucket, links that last a few hours */
+  async function signChat(msgs) {
+    const need = [...new Set(msgs.filter(m => m.media_path && !m.pending && !m.once).flatMap(m => [m.media_path, m.media_meta && m.media_meta.poster]).filter(p => p && !S.signed['cm:' + p]))];
+    if (!need.length) return;
+    const { data } = await Cloud.sb.storage.from('chat-media').createSignedUrls(need, 6 * 3600);
+    (data || []).forEach(d => { if (d.signedUrl) S.signed['cm:' + d.path] = d.signedUrl; });
+  }
+  const cm = p => p ? S.signed['cm:' + p] || '' : '';
+  async function sweepSnaps(t) { // opened snaps whose file is still around: tidy them up
+    const left = Inbox.msgs.filter(m => m.once && m.gone && m.media_path && !m.pending); if (!left.length) return;
+    for (const m of left) {
+      const files = [m.media_path, m.media_meta && m.media_meta.poster].filter(Boolean);
+      const { error } = await Cloud.sb.storage.from('chat-media').remove(files);
+      if (!error) { await Cloud.sb.rpc('snap_cleared', { chat: t.kind === 'g' ? 'group' : 'dm', mid: m.id }); m.media_path = null; }
+    }
+  }
+  function bubble(m, i, t) {
+    const me = Cloud.user.id, mine = m.sender === me, prev = Inbox.msgs[i - 1], next = Inbox.msgs[i + 1];
+    const gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 30 * 60e3, tail = !next || next.sender !== m.sender;
+    const who = t.kind === 'g' && !mine && (gap || !prev || prev.sender !== m.sender) ? `<div class="bwho">${esc(nameIn(t.id, m.sender))}</div>` : '';
+    const time = gap ? `<div class="dmtime">${new Date(m.created_at).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : '';
+    const cls = `${mine ? ' me' : ''}${m.pending ? ' pending' : ''}${tail ? ' tail' : ''}`;
+    let body = '';
+    if (m.media_kind && m.once) { // 👻 a snap: shows what it is, never what's in it
+      const vid = m.media_kind === 'video', seen = (m.seen_by || []).includes(me), others = (m.seen_by || []).length;
+      let state, open = false;
+      if (m.pending) state = `Sending… ${m.prog ? Math.round(m.prog * 100) + '%' : ''}`;
+      else if (mine) state = m.gone ? 'Opened' : t.kind === 'g' ? (others ? `Opened by ${others}` : 'Delivered') : 'Delivered';
+      else if (m.gone || seen || !m.media_path) state = 'Opened';
+      else { state = 'Tap to view'; open = true; }
+      body = `<button class="snapb${cls}${open ? ' new' : ''}${vid ? ' vid' : ''}" ${open ? `data-snap="${m.id}"` : 'disabled'}><i class="sq"></i><div><b>${vid ? 'Video' : 'Photo'}</b><small>${state}</small></div><span class="ghost">👻</span></button>`;
+    } else if (m.media_kind) {
+      const mm = m.media_meta || {}, vid = m.media_kind === 'video', pic = m.local || (vid ? cm(mm.poster) : cm(m.media_path)), clip = vid && !pic ? cm(m.media_path) : '';
+      const ar = mm.w && mm.h ? `${mm.w}/${mm.h}` : '3/4';
+      body = m.media_path || m.local ? `<button class="mbub${cls}" data-media="${m.id}" style="aspect-ratio:${ar}" aria-label="Open ${vid ? 'video' : 'photo'}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : clip ? `<video src="${esc(clip)}#t=0.3" muted playsinline preload="metadata"></video>` : ''}${vid ? `<span class="mplay">${svg('play')}</span>${mm.dur ? `<small class="mdur">${fmtDur(mm.dur)}</small>` : ''}` : ''}${m.pending ? `<span class="mprog"><i style="width:${Math.round((m.prog || 0.05) * 100)}%"></i></span>` : ''}</button>${m.saved_by ? `<small class="msaved${mine ? ' me' : ''}">Saved by ${m.saved_by === me ? 'you' : esc(t.kind === 'g' ? nameIn(t.id, m.saved_by) : (t.other.name || t.other.handle || 'them').split(' ')[0])}</small>` : ''}`
+        : `<div class="bub gone${cls}">${vid ? 'Video' : 'Photo'} removed</div>`;
+      if (m.body) body += `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+    } else body = `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+    if (!mine && m.id && !m.pending && !String(m.id).startsWith('tmp')) body = body.replace(/<(div|button) class="(bub|mbub|snapb)/g, `<$1 data-mid="${m.id}" data-from="${m.sender}" class="$2`); // press and hold to report or block
+    return time + who + body;
+  }
   function drawChat(onlyList) {
     const v = $('#dmView'), t = Inbox.open; if (!v || !t) return;
-    const me = Cloud.user.id;
-    const list = Inbox.msgs.map((m, i) => { const prev = Inbox.msgs[i - 1], gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 30 * 60e3, mine = m.sender === me, next = Inbox.msgs[i + 1];
-      return `${gap ? `<div class="dmtime">${new Date(m.created_at).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''}<div${!mine && m.id && !String(m.id).startsWith('tmp') ? ` data-mid="${m.id}"` : ''} class="bub${mine ? ' me' : ''}${m.pending ? ' pending' : ''}${!next || next.sender !== m.sender ? ' tail' : ''}">${esc(m.body).replace(/\n/g, '<br>')}</div>`; }).join('');
+    const list = Inbox.msgs.map((m, i) => bubble(m, i, t)).join('');
     const box0 = v.querySelector('.dmmsgs');
-    if (onlyList && box0) { box0.innerHTML = list || emptyChat(t); box0.scrollTop = box0.scrollHeight; return; }
-    v.innerHTML = `<header class="dmtop"><button class="ib" data-back aria-label="Back">${svg('back')}</button>${avatar(authorOf(t.other), 32)}<b class="dmwho">${esc(t.other.name || t.other.handle || 'someone')}<small>@${esc(t.other.handle || '')}</small></b><button class="ib" data-more aria-label="More">${svg('more')}</button></header>
+    const wire = box => {
+      box.querySelectorAll('[data-snap]').forEach(b => b.onclick = () => viewMedia(Inbox.msgs.find(m => String(m.id) === b.dataset.snap), t));
+      box.querySelectorAll('[data-media]').forEach(b => b.onclick = () => viewMedia(Inbox.msgs.find(m => String(m.id) === b.dataset.media), t));
+      box.querySelectorAll('img').forEach(im => { if (!im.complete) im.onload = () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }; });
+    };
+    if (onlyList && box0) { box0.innerHTML = list || emptyChat(t); box0.scrollTop = box0.scrollHeight; wire(box0); return; }
+    const head = t.kind === 'g' ? `${chatAvatar(t, 32)}<b class="dmwho">${esc(t.name)}<small>${(S.members[t.id] || []).length ? (S.members[t.id] || []).length + ' people · ' : ''}private group</small></b>` : `${avatar(authorOf(t.other), 32)}<b class="dmwho">${esc(t.other.name || t.other.handle || 'someone')}<small>@${esc(t.other.handle || '')}</small></b>`;
+    v.innerHTML = `<header class="dmtop"><button class="ib" data-back aria-label="Back">${svg('back')}</button>${head}<button class="ib" data-more aria-label="More">${svg('more')}</button></header>
       <div class="dmmsgs">${list || emptyChat(t)}</div>
-      <form class="dmsend"><textarea rows="1" maxlength="2000" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea><button class="ib" aria-label="Send">${svg('send')}</button></form>`;
-    const box = v.querySelector('.dmmsgs'); box.scrollTop = box.scrollHeight;
+      <form class="dmsend"><button type="button" class="ib camb" data-cam aria-label="Send a photo or video">${svg('camera')}</button><textarea rows="1" maxlength="2000" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea><button type="button" class="ib" data-pick aria-label="Pick from your photos">${svg('grid')}</button><button class="ib sendb" aria-label="Send">${svg('send')}</button><input type="file" accept="image/*,video/*" hidden></form>`;
+    const box = v.querySelector('.dmmsgs'); box.scrollTop = box.scrollHeight; wire(box);
     v.querySelector('[data-back]').onclick = () => { Inbox.open = null; drawInbox(); };
-    const who = { id: t.other.id, handle: t.other.handle }, leaveChat = () => { Inbox.open = null; Inbox.load().then(drawInbox); };
-    v.querySelector('[data-more]').onclick = () => window.Safety ? Safety.menu('user', t.other.id, who, leaveChat) : sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
-    box.oncontextmenu = e => { const b = e.target.closest('[data-mid]'); if (!b || !window.Safety) return; e.preventDefault(); Safety.menu('message', b.dataset.mid, who, leaveChat); }; // press and hold a message
-    const f = v.querySelector('form'), ta = f.querySelector('textarea');
-    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
+    const who = t.kind === 'g' ? null : { id: t.other.id, handle: t.other.handle }, leaveChat = () => { Inbox.open = null; Inbox.load().then(drawInbox); };
+    v.querySelector('[data-more]').onclick = () => t.kind === 'g'
+      ? sheet(`<div class="menu"><button data-m="wall">See the photo wall</button><button data-m="members">Members</button><button data-m="invite">Invite people</button><button data-x>Cancel</button></div>`, s => s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeSheet(); const g = groupOf(t.id), m = b.dataset.m; if (m === 'wall') { closeMessages(); setView('feed'); setScope(t.id); } if (m === 'members') openMembers(g); if (m === 'invite') showInvite(g); }))
+      : window.Safety ? Safety.menu('user', t.other.id, who, leaveChat) : sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
+    box.oncontextmenu = e => { const b = e.target.closest('[data-mid]'); if (!b || !window.Safety) return; e.preventDefault(); if (t.kind === 'g') Safety.menu('user', b.dataset.from, { id: b.dataset.from, handle: nameIn(t.id, b.dataset.from) }); else Safety.menu('message', b.dataset.mid, who, leaveChat); }; // press and hold a message
+    const f = v.querySelector('form'), ta = f.querySelector('textarea'), fi = f.querySelector('input[type=file]');
+    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; f.classList.toggle('typing', !!ta.value.trim()); };
     ta.oninput = fit;
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); f.requestSubmit(); } };
+    f.querySelector('[data-cam]').onclick = () => Snap.camera(t);
+    f.querySelector('[data-pick]').onclick = () => { fi.value = ''; fi.click(); };
+    fi.onchange = () => { const file = fi.files && fi.files[0]; if (file) Snap.fromFile(file, t); };
     f.onsubmit = async e => {
       e.preventDefault(); const body = ta.value.trim(); if (!body) return; ta.value = ''; fit(); ta.focus();
-      const tmp = { id: 'tmp' + Date.now(), sender: me, body, created_at: new Date().toISOString(), pending: true }; Inbox.msgs.push(tmp); drawChat(true);
-      const { data, error } = await Cloud.sb.from('dm_messages').insert({ thread_id: t.id, body }).select().single();
+      const me = Cloud.user.id, tmp = { id: 'tmp' + Date.now(), sender: me, body, created_at: new Date().toISOString(), pending: true }; Inbox.msgs.push(tmp); drawChat(true);
+      const row = t.kind === 'g' ? { group_id: t.id, body } : { thread_id: t.id, body };
+      const { data, error } = await Cloud.sb.from(chatTable(t)).insert(row).select().single();
       Inbox.msgs = Inbox.msgs.filter(x => x !== tmp);
       if (error) { showToast(/row-level/.test(error.message) ? 'You can\'t message this person' : /slow down/i.test(error.message) ? 'Slow down a little' : 'Could not send'); ta.value = body; fit(); }
       else if (!Inbox.msgs.some(x => x.id === data.id)) Inbox.msgs.push(data);
       drawChat(true);
     };
   }
+  async function sendMedia(t, snap) { // snap: { blob, kind, poster (blob), w, h, dur, caption, once, local }
+    const me = Cloud.user.id, id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const base = `${t.kind === 'g' ? 'g' : 'dm'}/${t.id}/${id}`, vid = snap.kind === 'video';
+    const ext = vid ? (/webm/.test(snap.blob.type) ? 'webm' : /quicktime/.test(snap.blob.type) ? 'mov' : 'mp4') : 'jpg';
+    const path = `${base}.${ext}`, poster = vid && snap.poster ? `${base}.p.jpg` : null;
+    const meta = { w: snap.w, h: snap.h }; if (vid) { meta.dur = Math.round((snap.dur || 0) * 10) / 10; if (poster) meta.poster = poster; }
+    const tmp = { id: 'tmp' + id, sender: me, body: snap.caption || '', media_kind: snap.kind, media_meta: meta, media_path: path, once: snap.once, local: vid && snap.poster ? URL.createObjectURL(snap.poster) : snap.local, created_at: new Date().toISOString(), pending: true, prog: 0.05 };
+    if (Inbox.open === t) { Inbox.msgs.push(tmp); drawChat(true); }
+    const st = Cloud.sb.storage.from('chat-media');
+    const tick = p => { tmp.prog = p; if (Inbox.open === t) { const el = $('#dmView .dmmsgs'); if (el) { const pb = [...el.querySelectorAll('.pending .mprog i, .snapb.pending small')].pop(); if (pb && pb.tagName === 'I') pb.style.width = Math.round(p * 100) + '%'; else if (pb) pb.textContent = `Sending… ${Math.round(p * 100)}%`; } } };
+    try {
+      if (poster) { const { error } = await st.upload(poster, snap.poster, { contentType: 'image/jpeg' }); if (error) throw error; }
+      tick(0.3);
+      const { error } = await st.upload(path, snap.blob, { contentType: snap.blob.type || (vid ? 'video/mp4' : 'image/jpeg') }); if (error) { if (poster) st.remove([poster]); throw error; }
+      tick(0.9);
+      const row = { body: (snap.caption || '').slice(0, 2000), media_path: path, media_kind: snap.kind, media_meta: meta, once: !!snap.once, ...(t.kind === 'g' ? { group_id: t.id } : { thread_id: t.id }) };
+      const { data, error: e2 } = await Cloud.sb.from(chatTable(t)).insert(row).select().single();
+      if (e2) { st.remove([path, poster].filter(Boolean)); throw e2; }
+      if (!snap.once) { S.signed['cm:' + path] = snap.local; if (poster) S.signed['cm:' + poster] = tmp.local; }
+      Inbox.msgs = Inbox.msgs.filter(x => x !== tmp && x.id !== data.id); if (Inbox.open === t) { Inbox.msgs.push(data); drawChat(true); }
+      if (navigator.vibrate) navigator.vibrate(12);
+    } catch (e) {
+      Inbox.msgs = Inbox.msgs.filter(x => x !== tmp); if (Inbox.open === t) drawChat(true);
+      const m = String(e && e.message || e);
+      showToast(/bucket|not found|media_path|column|policy|row-level/i.test(m) ? 'Photos in messages turn on after the latest update' : /slow down/i.test(m) ? 'Slow down a little' : /exceeded|too large|size/i.test(m) ? 'That one is too big to send' : 'Could not send: ' + m.slice(0, 50));
+    }
+  }
+  async function viewMedia(m, t) { // full screen; a snap is gone when you close it, unless you save it
+    if (!m) return;
+    const me = Cloud.user.id, vid = m.media_kind === 'video', snap = m.once && !m.pending && m.sender !== me, chat = t.kind === 'g' ? 'group' : 'dm';
+    let src = m.local || cm(m.media_path), saved = false, files = [];
+    if (!src && m.media_path) { const { data } = await Cloud.sb.storage.from('chat-media').createSignedUrl(m.media_path, 600); src = data && data.signedUrl; }
+    if (!src) { m.gone = true; drawChat(true); return showToast('That one has already disappeared'); }
+    let v = $('#snapView'); if (!v) { v = document.createElement('div'); v.id = 'snapView'; document.body.appendChild(v); }
+    const from = m.sender === me ? 'You' : t.kind === 'g' ? nameIn(t.id, m.sender) : (t.other.name || t.other.handle || '');
+    v.hidden = false; v.classList.remove('out');
+    v.innerHTML = `<div class="sv-media">${vid ? `<video src="${esc(src)}" playsinline autoplay ${snap ? '' : 'controls'}></video>` : `<img src="${esc(src)}" alt="">`}</div>
+      <header><b>${esc(from)}</b><small>${ago(m.created_at)}${snap ? ' · 👻 disappears when you close it' : ''}</small><button class="ib" data-x aria-label="Close">${svg('close')}</button></header>
+      ${m.body ? `<p class="sv-cap">${esc(m.body)}</p>` : ''}
+      ${snap ? `<button class="btn sv-save" data-save>💾 Save in chat</button>` : ''}`;
+    if (snap) Cloud.sb.rpc('saw_snap', { chat, mid: m.id }).then(({ data, error }) => { if (!error) { files = data || []; m.seen_by = [...(m.seen_by || []), me]; } });
+    const close = async () => {
+      const vv = v.querySelector('video'); if (vv) vv.pause();
+      v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
+      if (snap && !saved) {
+        if (files.length) { const { error } = await Cloud.sb.storage.from('chat-media').remove(files); if (!error) { await Cloud.sb.rpc('snap_cleared', { chat, mid: m.id }); m.media_path = null; } m.gone = true; }
+      }
+      if (snap) drawChat(true);
+    };
+    v.querySelector('[data-x]').onclick = e => { e.stopPropagation(); close(); };
+    v.querySelector('.sv-media').onclick = () => { if (!vid) close(); };
+    const sb = v.querySelector('[data-save]');
+    if (sb) sb.onclick = async e => {
+      e.stopPropagation(); sb.disabled = true;
+      const { data, error } = await Cloud.sb.rpc('save_snap', { chat, mid: m.id });
+      if (error || !data) { sb.disabled = false; return showToast('Could not save it'); }
+      saved = true; m.once = false; m.gone = false; m.saved_by = me; S.signed['cm:' + m.media_path] = src; signChat([m]);
+      sb.textContent = '✓ Saved in chat'; sb.classList.add('done'); v.querySelector('header small').textContent = ago(m.created_at) + ' · saved in chat';
+      if (navigator.vibrate) navigator.vibrate(12);
+    };
+    history.pushState({ snap: 1 }, ''); const pop = () => { window.removeEventListener('popstate', pop); if (!v.hidden) close(); }; window.addEventListener('popstate', pop);
+  }
+
+  /* the Snapchat-style camera: tap for a photo, hold for a video, then send */
+  const SNAPMAX = 30; // seconds a held video can run
+  const Snap = {
+    stream: null, facing: 'environment', rec: null, t: null,
+    async camera(t) {
+      this.t = t; this.src = 'cam'; let v = $('#snapCam'); if (!v) { v = document.createElement('div'); v.id = 'snapCam'; document.body.appendChild(v); }
+      v.hidden = false; v.classList.remove('out'); primeAudio();
+      v.innerHTML = `<video class="sc-live" playsinline muted autoplay></video>
+        <header><button class="ib" data-x aria-label="Close">${svg('close')}</button><b>${esc(chatName(t))}</b><button class="ib" data-flip aria-label="Flip camera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button></header>
+        <div class="sc-bar"><button class="ib sc-gal" data-gal aria-label="Pick from your photos">${svg('grid')}</button><button class="sc-shut" aria-label="Tap for a photo, hold for a video"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button><span class="sc-sp"></span></div>
+        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" hidden>`;
+      const [fCap, fGal] = v.querySelectorAll('input[type=file]');
+      v.querySelector('[data-x]').onclick = () => this.close();
+      v.querySelector('[data-gal]').onclick = () => { fGal.value = ''; fGal.click(); };
+      fGal.onchange = fCap.onchange = e => { const file = e.target.files && e.target.files[0]; if (file) { this.stop(); this.fromFile(file, t, 'cam'); } };
+      v.querySelector('[data-flip]').onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.start(); };
+      const ok = await this.start();
+      if (!ok) { fCap.value = ''; fCap.click(); v.querySelector('.sc-hint').textContent = 'Camera not allowed here. Tap the round button to use your phone camera.'; v.querySelector('.sc-shut').onclick = () => { fCap.value = ''; fCap.click(); }; return; }
+      this.wireShutter(v);
+    },
+    async start() {
+      const v = $('#snapCam'); if (!v) return false; this.stop(true);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      const want = { facingMode: this.facing, width: { ideal: 1280 }, height: { ideal: 720 } };
+      try { this.stream = await navigator.mediaDevices.getUserMedia({ video: want, audio: true }); }
+      catch (e) { try { this.stream = await navigator.mediaDevices.getUserMedia({ video: want }); } catch (e2) { return false; } }
+      if (v.hidden) { this.stop(); return false; }
+      const lv = v.querySelector('.sc-live'); lv.srcObject = this.stream; lv.classList.toggle('mirror', this.facing === 'user'); lv.play().catch(() => {});
+      return true;
+    },
+    stop(keepView) { if (this.stream) this.stream.getTracks().forEach(tr => tr.stop()); this.stream = null; if (!keepView) { const lv = $('#snapCam .sc-live'); if (lv) lv.srcObject = null; } },
+    close() { this.stop(); clearTimeout(this.holdT); if (this.rec && this.rec.state !== 'inactive') { this.cancelRec = true; this.rec.stop(); } const v = $('#snapCam'); if (!v) return; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240); },
+    wireShutter(v) {
+      const b = v.querySelector('.sc-shut'); let held = false;
+      b.onpointerdown = e => { e.preventDefault(); held = false; clearTimeout(this.holdT); this.holdT = setTimeout(() => { held = true; this.record(v); }, 260); };
+      const up = e => { e.preventDefault(); clearTimeout(this.holdT); if (held) { if (this.rec && this.rec.state === 'recording') this.rec.stop(); } else if (this.stream) this.photo(v); held = false; };
+      b.onpointerup = up; b.onpointercancel = () => { clearTimeout(this.holdT); if (held && this.rec && this.rec.state === 'recording') this.rec.stop(); };
+      b.oncontextmenu = e => e.preventDefault();
+    },
+    frame(lv, max) { const k = Math.min(1, max / Math.max(lv.videoWidth, lv.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(lv.videoWidth * k); c.height = Math.round(lv.videoHeight * k); const g = c.getContext('2d'); if (this.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(lv, 0, 0, c.width, c.height); return c; },
+    async photo(v) {
+      const lv = v.querySelector('.sc-live'); if (!lv.videoWidth) return;
+      v.classList.add('flash'); setTimeout(() => v.classList.remove('flash'), 220); if (navigator.vibrate) navigator.vibrate(8);
+      const c = this.frame(lv, 1080), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.84));
+      this.stop(); this.preview({ blob, kind: 'photo', w: c.width, h: c.height, local: URL.createObjectURL(blob) });
+    },
+    record(v) {
+      if (!this.stream || !window.MediaRecorder) return this.photo(v);
+      const mime = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+      let rec; try { rec = new MediaRecorder(this.stream, mime ? { mimeType: mime, videoBitsPerSecond: 1800000, audioBitsPerSecond: 96000 } : undefined); } catch (e) { return this.photo(v); }
+      const lv = v.querySelector('.sc-live'), parts = [], t0 = Date.now(), poster = this.frame(lv, 720); this.rec = rec; this.cancelRec = false;
+      v.classList.add('rec'); v.querySelector('.sc-hint').textContent = 'Recording… let go to stop';
+      const ring = v.querySelector('.sc-shut circle'); ring.style.animationDuration = SNAPMAX + 's';
+      const cap = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, SNAPMAX * 1000);
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = async () => {
+        clearTimeout(cap); v.classList.remove('rec'); this.rec = null; if (this.cancelRec) return;
+        const dur = (Date.now() - t0) / 1000; if (dur < 0.6) return this.photo(v);
+        const blob = new Blob(parts, { type: (rec.mimeType || mime || 'video/webm').split(';')[0] }), pb = await new Promise(r => poster.toBlob(r, 'image/jpeg', 0.8));
+        const w = lv.videoWidth, h = lv.videoHeight; this.stop();
+        this.preview({ blob, kind: 'video', poster: pb, w, h, dur: Math.min(dur, SNAPMAX), local: URL.createObjectURL(blob), mirror: this.facing === 'user' });
+      };
+      rec.start(1000); if (navigator.vibrate) navigator.vibrate(15);
+    },
+    async fromFile(file, t, src) { // from the phone's photos (or its own camera app)
+      this.t = t; this.src = src || 'file'; let v = $('#snapCam'); if (!v) { v = document.createElement('div'); v.id = 'snapCam'; document.body.appendChild(v); }
+      v.hidden = false; v.classList.remove('out', 'rec'); primeAudio();
+      if (/^video\//.test(file.type) || /\.(mp4|mov|webm|m4v)$/i.test(file.name || '')) {
+        v.innerHTML = `<div class="sc-prep"><b>Getting your video ready…</b><div class="sc-pbar"><i></i></div><button class="btn" data-x>Cancel</button></div>`;
+        const ctl = { stop: false }; v.querySelector('[data-x]').onclick = () => { ctl.stop = true; this.close(); };
+        try {
+          const r = await prepVideo(file, p => { const i = v.querySelector('.sc-pbar i'); if (i) i.style.width = Math.round(p * 100) + '%'; }, ctl);
+          const pb = await (await fetch(r.poster)).blob();
+          if (r.trimmed) showToast('Only the first minute will be sent');
+          this.preview({ blob: r.blob, kind: 'video', poster: pb, w: r.w, h: r.h, dur: r.dur, local: r.url });
+        } catch (e) { if (!ctl.stop) { showToast(String(e.message || e).slice(0, 90)); this.close(); } }
+        return;
+      }
+      try { const d = await shrink(file), blob = await (await fetch(d)).blob(), im = new Image(); im.src = d; await im.decode().catch(() => {}); this.preview({ blob, kind: 'photo', w: im.naturalWidth, h: im.naturalHeight, local: URL.createObjectURL(blob) }); }
+      catch (e) { showToast('That photo could not be opened'); this.close(); }
+    },
+    preview(snap) { // look it over, add words, choose 👻 or keep, send
+      const v = $('#snapCam'), t = this.t; if (!v || !t) return;
+      snap.once = true; // Isaac's call: snaps disappear by default, with the option to keep
+      v.classList.remove('rec');
+      v.innerHTML = `<div class="sc-pv">${snap.kind === 'video' ? `<video src="${esc(snap.local)}" playsinline autoplay loop class="${snap.mirror ? 'mirror' : ''}"></video>` : `<img src="${esc(snap.local)}" alt="">`}</div>
+        <header><button class="ib" data-x aria-label="Retake">${svg('close')}</button><b>${esc(chatName(t))}</b><span class="sc-sp"></span></header>
+        <input class="sc-cap" maxlength="250" placeholder="Add a few words…" enterkeyhint="done" aria-label="Words to send with it">
+        <div class="sc-send"><button class="sc-once on" data-once aria-pressed="true"><span>👻</span><div><b>Disappears</b><small>after it's opened</small></div></button><button class="btn primary sc-go" data-go>Send ${svg('send', 'sm')}</button></div>`;
+      const ob = v.querySelector('[data-once]'), cap = v.querySelector('.sc-cap');
+      ob.onclick = () => { snap.once = !snap.once; ob.classList.toggle('on', snap.once); ob.setAttribute('aria-pressed', snap.once); ob.querySelector('span').textContent = snap.once ? '👻' : '💾'; ob.querySelector('b').textContent = snap.once ? 'Disappears' : 'Stays in chat'; ob.querySelector('small').textContent = snap.once ? 'after it\'s opened' : 'like a normal photo'; if (navigator.vibrate) navigator.vibrate(8); };
+      cap.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); cap.blur(); } };
+      v.querySelector('[data-x]').onclick = () => { URL.revokeObjectURL(snap.local); if (this.src === 'file') return this.close(); this.camera(t); };
+      v.querySelector('[data-go]').onclick = () => { snap.caption = cap.value.trim(); this.close(); sendMedia(t, snap); };
+    },
+  };
 
   /* ---------- activity and profile ---------- */
   /* ---------- friends: find people, ask, say yes, see each other's profiles and posts ---------- */
@@ -1425,7 +1832,7 @@ const Social = (() => {
   }
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
-    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : /^friend_/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
+    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.kind === 'group_msg' ? { tid: 'g:' + n.group_id } : /^friend_/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
@@ -1441,7 +1848,7 @@ const Social = (() => {
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
     Inbox.badge();
-    if (Inbox.unread()) { Cloud.sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).neq('kind', 'dm').then(() => Inbox.notes.forEach(n => { if (n.kind !== 'dm') n.read_at = n.read_at || new Date().toISOString(); })); }
+    if (Inbox.unread()) { Cloud.sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).not('kind', 'in', '(dm,group_msg)').then(() => Inbox.notes.forEach(n => { if (n.kind !== 'dm' && n.kind !== 'group_msg') n.read_at = n.read_at || new Date().toISOString(); })); }
     S.seen = Date.now(); persist('seen'); $('#tabbar .dot').hidden = true;
   }
   function renderProfile() {
@@ -1768,5 +2175,6 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp };
+  return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
+    kit: { S, Cloud, remoteItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady } };
 })();

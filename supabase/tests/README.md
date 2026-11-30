@@ -30,7 +30,7 @@ Website notifications (update 8): the encryption and signing in send-push are ch
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
 
-Events "I'm going" (update 16), after the same setup:
+Events "I'm going" (update 17), after the same setup:
 
     psql -d t -f ../16_events.sql -f events_test.sql
 
@@ -40,9 +40,14 @@ Friends (update 10), after the same setup:
     psql -d t -f ../10_friends.sql -f friends_test.sql
 
 Expected: a request becomes a friendship only when the other person says yes, nobody can write friendships directly, friends-only posts reach only the author and their friends (not strangers or anon), strangers can't see anyone's friend list (only the count), unfriending hides friends-only posts again, and a block ends the friendship and stops new requests.
+Chat photos, videos and group chats (update 17), after the same setup as update 5 (or after 10_friends.sql):
 
-Report and block (update 16), after the same setup as update 5 (with or without 10_friends.sql, in either order):
+    psql -d t -f ../17_chat_snaps.sql -f chat_snaps_test.sql
 
-    psql -d t -f ../16_report_block.sql -f report_block_test.sql
+Expected: only the people in a chat can see or add its files; a 👻 snap's file can't be deleted until it's opened, then the opener can delete it; "Save in chat" keeps it; in a group a snap goes only after every member has opened it; strangers can't read, write or add people to a group chat; notification kinds from other updates are kept.
+
+Report and block (update 20), after the same setup as update 5 (with or without 10_friends.sql, in either order):
+
+    psql -d t -f ../20_report_block.sql -f report_block_test.sql
 
 Expected: every line marked "(want N)" shows N. A block hides both people's profiles, posts, comments, likes, messages and notifications from each other and stops new messages; 3 reports hide a post; reports keep a copy of what was said; only moderators can list or act on reports, and nobody can make themselves one; a ban hides everything the person made and stops them posting; Undo brings it back; group posts stay members-only.

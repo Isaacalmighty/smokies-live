@@ -1,4 +1,4 @@
--- Smokies Live update 16: report and block.
+-- Smokies Live update 20: report and block.
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Needs update 5 (messages + blocks) first. Best run after the other new updates (friends, group chat):
 -- it adds its block rule to the group chat only if that table already exists. Running it again later is fine.
@@ -187,7 +187,9 @@ begin
     select user_id, jsonb_build_object('body', body, 'on_post', post_id, 'at', created_at) into who, snap from public.comments where id = new.comment_id;
     new.post_id := null; new.message_id := null;
   elsif new.kind = 'message' then
-    select sender, jsonb_build_object('body', body, 'at', created_at) into who, snap from public.dm_messages where id = new.message_id;
+    select m.sender, jsonb_build_object('body', m.body, 'at', m.created_at)
+        || jsonb_strip_nulls(jsonb_build_object('media_path', to_jsonb(m)->>'media_path', 'media_kind', to_jsonb(m)->>'media_kind'))
+      into who, snap from public.dm_messages m where m.id = new.message_id;
     new.post_id := null; new.comment_id := null;
   else
     who := new.target_user; snap := '{}'::jsonb; new.post_id := null; new.comment_id := null; new.message_id := null;
@@ -313,3 +315,8 @@ drop policy if exists "moderators see reported group photos" on storage.objects;
 create policy "moderators see reported group photos" on storage.objects for select to authenticated using (
   bucket_id = 'group-photos' and public.is_moderator() and exists (select 1 from public.reports r
     where r.snapshot->>'image_url' = 'gp:' || name or r.snapshot->>'video_url' = 'gp:' || name));
+
+-- and the reported photo or video in a private message (chat photos, update 17 chat snaps)
+drop policy if exists "moderators see reported chat photos" on storage.objects;
+create policy "moderators see reported chat photos" on storage.objects for select to authenticated using (
+  bucket_id = 'chat-media' and public.is_moderator() and exists (select 1 from public.reports r where r.snapshot->>'media_path' = name));

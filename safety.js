@@ -3,7 +3,7 @@
    - Report a post, comment, message or account (a few big reason buttons).
    - Block someone: you stop seeing each other everywhere and they can't
      message you. They are not told. The database enforces it
-     (supabase/16_report_block.sql), the app only asks.
+     (supabase/20_report_block.sql), the app only asks.
    - Blocked people list, to unblock.
    - Reports to review: only for moderators (the database decides who),
      with Remove, Ban account, Looks fine and Undo.
@@ -65,7 +65,7 @@ const Safety = (() => {
     const row = { kind, reason };
     row[{ post: 'post_id', comment: 'comment_id', message: 'message_id', user: 'target_user' }[kind]] = id;
     let { error } = await sb().from('reports').insert(row);
-    if (error && kind === 'post' && off(error)) ({ error } = await sb().from('reports').insert({ post_id: id, reason })); // before update 16
+    if (error && kind === 'post' && off(error)) ({ error } = await sb().from('reports').insert({ post_id: id, reason })); // before update 20
     if (error) return toast(off(error) ? NOT_YET : /a lot of reports/i.test(error.message) ? error.message : 'Could not send the report');
     const mine = me() && who && who.id === me().id;
     sheet(`<div class="sf sf-done"><div class="sf-check">✓</div><h4>Thanks for telling us</h4><p class="sf-sub">We review every report, usually within a day. If it breaks the rules, it comes down.</p>
@@ -99,7 +99,7 @@ const Safety = (() => {
     if (!sb() || !signedIn('Sign in to see who you blocked.')) return;
     const { data, error } = await sb().rpc('my_blocks');
     if (error && off(error)) {
-      // before update 16: the plain list still works, just without names
+      // before update 20: the plain list still works, just without names
       const r = await sb().from('blocks').select('blocked, created_at, profiles!blocks_blocked_fkey(handle,name,avatar_url)').eq('blocker', me().id);
       return drawBlocked((r.data || []).map(x => ({ id: x.blocked, created_at: x.created_at, ...(x.profiles || {}) })));
     }
@@ -167,22 +167,23 @@ const Safety = (() => {
   const signed = {};
   async function signPhotos(cards) {
     const need = [...new Set(cards.flatMap(c => [c.snapshot && c.snapshot.image_url, c.snapshot && c.snapshot.video_url]).filter(u => u && u.startsWith('gp:') && !signed[u]))];
-    if (!need.length) return;
-    const { data } = await sb().storage.from('group-photos').createSignedUrls(need.map(u => u.slice(3)), 3600);
-    (data || []).forEach(d => { if (d.signedUrl) signed['gp:' + d.path] = d.signedUrl; });
+    const chat = [...new Set(cards.map(c => c.snapshot && c.snapshot.media_path).filter(u => u && !signed['cm:' + u]))];
+    if (need.length) { const { data } = await sb().storage.from('group-photos').createSignedUrls(need.map(u => u.slice(3)), 3600); (data || []).forEach(d => { if (d.signedUrl) signed['gp:' + d.path] = d.signedUrl; }); }
+    if (chat.length) { const { data } = await sb().storage.from('chat-media').createSignedUrls(chat, 3600); (data || []).forEach(d => { if (d.signedUrl) signed['cm:' + d.path] = d.signedUrl; }); }
   }
   const media = u => !u ? '' : u.startsWith('gp:') ? (signed[u] || '') : u;
   function card(c) {
     const s = c.snapshot || {}, who = { handle: s.handle, name: s.name, avatar_url: s.avatar_url };
     const text = s.caption || s.body || (c.kind === 'user' ? s.bio : '') || '';
-    const img = media(s.image_url), vid = media(s.video_url);
+    const chat = s.media_path ? signed['cm:' + s.media_path] || '' : '';
+    const img = media(s.image_url) || (s.media_kind === 'photo' ? chat : ''), vid = media(s.video_url) || (s.media_kind === 'video' ? chat : '');
     const state = c.status === 'open' ? (c.gone ? 'Already deleted by the person' : c.hidden ? 'Hidden for now (3 or more people reported it)' : '') : c.status === 'removed' ? (c.banned ? 'Removed · account banned' : 'Removed') : 'Marked as fine';
     const k = esc(c.kind), id = esc(c.id);
     return `<article class="sf-card" data-key="${esc(c.key)}">
       <div class="sf-ch"><span class="sf-kind">${KLABEL[c.kind] || c.kind}${s.in_group ? ' · family group' : ''}</span><small>${when(c.last_at)}</small></div>
       <div class="sf-who">${face(who, 36)}<div><b>${esc(who.name || who.handle || 'someone')}</b><small>@${esc(who.handle || '')}${c.user_reports > 1 ? ` · reported ${c.user_reports} times in all` : ''}${c.banned && c.status === 'open' ? ' · banned' : ''}</small></div></div>
       ${img ? `<img class="sf-img" src="${esc(img)}" alt="" loading="lazy">` : vid ? `<video class="sf-img" src="${esc(vid)}" controls playsinline preload="metadata"></video>` : ''}
-      ${text ? `<p class="sf-text">${esc(text)}</p>` : ''}${s.place ? `<p class="sf-meta">📍 ${esc(s.place)}</p>` : ''}
+      ${s.media_path && !chat ? `<p class="sf-meta">${s.media_kind === 'video' ? 'Video' : 'Photo'} message (already opened or deleted)</p>` : ''}${text ? `<p class="sf-text">${esc(text)}</p>` : ''}${s.place ? `<p class="sf-meta">📍 ${esc(s.place)}</p>` : ''}
       <p class="sf-why"><b>${c.people} ${c.people === 1 ? 'person' : 'people'} reported:</b> ${(c.reasons || []).map(esc).join(' · ')}</p>
       ${state ? `<p class="sf-state">${esc(state)}</p>` : ''}
       <div class="sf-acts">${c.status === 'open'
