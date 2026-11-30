@@ -255,8 +255,9 @@ const UX = (() => {
     const item = (attr, ic, n, d) => `<button class="uxitem" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${attr === 'data-dm' ? '<i class="cnt" hidden></i>' : ''}<i>›</i></button>`;
     const stops = [...document.querySelectorAll('#tourList .stop')].map((b, i) => `<button data-stop="${i}">${esc(b.querySelector('span:not(.dot)').textContent)}</button>`).join('');
     const easy = !!(window.Social && Social.Easy && Social.Easy.on);
-    const wp = window.WebPush ? WebPush.state() : 'unsupported';
-    const wpSub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first' }[wp];
+    const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    const wp = window.WebPush ? WebPush.state() : native ? 'oldapp' : 'unsupported';
+    const wpSub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first', oldapp: 'Get the newest app to turn these on' }[wp];
     el.innerHTML = `<header class="uxtop"><div><b>More</b></div></header><div class="uxbody">
       <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-notify style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><i>›</i></button>` : ''}</div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile"', '👤', 'Your profile', 'Posts, saved, sign in')}${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}</div>
@@ -277,6 +278,11 @@ const UX = (() => {
     ['group_join', '👋', 'New family members', 'When someone joins your family group'],
     ['alerts', '⛈️', 'Weather warnings', 'Floods, storms and fire warnings near your home town'],
   ];
+  function oldAppSheet() { // an app installed before notifications existed
+    const url = 'https://github.com/Isaacalmighty/smokies-live/releases/download/android-latest/SmokiesLive.apk';
+    sheet('notify', `<header class="uxh"><div><b>Notifications</b><small>This copy of the app is from before notifications. Install the newest one (it goes right over this one, nothing is lost) and they'll be here.</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
+      <a class="uxitem uxeasy" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic">📲</span><span class="t"><b>Get the newest app</b><small>Download, then tap Install</small></span><i>›</i></a>`);
+  }
   function notifySheet() {
     const W = window.WebPush, st = W.state(), on = st === 'on', off = new Set(W.prefs ? W.prefs() : []);
     const sw = (attr, ic, n, d, chk, dis) => `<button class="uxitem uxeasy uxnk" ${attr} role="switch" aria-checked="${chk}"${dis ? ' aria-disabled="true"' : ''}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>`;
@@ -300,7 +306,7 @@ const UX = (() => {
   function onPane(e) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.easy != null && window.Social && Social.Easy) { Social.Easy.set(!Social.Easy.on); b.setAttribute('aria-checked', Social.Easy.on); setTimeout(() => more($('#sv-more')), 260); return; }
-    if (d.notify != null && window.WebPush) { notifySheet(); return; }
+    if (d.notify != null) { if (window.WebPush) notifySheet(); else oldAppSheet(); return; }
     if (d.who != null) { askWho(true); return; }
     if (d.home != null) { askHome(false); return; }
     if (d.setwho) { setWho(d.setwho); more($('#sv-more')); return; }
