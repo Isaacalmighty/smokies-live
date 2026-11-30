@@ -1287,7 +1287,7 @@ const Social = (() => {
   }
   function settingsRows() { // the two settings people look for most, right on their profile
     const W = window.WebPush, st = W ? W.state() : null;
-    const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || 'Choose what you get told about';
+    const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || (!W && inApp() ? 'Get the newest app to turn these on' : 'Choose what you get told about');
     const row = (attr, ic, n, d, tail) => `<button class="uxitem uxeasy" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${tail}</button>`;
     return `<div class="psettings">${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
   }
