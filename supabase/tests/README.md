@@ -29,3 +29,9 @@ Website notifications (update 8): the encryption and signing in send-push are ch
     NODE_PATH=<that folder>/node_modules node webpush_test.mjs
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
+
+Events "I'm going" (update 11), after the same setup:
+
+    psql -d t -f ../11_events.sql -f events_test.sql
+
+Expected: people can only add or remove their own "I'm going"; everyone (even signed out) gets the count; names come back only for people in a shared family group (and friends, once update 10 is run); blocked people never show; the helper that decides who knows whom can't be called directly.

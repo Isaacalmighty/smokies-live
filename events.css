@@ -1,0 +1,151 @@
+/* ---------- Events calendar (events.js) ---------- */
+#evView{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg-deep,#0e1612);color:var(--ink);animation:evIn .42s var(--ease-out) both}
+#evView.out{animation:evOut .28s ease-in both}
+#evView[hidden]{display:none}
+@keyframes evIn{from{transform:translateX(34%);opacity:0}to{transform:none;opacity:1}}
+@keyframes evOut{to{transform:translateX(30%);opacity:0}}
+@media (min-width:761px){#evView{left:auto;width:min(560px,100vw);border-left:1px solid var(--line);box-shadow:-30px 0 60px rgba(0,0,0,.45)}}
+.evtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 8px}
+.evback{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-8px;border:0;border-radius:50%;background:none;color:var(--ink);font:400 34px/1 var(--font-body);cursor:pointer;transition:transform .3s var(--ease-out),background .2s}
+.evback:active{transform:scale(.86)}.evback:hover{background:rgba(255,255,255,.06)}
+.evtt{flex:1;min-width:0}
+.evtt b{display:block;font:700 28px/1.1 var(--font-brand,var(--font-display))}
+.evtt small{display:block;color:var(--ink-faint);font-size:13px;margin-top:2px}
+.evadd{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(240,163,94,.45);background:rgba(240,163,94,.12);color:#ffe2c6;font:600 14px var(--font-body);cursor:pointer;transition:transform .35s var(--spring,var(--ease-out))}
+.evadd:active{transform:scale(.92)}
+.evtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 16px 4px;flex:none}
+.evtabs::-webkit-scrollbar{display:none}
+.evtabs button{flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-dim);font:600 14.5px var(--font-body);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .4s var(--spring,var(--ease-out))}
+.evtabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#141a16}
+.evtabs button:active{transform:scale(.93)}
+.evtabs i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:3px;border-radius:10px;background:var(--ember);color:#1a120a;font-size:12px;animation:evPop .45s var(--spring,var(--ease-out))}
+.evdays{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 12px;flex:none;border-bottom:1px solid var(--line)}
+.evdays::-webkit-scrollbar{display:none}
+.evdays button{flex:none;width:50px;padding:7px 0 6px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;animation:evRise .45s var(--ease-out) both;animation-delay:calc(var(--i) * 22ms);transition:background .25s,border-color .25s,transform .35s var(--spring,var(--ease-out))}
+.evdays button small{font-size:11px;color:var(--ink-faint);letter-spacing:.04em;text-transform:uppercase}
+.evdays button.we small{color:var(--ember)}
+.evdays button b{font:700 20px/1.1 var(--font-display)}
+.evdays .dots{display:flex;gap:3px;height:6px}
+.evdays .dots i{width:5px;height:5px;border-radius:50%;background:var(--ink-faint)}
+.evdays .dots i.me{background:var(--ember)}
+.evdays button[aria-pressed="true"]{background:rgba(240,163,94,.2);border-color:var(--ember)}
+.evdays button:active{transform:scale(.9)}
+.evlist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.evsub{display:flex;align-items:baseline;gap:8px;font:700 12.5px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin:18px 2px 8px}
+.evsub span{letter-spacing:.02em;text-transform:none;font:500 12.5px var(--font-body)}
+.evc{display:grid;grid-template-columns:58px 1fr;min-height:118px;gap:12px;padding:12px;margin-bottom:10px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line);cursor:pointer;animation:evRise .5s var(--ease-out) both;animation-delay:calc(var(--i) * 45ms);transition:transform .3s var(--ease-out),background .25s,border-color .35s}
+.evc:active{transform:scale(.985)}
+.evc.going{border-color:rgba(240,163,94,.5);background:linear-gradient(135deg,rgba(240,163,94,.1),rgba(255,255,255,.035))}
+.evd{position:relative;align-self:start;display:flex;flex-direction:column;align-items:center;padding:7px 0 8px;border-radius:13px;background:#f4eedf;color:#1b2420;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.evd small{font:700 10.5px var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:#a0532a}
+.evd small:last-of-type{color:#5b6a60}
+.evd b{font:700 26px/1 var(--font-display);margin:1px 0}
+.evd .ic{position:absolute;left:50%;bottom:-36px;margin-left:-14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--bg-deep,#0e1612);border:1px solid var(--line);font-size:14px}
+.evd.sm{padding:5px 0 6px}.evd.sm b{font-size:21px}
+.evt{min-width:0}
+.evt>b{display:block;font:600 16.5px/1.25 var(--font-body);color:var(--ink)}
+.evt>small{display:block;color:var(--ink-dim);font-size:13.5px;margin-top:3px;line-height:1.35}
+.evt>small.crowd{color:#e9c08d;font-size:12.5px}
+.evrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;min-height:36px}
+.evsrc{color:var(--ink-faint);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evppl{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ink-dim);font-size:13px;line-height:1.25}
+.evppl.known{color:#ffe2c6;font-weight:600}
+.evppl>span{min-width:0}
+.evdot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--moss,#93b06c);box-shadow:0 0 0 3px rgba(147,176,108,.2)}
+.evface{width:24px;height:24px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--bg-deep,#0e1612);margin-left:-8px;display:grid;place-items:center;font:700 11px var(--font-body);color:#1b2420;background:hsl(var(--h,30) 55% 72%);animation:evPop .45s var(--spring,var(--ease-out)) both;animation-delay:calc(var(--i) * 70ms)}
+.evppl .evface:first-child,.evfaces .evface:first-child{margin-left:0}
+/* the going button: a plus that turns into a check */
+.evgo{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:18px;border:1.5px solid var(--ember);background:transparent;color:#ffd9b3;font:700 14px var(--font-body);cursor:pointer;white-space:nowrap;transition:background .3s,color .3s,transform .35s var(--spring,var(--ease-out))}
+.evgo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.evgo .ck{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .35s .08s var(--ease-out)}
+.evgo .pl{transition:transform .3s var(--ease-out),opacity .2s;transform-origin:12px 12px}
+.evgo[aria-pressed="true"]{background:var(--ember);color:#1a120a}
+.evgo[aria-pressed="true"] .ck{stroke-dashoffset:0}
+.evgo[aria-pressed="true"] .pl{transform:rotate(90deg) scale(.2);opacity:0}
+.evgo:active{transform:scale(.88)}
+.evgo.popd{animation:evSquash .5s var(--spring,var(--ease-out))}
+@keyframes evSquash{0%{transform:scale(.86,.86)}35%{transform:scale(1.12,.92)}60%{transform:scale(.96,1.05)}100%{transform:none}}
+.evgo.big{width:100%;justify-content:center;height:52px;border-radius:26px;font-size:17px;margin:14px 0 4px}
+.evgo.big svg{width:21px;height:21px}
+.evburst{position:fixed;z-index:40;pointer-events:none;width:0;height:0}
+.evburst i{position:absolute;left:-3px;top:-3px;width:6px;height:9px;border-radius:2px;background:var(--c);animation:evFly .8s var(--ease-out) forwards}
+@keyframes evFly{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(140deg) scale(1);opacity:0}}
+.evlong{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+.evlong::-webkit-scrollbar{display:none}
+.evl{flex:none;width:200px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;animation:evRise .5s var(--ease-out) both;animation-delay:calc(var(--i) * 50ms);position:relative}
+.evl .ic{font-size:22px;display:block;margin-bottom:6px}
+.evl b{display:block;font:600 14.5px/1.25 var(--font-body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evl small{display:block;color:var(--ink-faint);font-size:12.5px;margin-top:4px}
+.evl .g{position:absolute;top:10px;right:10px;font:700 11px var(--font-body);font-style:normal;color:#1a120a;background:var(--ember);padding:3px 8px;border-radius:10px}
+.evempty{text-align:center;padding:38px 18px 20px;animation:evRise .5s var(--ease-out) both}
+.evempty span{font-size:46px;display:block;animation:evBob 3s ease-in-out infinite}
+.evempty b{display:block;font:700 20px var(--font-brand,var(--font-display));margin:10px 0 6px}
+.evempty small{display:block;color:var(--ink-dim);font-size:14.5px;line-height:1.45;max-width:340px;margin:0 auto}
+.evpill{margin-top:16px;height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--ember);color:#1a120a;font:700 15px var(--font-body);cursor:pointer}
+.evfine{color:var(--ink-faint);font-size:12px;line-height:1.45;margin:18px 2px 0}
+.evtoast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;padding:11px 16px;border-radius:14px;background:#f4eedf;color:#1b2420;font:600 14px/1.35 var(--font-body);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:evToast .45s var(--spring,var(--ease-out))}
+.evtoast[hidden]{display:none}
+@keyframes evToast{from{transform:translate(-50%,16px) scale(.94);opacity:0}}
+/* one event, up close */
+#evSheet{position:fixed;inset:0;z-index:22}
+#evSheet[hidden]{display:none}
+.evscrim{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:evFade .25s both}
+#evSheet.out .evscrim{animation:evFade .25s reverse both}
+.evcard{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;background:#121b17;border-top:1px solid var(--line);animation:evUp .45s var(--ease-out) both;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+#evSheet.out .evcard{animation:evDown .26s ease-in both}
+@media (min-width:761px){.evcard .grab{display:none}.evcard{left:auto;right:24px;bottom:24px;width:440px;border-radius:22px;border:1px solid var(--line)}}
+.evcard .grab{position:absolute;z-index:2;left:50%;top:8px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.4)}
+.evx{position:absolute;z-index:2;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer;backdrop-filter:blur(6px)}
+.evimg{height:180px;overflow:hidden;border-radius:24px 24px 0 0}
+.evimg img{width:100%;height:100%;object-fit:cover;animation:evKen 12s ease-out both}
+.evhero{height:118px;display:grid;place-items:center;border-radius:24px 24px 0 0;background:radial-gradient(120% 140% at 30% 0%,rgba(240,163,94,.35),transparent 60%),linear-gradient(160deg,#24372d,#121b17);font-size:54px}
+.evhero span{animation:evPop .6s .1s var(--spring,var(--ease-out)) both}
+.k-xmas .evhero{background:radial-gradient(120% 140% at 30% 0%,rgba(215,80,70,.35),transparent 60%),linear-gradient(160deg,#20402c,#121b17)}
+.k-music .evhero{background:radial-gradient(120% 140% at 30% 0%,rgba(160,120,230,.32),transparent 60%),linear-gradient(160deg,#2a2840,#121b17)}
+.k-park .evhero{background:radial-gradient(120% 140% at 30% 0%,rgba(147,176,108,.38),transparent 60%),linear-gradient(160deg,#243a26,#121b17)}
+.evbody{padding:16px 18px 4px}
+.evwhen{font:700 13px var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ember)}
+.evbody h3{font:700 25px/1.18 var(--font-brand,var(--font-display));margin:6px 0 6px}
+.evwhere{color:var(--ink-dim);font-size:15px}
+.evdates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.evdates span{font-size:12.5px;padding:4px 9px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--ink-dim)}
+.evcrowd{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(233,192,141,.1);color:#f1d3a9;font-size:14px}
+.evwho{display:flex;align-items:center;gap:10px;min-height:30px;color:var(--ink-dim);font-size:14px;margin-top:6px}
+.evwho .evppl{font-size:14px}
+.evfaces{display:flex;flex:none}
+.evfaces .evface{width:30px;height:30px;font-size:13px;margin-left:-9px}
+.evsum{color:var(--ink-dim);font-size:15px;line-height:1.55;margin:14px 0 0}
+.evacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.evacts>*{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 14px var(--font-body);text-decoration:none;cursor:pointer;text-align:left;transition:transform .3s var(--spring,var(--ease-out)),background .2s}
+.evacts>*:active{transform:scale(.95)}
+.evacts span{font-size:18px}
+/* on Today */
+.evtoday-i{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line);cursor:pointer;animation:evRise .5s var(--ease-out) both}
+.evtoday-i.mine{border-color:rgba(240,163,94,.45)}
+.evtoday-i .evd{width:46px;flex:none}
+.evtoday-i .evt{flex:1}
+.evtoday-i .evt>b{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evtoday-i .evt>small{font-size:12.5px}
+.evtline{display:block;margin-top:4px}.evtline:empty{display:none}
+.evtline .evppl{font-size:12.5px}
+.evtoday-h{font:700 11.5px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ember);margin:4px 2px 8px}
+.evtoday-h:not(:first-child){color:var(--ink-faint);margin-top:12px}
+.evtoday-all{display:block;width:100%;height:44px;margin-top:2px;border-radius:14px;border:1px dashed rgba(240,163,94,.45);background:none;color:#ffd9b3;font:600 14.5px var(--font-body);cursor:pointer}
+/* on the map's event card */
+.evmaprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.evmaprow .evtline{margin:0;flex:1;min-width:0}
+.evmapall{margin-top:8px}
+/* bigger words */
+html.easy .evt>b{font-size:19px}html.easy .evt>small,html.easy .evppl{font-size:15.5px}
+html.easy .evgo{height:44px;font-size:16px;padding:0 18px 0 14px}html.easy .evgo.big{height:58px;font-size:19px}
+html.easy .evtabs button{height:44px;font-size:16.5px}html.easy .evdays button{width:56px}
+html.easy .evbody h3{font-size:28px}html.easy .evsum,html.easy .evacts>*{font-size:16.5px}
+body.ev-open #tabbar,body.ev-open #toast{z-index:9}
+@keyframes evRise{from{transform:translateY(14px);opacity:0}}
+@keyframes evPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+@keyframes evFade{from{opacity:0}}
+@keyframes evUp{from{transform:translateY(100%)}}
+@keyframes evDown{to{transform:translateY(100%)}}
+@keyframes evBob{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes evKen{from{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#evView,#evView *,#evSheet *,.evtoday-i{animation:none!important;transition:none!important}}
