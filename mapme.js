@@ -65,6 +65,13 @@ const MapMe = (() => {
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 });
     setState();
   }
+  // The GPS only runs while your dot is on screen (or you are sharing with family). Left running on the Feed it kept
+  // the phone's GPS chip busy every few seconds, which drains the battery and warms the phone. The feed uses a light check instead.
+  function gpsFits() {
+    const need = !document.hidden && (onMap() || Fam.sharing().length);
+    if (!need && Me.watch != null) { navigator.geolocation.clearWatch(Me.watch); Me.watch = null; Me.follow = false; Me.paused = true; setState(); }
+    else if (need && Me.paused && !Me.watch && !Me.denied) { Me.paused = false; startLocate(false, true); }
+  }
   function stopLocate() { if (Me.watch != null) navigator.geolocation.clearWatch(Me.watch); Me.watch = null; Me.follow = false; setState(); }
   function onPos(p) {
     const c = p.coords, ll = { lng: c.longitude, lat: c.latitude };
@@ -459,15 +466,16 @@ const MapMe = (() => {
     document.body.classList.add('mm');
     locBtn(); chipEl(); feel(); perfMeter();
     // came back with location already allowed: show the dot quietly, no fly-in
-    if (store.get('on', false) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') startLocate(false, true); }).catch(() => { });
+    if (store.get('on', false) && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') { Me.paused = true; gpsFits(); } }).catch(() => { });
     Brief.chip(); setInterval(() => { Brief.chip(); if (Brief.open) render(); }, 30e3);
     setTimeout(Brief.chip, 4000); setTimeout(Brief.chip, 12000);
     // family dots: check every 20 seconds while the map is on screen, and once a minute otherwise
     const tick = () => { const due = onMap() ? 20e3 : 60e3; if (Date.now() - Fam.last >= due) Fam.poll(); };
     setInterval(tick, 5000); setTimeout(() => Fam.poll(), 3000);
     setInterval(() => { if (Fam.sharing().length && Me.pos) Fam.myMove(); banner(); }, 60e3);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { Fam.poll(); if (store.get('on', false) && !Me.watch && !Me.denied) startLocate(false, true); } });
-    new MutationObserver(() => { if (document.body.dataset.view !== 'map') closeSheet(); }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { Fam.poll(); if (store.get('on', false) && !Me.watch && !Me.denied) Me.paused = true; } });
+    new MutationObserver(() => { if (document.body.dataset.view !== 'map') closeSheet(); gpsFits(); }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+    document.addEventListener('visibilitychange', gpsFits);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
     banner();
   }
