@@ -1,5 +1,6 @@
 /* Smokies Live service worker: makes the app installable and opens the shell instantly.
    Live data, map tile packs and accounts always go to the network. */
+importScripts('sw-push.js'); // notifications
 const V = 'smokies-v1';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

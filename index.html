@@ -4852,6 +4852,7 @@ const Social = (() => {
       if (x.startsWith('#dm=')) openMessages(x.slice(4));
       else if (x.startsWith('#post=')) openPost(x.slice(6));
       else if (x === '#activity') setView('activity');
+      else if (x === '#today' || x === '#feed') setView(x.slice(1));
       else return;
       history.replaceState(null, '', location.pathname + location.search);
     });
@@ -4862,6 +4863,7 @@ const Social = (() => {
     const h = decodeURIComponent(location.hash || '');
     if (h.startsWith('#post=')) setTimeout(() => openPost(decodeURIComponent(h.slice(6))), 4000);
     if (h === '#feed') setView('feed');
+    if (h === '#today') setTimeout(() => setView('today'), 1200);
     if (h === '#activity') setTimeout(() => setView('activity'), 1500);
     if (h.startsWith('#dm=')) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openMessages(h.slice(4)), 3500); }
     if (h === '#report') setTimeout(() => openCreate('report'), 1500);
@@ -4888,6 +4890,7 @@ window.__smokies = { get map() { return map; }, getTile, synthTerrain, packName,
 </script>
 
 <script src="locals.js?v=3" defer></script>
+<script src="webpush.js?v=1" defer></script>
 <link rel="stylesheet" href="mapme.css?v=3">
 <script src="mapme.js?v=5" defer></script>
 <script>
@@ -5149,8 +5152,10 @@ const UX = (() => {
     const item = (attr, ic, n, d) => `<button class="uxitem" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${attr === 'data-dm' ? '<i class="cnt" hidden></i>' : ''}<i>›</i></button>`;
     const stops = [...document.querySelectorAll('#tourList .stop')].map((b, i) => `<button data-stop="${i}">${esc(b.querySelector('span:not(.dot)').textContent)}</button>`).join('');
     const easy = !!(window.Social && Social.Easy && Social.Easy.on);
+    const wp = window.WebPush ? WebPush.state() : 'unsupported';
+    const wpSub = { on: 'On: family posts, messages, weather warnings near home', off: 'Family posts, messages, weather warnings near home', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first' }[wp];
     el.innerHTML = `<header class="uxtop"><div><b>More</b></div></header><div class="uxbody">
-      <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button></div>
+      <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-wpush role="switch" aria-checked="${wp === 'on'}" style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>` : ''}</div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile"', '👤', 'Your profile', 'Posts, saved, sign in')}${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
@@ -5163,6 +5168,7 @@ const UX = (() => {
   function onPane(e) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.easy != null && window.Social && Social.Easy) { Social.Easy.set(!Social.Easy.on); b.setAttribute('aria-checked', Social.Easy.on); setTimeout(() => more($('#sv-more')), 260); return; }
+    if (d.wpush != null && window.WebPush) { const on = WebPush.state() === 'on'; b.setAttribute('aria-checked', !on); (on ? WebPush.turnOff() : WebPush.turnOn()).then(() => more($('#sv-more'))); return; }
     if (d.who != null) { askWho(true); return; }
     if (d.home != null) { askHome(false); return; }
     if (d.setwho) { setWho(d.setwho); more($('#sv-more')); return; }
