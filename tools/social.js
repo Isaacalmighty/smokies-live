@@ -666,7 +666,7 @@ const Social = (() => {
     feedCache = filtered(all);
     if (!feedCache.length && all.length) { f.innerHTML = `<div class="empty">${svg(S.filter === 'report' ? 'alert' : 'search', 'big')}<b>${S.filter === 'report' ? 'All quiet right now' : 'Nothing here yet'}</b><span>${S.filter === 'report' ? 'No open community reports. See something on the road or trail? Let people know.' : S.filter === 'near' ? 'Nothing posted within 25 km of you.' : 'Try another filter.'}</span>${S.filter === 'report' || S.filter === 'near' ? '<button class="btn primary" data-newrep>Report something</button>' : ''}</div>`; const nb = f.querySelector('[data-newrep]'); if (nb) nb.onclick = () => openCreate('report'); return; }
     if (feedCache.length) return pageFeed(f);
-    f.innerHTML = feedCache.length ? feedCache.map(card).join('') : `<div class="empty">${Live.st.blocked ? `The feed needs live data, which this preview blocks. Open <a href="${SITE}" target="_blank" rel="noopener">the full site</a>.` : 'Loading the latest from the mountains…'}</div>`; }
+    f.innerHTML = feedCache.length ? feedCache.map(card).join('') : `<div class="empty"${Live.st.blocked ? '' : ' data-wait'}>${Live.st.blocked ? `The feed needs live data, which this preview blocks. Open <a href="${SITE}" target="_blank" rel="noopener">the full site</a>.` : 'Loading the latest from the mountains…'}</div>`; }
   // the feed draws a page at a time as you scroll, so phones stay smooth
   const PAGE = 10; let shown = 0, pager = null;
   function pageFeed(f) {
@@ -1559,7 +1559,7 @@ const Social = (() => {
     // the place index is big; fetch it once, after the map has settled
     setTimeout(() => placesReady().then(j => { window.__placeIndex = j.filter(p => p[4] === 1 || p[4] === 0 || /park|trail|waterfall|historic|campground|attraction|amusement/.test(p[3])); }), 8000);
     // new activity dot once feeds arrive
-    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.filter(alertHere).map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && !document.querySelector('#feed .post')) renderFeed(); }, 5000);
+    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.filter(alertHere).map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && document.querySelector('#feed [data-wait]')) renderFeed(); }, 5000); // only while the feed still says Loading; never redraw a wall or a filter that is simply short
     const h = decodeURIComponent(location.hash || '');
     if (h.startsWith('#post=')) setTimeout(() => openPost(decodeURIComponent(h.slice(6))), 4000);
     if (h === '#feed') setView('feed');
