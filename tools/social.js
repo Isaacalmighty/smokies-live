@@ -1133,7 +1133,7 @@ const Social = (() => {
   // Private one-to-one messages, group chats (every private group has one) and a list of what
   // people did with your posts. Photos and videos can go in any chat, Snapchat style: they
   // disappear once opened unless someone taps "Save in chat". The database decides who can read
-  // what (see supabase/05_videos_messages.sql and 16_chat_snaps.sql); this is just the screens.
+  // what (see supabase/05_videos_messages.sql and 17_chat_snaps.sql); this is just the screens.
   const Inbox = {
     notes: [], threads: [], gchats: [], open: null, msgs: [], off: false, gOff: false, ch: null,
     async load() {
@@ -1148,7 +1148,7 @@ const Social = (() => {
       if (n.error || t.error) { this.off = true; return this.badge(); }
       this.off = false; this.notes = n.data || [];
       this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, kind: 'dm', other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
-      this.gOff = !!g.error; // group chats wait for update 16
+      this.gOff = !!g.error; // group chats wait for update 17
       this.gchats = (g.data || []).filter(r => r.groups).map(r => ({ ...r.groups, kind: 'g', g: r.groups, last_at: r.groups.last_at || r.groups.created_at, unread: !!r.groups.last_from && r.groups.last_from !== me && new Date(r.groups.last_at) > new Date(r.chat_read) }));
       this.badge();
     },

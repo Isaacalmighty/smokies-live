@@ -910,7 +910,7 @@ grant select on public.post_feed to anon, authenticated;
 do $$ begin alter publication supabase_realtime add table public.friendships; exception when duplicate_object then null; end $$;
 
 
--- Smokies Live update 16: photos and videos in messages, and group chats.
+-- Smokies Live update 17: photos and videos in messages, and group chats.
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Needs updates 3 (groups) and 5 (messages) first. Nothing here deletes anyone's messages.
 --
