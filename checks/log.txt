@@ -1,16 +1,12 @@
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2025/04/10/PKNS/83029892007-kns-20250410-great-smoky-mountains-national-park-aa.jpg?width=1200&disable= net::ERR_BLOCKED_BY_ORB
-desktop state {"blocked":false,"wx":true,"puffs":2209,"alerts":[],"news":73,"events":68,"incidents":6,"cams":17,"gauges":14,"fires":3,"sky":"1:47 AM · Night","chip":"Partly cloudy in Gatlinburg · wind 6 mph SE"}
+desktop state {"blocked":false,"wx":true,"puffs":2209,"alerts":[],"news":73,"events":68,"incidents":6,"cams":17,"gauges":14,"fires":3,"sky":"1:48 AM · Night","chip":"Partly cloudy in Gatlinburg · wind 6 mph SE"}
 desktop tomtom {}
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
 phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2025/04/10/PKNS/83029892007-kns-20250410-great-smoky-mountains-national-park-aa.jpg?width=1200&disable= net::ERR_BLOCKED_BY_ORB
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
 phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2025/04/10/PKNS/83029892007-kns-20250410-great-smoky-mountains-national-park-aa.jpg?width=1200&disable= net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2025%2F04%2F10%2FPKNS%2F83029892007-kns-20250410-great-smoky-mountai net::ERR_BLOCKED_BY_ORB
-phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2025/04/10/PKNS/83029892007-kns-20250410-great-smoky-mountains-national-park-aa.jpg?width=1200&disable= net::ERR_BLOCKED_BY_ORB
-phone state {"blocked":false,"wx":true,"puffs":707,"alerts":[],"news":73,"events":68,"incidents":6,"cams":17,"gauges":14,"fires":3,"sky":"1:48 AM · Night","chip":"Partly cloudy in Gatlinburg · wind 6 mph SE"}
+phone state {"blocked":false,"wx":true,"puffs":707,"alerts":[],"news":73,"events":68,"incidents":6,"cams":17,"gauges":14,"fires":3,"sky":"1:49 AM · Night","chip":"Partly cloudy in Gatlinburg · wind 6 mph SE"}
 phone tomtom {}
