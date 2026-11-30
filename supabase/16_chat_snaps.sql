@@ -1,4 +1,4 @@
--- Smokies Live update 11: photos and videos in messages, and group chats.
+-- Smokies Live update 16: photos and videos in messages, and group chats.
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Needs updates 3 (groups) and 5 (messages) first. Nothing here deletes anyone's messages.
 --
