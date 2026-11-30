@@ -610,8 +610,9 @@
     const L = window.Live && Live.st; if (!L) return [];
     const t = et(), today = new Date(t.y, t.m - 1, t.d), end = new Date(today.getTime() + days * 864e5);
     return (L.events || []).map(e => {
-      const m = (e.summary || '').match(/(\d\d)\/(\d\d)\/(\d{4})\s+to\s+(\d\d)\/(\d\d)\/(\d{4})/); if (!m) return null;
-      const a = new Date(+m[3], +m[1] - 1, +m[2]), b = new Date(+m[6], +m[4] - 1, +m[5]);
+      const m = (e.summary || '').match(/(\d\d)\/(\d\d)\/(\d{4})\s+to\s+(\d\d)\/(\d\d)\/(\d{4})/), ds = e.start && e.end && String(e.start).match(/^(\d{4})-(\d\d)-(\d\d)/), de = e.end && String(e.end).match(/^(\d{4})-(\d\d)-(\d\d)/);
+      if (!m && !(ds && de)) return null; // the feed now gives start and end dates; older copies only had them in the summary
+      const a = ds && de ? new Date(+ds[1], +ds[2] - 1, +ds[3]) : new Date(+m[3], +m[1] - 1, +m[2]), b = ds && de ? new Date(+de[1], +de[2] - 1, +de[3]) : new Date(+m[6], +m[4] - 1, +m[5]);
       if (b < today || a > end) return null;
       const txt = e.title + ' ' + e.summary, kind = /church|chapel|worship|choir|nativity|baptist|methodist|ministr/i.test(txt) ? 'church' : /football|basketball|high school|tournament|wrestling|soccer|baseball|softball|volleyball|\bgame\b/i.test(txt) ? 'sports' : 'community';
       const ongoing = (b - a) > 3 * 864e5, starts = a > today ? a : today;
