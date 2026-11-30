@@ -26,6 +26,7 @@ const Social = (() => {
     pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
     more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    pen: '<path d="M4.5 19.5l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L9.1 18.3z"/><path d="M13.8 6.8l3.4 3.4"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/>',
     grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
     locate: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
@@ -321,6 +322,7 @@ const Social = (() => {
     const R = p.kind === 'report' ? p.rs : null;
     if (R && p.img) media = `<div class="media${p.vid ? ' vid' : ''}">${pic(p)}<span class="rbadge" style="--c:${R.col}">${R.emo} ${esc(R.label)}</span><i class="burst">${svg('heart')}</i></div>`;
     else if (R) media = `<div class="media txt report" style="--c:${R.col}"><div><span class="remo">${R.emo}</span><small>Community report</small><h3>${esc(R.label)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`;
+    else if (!p.img && p.group && p.kind === 'user' && p.text) { const n = p.text.length; media = `<div class="media say${n <= 40 ? ' big' : n > 160 ? ' long' : ''}"><p class="hw">${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
     else if (p.img) media = `<div class="media${p.live ? ' live' : ''}${p.vid ? ' vid' : ''}">${pic(p)}${p.live ? '<span class="badge">LIVE</span>' : ''}<i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'alert') media = `<div class="media txt alert"><div><small>National Weather Service</small><h3>${esc(p.title)}</h3><p>${esc(p.text.slice(0, 220))}</p></div><i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'event') { const d = p.start ? new Date(p.start) : null; media = `<div class="media txt event"><div>${d && !isNaN(d) ? `<span class="date"><b>${d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' })}</b>${d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' })}</span>` : '<small>Event</small>'}<h3>${esc(p.title)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`; }
@@ -328,7 +330,7 @@ const Social = (() => {
     else if (p.card === 'cam') media = `<a class="media txt camlink" href="${esc(p.link || '#')}" target="_blank" rel="noopener"><span class="badge">LIVE</span><div><small>Live webcam</small><h3>${esc(p.title)}</h3>${p.spot ? `<p>${svg('pin', 'sm')} ${esc(p.spot)}</p>` : ''}<span class="watch">${svg('eye', 'sm')} Watch live</span></div></a>`;
     else if (p.card === 'headline') media = `<div class="media txt headline" style="--c:${p.a.c}"><div><small>${esc(p.a.name)}</small><h3>${esc(p.title)}</h3></div><i class="burst">${svg('heart')}</i></div>`;
     if (p.fresh && p.kind === 'news') media = media.replace('<i class="burst">', '<span class="newtag">NEW</span><i class="burst">');
-    const cap = p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : esc(p.text || '');
+    const cap = media.includes('media say') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : esc(p.text || '');
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
     return `<article class="post" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
@@ -605,12 +607,13 @@ const Social = (() => {
     feedCache = items.filter(x => !(x.kind === 'report' && x.rs.gone));
     const n = (S.members[g.id] || []).length, wall = S.wall; Wall.loadFont();
     $('#feed').innerHTML = `<div class="ghead" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this</span></div>
-      <div class="gacts"><button class="btn primary" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
+      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
       <div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div></div>` +
-      (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
+      (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo or note for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
         : wall ? Wall.html(feedCache, g.id) : feedCache.map(card).join(''));
     const f = $('#feed');
     f.querySelector('[data-g="post"]').onclick = () => openCreate('post');
+    f.querySelector('[data-g="write"]').onclick = () => openCreate('write');
     f.querySelector('[data-g="invite"]').onclick = () => showInvite(g);
     f.querySelector('[data-g="members"]').onclick = () => openMembers(g);
     f.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w === 'wall'; if (w === S.wall) return; S.wall = w; Store.set('wall', w); renderGroupFeed(g); });
@@ -629,11 +632,13 @@ const Social = (() => {
       const delay = `animation-delay:${Math.min(j, 8) * 55}ms`;
       if (!p.img) { // words only, or a report: a sticky note
         const R = p.kind === 'report' && RC[(p.tag || '').slice(2)];
-        return `<button class="pol note${R ? ' rep' : ''}${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i><div class="hw"><p>${R ? R[1] + ' ' : ''}${esc((p.text || (R ? R[0] : '')).slice(0, 140))}</p><span class="d">${this.day(p.t)}${this.spot(p) ? ' · ' + esc(this.spot(p)) : ''}</span>${who}</div><span class="by">${avatar(p.a, 20)}</span></button>`;
+        const words = p.text || (R ? R[0] : ''), sz = words.length <= 40 ? ' big' : words.length > 120 ? ' long' : '';
+        return `<button class="pol note${R ? ' rep' : ''}${sz}${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i>${this.counts(p)}<div class="hw"><p>${R ? R[1] + ' ' : ''}${esc(words.slice(0, 280))}</p><span class="d">${this.day(p.t)}${this.spot(p) ? ' · ' + esc(this.spot(p)) : ''}</span>${who}</div><span class="by">${avatar(p.a, 20)}</span></button>`;
       }
       return `<button class="pol${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i><div class="ph"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">${p.vid ? `<span class="vb">${svg('play', 'sm')}</span>` : ''}</div>
-        <div class="hw"><span class="d">${this.day(p.t)}</span>${this.spot(p) ? `<span class="l">${esc(this.spot(p))}</span>` : ''}${who}</div><span class="by">${avatar(p.a, 20)}</span>${p.ncom || p.likes ? `<span class="ct">${p.likes ? `${svg('heart', 'xs')}${p.likes}` : ''}${p.ncom ? ` ${svg('comment', 'xs')}${p.ncom}` : ''}</span>` : ''}</button>`;
+        <div class="hw"><span class="d">${this.day(p.t)}</span>${this.spot(p) ? `<span class="l">${esc(this.spot(p))}</span>` : ''}${who}</div><span class="by">${avatar(p.a, 20)}</span>${this.counts(p)}</button>`;
     },
+    counts(p) { return p.ncom || p.likes ? `<span class="ct">${p.likes ? `${svg('heart', 'xs')}${p.likes}` : ''}${p.ncom ? ` ${svg('comment', 'xs')}${p.ncom}` : ''}</span>` : ''; },
     html(items, gid) { // a redraw of the same wall stays still; only photos that just arrived drop in
       const calm = this.g === gid, seen = this.seen || new Set(); this.g = gid; this.seen = new Set(items.map(p => p.id));
       return `<div class="wall${calm ? ' calm' : ''}">${items.map((p, j) => this.one(p, j, calm && !seen.has(p.id))).join('')}</div>`; },
@@ -818,7 +823,8 @@ const Social = (() => {
   let draft = null;
   function openCreate(mode = 'post', cat = null) {
     const c = typeof map !== 'undefined' && map ? map.getCenter() : Live.here();
-    draft = { mode, cat, img: null, caption: '', tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
+    const write = mode === 'write'; if (write) mode = 'post';
+    draft = { mode, cat, write, img: null, caption: '', tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
     const v = $('#createView'); v.hidden = false; v.classList.remove('out');
     v.innerHTML = `<div class="cbox"><header><button class="ib" data-x aria-label="Close">${svg('close')}</button><div class="seg" role="tablist"><button data-mode="post">Post</button><button data-mode="report">Report</button><i></i></div><button class="link" data-share disabled>Share</button></header>
       <div class="cbody"></div></div>`;
@@ -827,6 +833,7 @@ const Social = (() => {
     v.querySelector('[data-share]').onclick = publish;
     drawCreate();
     if (mode === 'report') autoLocate();
+    if (write) setTimeout(() => { const t = v.querySelector('textarea'); if (t) t.focus(); }, 320);
   }
   function autoLocate() { // reports are about where you are; use your location if you already allowed it
     if (!navigator.permissions || !navigator.geolocation) return;
@@ -838,16 +845,17 @@ const Social = (() => {
       () => quiet || showToast('Could not get your location'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   }
   function drawCreate() {
-    const v = $('#createView'), R = draft.mode === 'report';
+    const v = $('#createView'), R = draft.mode === 'report', W = !R && draft.write && !draft.img && !draft.video && !draft.prep; // writing: words first, a photo is optional
     v.querySelector('.seg').dataset.on = draft.mode;
     v.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === draft.mode));
     const photo = draft.prep ? `<div class="pick vprep"><div class="ph">${svg('video', 'big')}<span>Getting your video ready <b>${Math.round(draft.prep.pct * 100)}%</b></span><div class="vbar"><i style="width:${Math.round(draft.prep.pct * 100)}%"></i></div><small>Making it light so it plays smoothly on phones</small></div></div>`
       : draft.video ? `<label class="pick has vid"><input type="file" accept="image/*,video/*" hidden><video class="prev" src="${draft.video.url}" poster="${draft.img}" muted playsinline autoplay loop></video><span class="vlen">${svg('video', 'xs')} ${fmtDur(draft.video.dur)}</span><span class="chg">${svg('camera', 'sm')} Change</span></label>`
       : draft.img ? `<label class="pick has"><input type="file" accept="image/*,video/*" hidden><img class="prev" src="${draft.img}" alt=""><span class="chg">${svg('camera', 'sm')} Change</span></label>`
-      : `<label class="pick${R ? ' small' : ''}"><input type="file" accept="image/*,video/*" hidden><div class="ph">${svg('camera', 'big')}<span>${R ? 'Add a photo or video (optional)' : 'Add a photo or video'}</span>${R ? '' : '<small>Videos can be up to a minute long</small>'}</div></label>`;
-    v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + photo +
-      `<div class="fields"><textarea maxlength="800" placeholder="${R ? 'Add details: which lane, how bad, what to watch for (optional)' : 'Write a caption…'}" rows="3">${esc(draft.caption)}</textarea>
-      ${R || (Easy.on && draft.group) ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
+      : `<label class="pick${R || W ? ' small' : ''}"><input type="file" accept="image/*,video/*" hidden><div class="ph">${svg('camera', 'big')}<span>${R || W ? 'Add a photo or video (optional)' : 'Add a photo or video'}</span>${R || W ? '' : '<small>Videos can be up to a minute long</small>'}</div></label>`;
+    const box = `<textarea maxlength="800" class="${W ? 'say' : ''}" placeholder="${R ? 'Add details: which lane, how bad, what to watch for (optional)' : W ? 'What\'s on your mind?' : 'Write a caption…'}" rows="${W ? 5 : 3}" aria-label="${W ? 'What you want to say' : 'Caption'}">${esc(draft.caption)}</textarea>`;
+    v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + (W ? `<div class="fields wfirst">${box}</div>` : '') + photo +
+      `<div class="fields">${W ? '' : box}
+      ${R || ((Easy.on || W) && draft.group) ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
       ${Cloud.on && S.groups.length ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(draft.group || null) === g.id ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
       ${!R && draft.group ? tagRow() : ''}
       <button class="where${draft.placeSet ? ' set' : ''}" data-where>${svg('pin')}<div><b id="crPlace">${esc(draft.place.name)}</b><small>${R ? 'Where is it? Tap to search or move the pin.' : 'Tap to search for a place or set it on the map'}</small></div><span class="link" data-gps>${svg('locate', 'sm')} Here</span></button>
@@ -870,7 +878,7 @@ const Social = (() => {
     };
     v.querySelector('textarea').oninput = e => { draft.caption = e.target.value; ready(); };
     v.querySelectorAll('.tags button').forEach(b => b.onclick = () => { draft.tag = draft.tag === b.dataset.t ? null : b.dataset.t; v.querySelectorAll('.tags button').forEach(x => x.classList.toggle('on', x.dataset.t === draft.tag)); });
-    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post and its photo. It stays off the public map and feed.`; };
+    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; };
     v.querySelectorAll('.shareto button').forEach(b => b.onclick = () => { const was = draft.group; draft.group = b.dataset.gid || null; if (draft.group !== was) draft.tagged = []; bump(b); drawCreate(); });
     v.querySelectorAll('.tagwho [data-tu]').forEach(b => b.onclick = () => { const u = b.dataset.tu, i = draft.tagged.indexOf(u); if (i < 0) draft.tagged.push(u); else draft.tagged.splice(i, 1); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); bump(b); const c = v.querySelector('.tagwho small em'); if (c) c.textContent = draft.tagged.length ? `${draft.tagged.length} tagged` : ''; });
     fine();
@@ -1503,7 +1511,7 @@ const Social = (() => {
   function famDone() {
     const g = Fam.g || {};
     famSwap(`<div class="fw-confetti" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>${famBadge()}<h2>Welcome to the family!</h2>
-      <ul class="fw-tips"><li><span class="fi">${svg('grid', 'sm')}</span><span><b>Tap any photo</b> to see it bigger, like it, or write a note.</span></li><li><span class="fi">${svg('camera', 'sm')}</span><span><b>Add a photo</b> to share one with ${esc(g.name || 'the family')}.</span></li></ul>
+      <ul class="fw-tips"><li><span class="fi">${svg('grid', 'sm')}</span><span><b>Tap any photo</b> to see it bigger, like it, or write a note.</span></li><li><span class="fi">${svg('camera', 'sm')}</span><span><b>Add a photo</b> to share one with ${esc(g.name || 'the family')}.</span></li><li><span class="fi">${svg('pen', 'sm')}</span><span><b>Write something</b> to share a quick note. No photo needed.</span></li></ul>
       <button class="btn primary xl" data-fw="go">See the family photos</button>`, b => { b.querySelector('[data-fw="go"]').onclick = famClose; });
   }
   function famClose() {
