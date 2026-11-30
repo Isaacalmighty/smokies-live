@@ -3,7 +3,7 @@
    - Report a post, comment, message or account (a few big reason buttons).
    - Block someone: you stop seeing each other everywhere and they can't
      message you. They are not told. The database enforces it
-     (supabase/11_report_block.sql), the app only asks.
+     (supabase/16_report_block.sql), the app only asks.
    - Blocked people list, to unblock.
    - Reports to review: only for moderators (the database decides who),
      with Remove, Ban account, Looks fine and Undo.
@@ -65,7 +65,7 @@ const Safety = (() => {
     const row = { kind, reason };
     row[{ post: 'post_id', comment: 'comment_id', message: 'message_id', user: 'target_user' }[kind]] = id;
     let { error } = await sb().from('reports').insert(row);
-    if (error && kind === 'post' && off(error)) ({ error } = await sb().from('reports').insert({ post_id: id, reason })); // before update 11
+    if (error && kind === 'post' && off(error)) ({ error } = await sb().from('reports').insert({ post_id: id, reason })); // before update 16
     if (error) return toast(off(error) ? NOT_YET : /a lot of reports/i.test(error.message) ? error.message : 'Could not send the report');
     const mine = me() && who && who.id === me().id;
     sheet(`<div class="sf sf-done"><div class="sf-check">✓</div><h4>Thanks for telling us</h4><p class="sf-sub">We review every report, usually within a day. If it breaks the rules, it comes down.</p>
@@ -99,7 +99,7 @@ const Safety = (() => {
     if (!sb() || !signedIn('Sign in to see who you blocked.')) return;
     const { data, error } = await sb().rpc('my_blocks');
     if (error && off(error)) {
-      // before update 11: the plain list still works, just without names
+      // before update 16: the plain list still works, just without names
       const r = await sb().from('blocks').select('blocked, created_at, profiles!blocks_blocked_fkey(handle,name,avatar_url)').eq('blocker', me().id);
       return drawBlocked((r.data || []).map(x => ({ id: x.blocked, created_at: x.created_at, ...(x.profiles || {}) })));
     }

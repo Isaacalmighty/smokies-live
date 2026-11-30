@@ -1,6 +1,7 @@
--- Smokies Live update 11: report and block.
+-- Smokies Live update 16: report and block.
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
--- Needs update 5 (messages + blocks) first. Works before or after update 10 (friends).
+-- Needs update 5 (messages + blocks) first. Best run after the other new updates (friends, group chat):
+-- it adds its block rule to the group chat only if that table already exists. Running it again later is fine.
 --
 -- How it works:
 --  * Block: the two people stop seeing each other everywhere (profiles, posts, comments, likes,
@@ -99,6 +100,12 @@ do $$ begin
   if to_regclass('public.member_locations') is not null then
     execute 'drop policy if exists "safety: locations" on public.member_locations';
     execute 'create policy "safety: locations" on public.member_locations as restrictive for select using (public.can_see_user(user_id))';
+  end if;
+  if to_regclass('public.group_messages') is not null then  -- family group chat
+    execute 'drop policy if exists "safety: group chat" on public.group_messages';
+    execute 'create policy "safety: group chat" on public.group_messages as restrictive for select using (public.can_see_user(sender))';
+    execute 'drop policy if exists "safety: banned can''t chat" on public.group_messages';
+    execute 'create policy "safety: banned can''t chat" on public.group_messages as restrictive for insert with check (not public.is_banned(auth.uid()))';
   end if;
   if to_regclass('public.report_votes') is not null then
     execute 'drop policy if exists "safety: votes" on public.report_votes';

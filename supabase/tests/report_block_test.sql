@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP off
--- Report and block (update 11). Run after the update 5 setup in README.md, then: psql -d t -f ../11_report_block.sql -f report_block_test.sql
+-- Report and block (update 16). Run after the update 5 setup in README.md, then: psql -d t -f ../16_report_block.sql -f report_block_test.sql
 -- people: 1 isaac (moderator), 2 mom, 3 troll, 4 neighbor
 insert into auth.users values ('11111111-1111-1111-1111-111111111111','isaac@x'),('22222222-2222-2222-2222-222222222222','mom@x'),('33333333-3333-3333-3333-333333333333','troll@x'),('44444444-4444-4444-4444-444444444444','neighbor@x') on conflict do nothing;
 update public.profiles set handle = split_part(u.email, '@', 1) from auth.users u where u.id = profiles.id;
@@ -98,3 +98,14 @@ select 'neighbor sees family post (want 0)', count(*) from public.posts where ca
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 delete from public.blocks where blocked = '33333333-3333-3333-3333-333333333333';
 select 'isaac sees troll profile after unblock (want 1)', count(*) from public.profiles where handle = 'troll';
+-- family group chat (update 11 chat snaps), when it exists: a block hides each other's group messages
+reset role;
+do $$ begin
+  if to_regclass('public.group_messages') is not null then
+    insert into public.group_members (group_id, user_id) select id, '33333333-3333-3333-3333-333333333333' from public.groups where name = 'Family' on conflict do nothing;
+    insert into public.group_messages (group_id, sender, body) select id, '33333333-3333-3333-3333-333333333333', 'troll in family chat' from public.groups where name = 'Family';
+    insert into public.blocks (blocker, blocked) values ('11111111-1111-1111-1111-111111111111', '33333333-3333-3333-3333-333333333333') on conflict do nothing;
+  end if;
+end $$;
+set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'isaac sees blocked troll in group chat (want 0)', count(*) from public.group_messages where body = 'troll in family chat';

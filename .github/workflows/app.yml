@@ -1,16 +1,23 @@
 name: Phone app builds
 # Builds the Capacitor shell in app/. Android: an installable test APK (attached to the
 # "android-latest" release on main, and as a run artifact on every build). iOS: a compile
-# check for the simulator (real iPhone builds need Isaac's Apple Developer account).
+# check for the simulator, run only by hand (Actions > Phone app builds > Run workflow > tick iOS)
+# until there is an Apple Developer account: GitHub's Mac machines are often too busy, and a
+# skipped Mac job was emailing "Some jobs were not successful" on every change.
 on:
   push:
     paths: ['app/**', '.github/workflows/app.yml']
   workflow_dispatch:
+    inputs:
+      ios:
+        description: 'Also compile the iPhone app (uses a Mac machine, can queue a long time)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
   group: app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -21,7 +28,7 @@ jobs:
         with: { sparse-checkout: app }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: npm ci
       - name: Turn on push if Firebase is set up
@@ -53,6 +60,7 @@ jobs:
               --notes "Open this page on an Android phone, tap SmokiesLive.apk, and allow installing from your browser. Rebuilt automatically whenever the app shell changes."
           gh release upload android-latest SmokiesLive.apk --clobber -R "$GITHUB_REPOSITORY"
   ios:
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
     runs-on: macos-15
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }
