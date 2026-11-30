@@ -1,0 +1,37 @@
+\set ON_ERROR_STOP off
+-- friends: requests, saying yes, friends-only posts, unfriending, blocking
+insert into auth.users values ('11111111-1111-1111-1111-111111111111','isaac@x'),('22222222-2222-2222-2222-222222222222','mom@x'),('33333333-3333-3333-3333-333333333333','stranger@x') on conflict do nothing;
+set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+insert into public.posts (caption) values ('isaac public');
+insert into public.posts (caption, friends_only) values ('isaac friends only', true);
+select 'ask mom (expect asked)', public.add_friend('22222222-2222-2222-2222-222222222222');
+select 'ask again (expect asked)', public.add_friend('22222222-2222-2222-2222-222222222222');
+select 'ask self (expect error)', public.add_friend('11111111-1111-1111-1111-111111111111');
+insert into public.friendships (a, b, asked_by) values ('11111111-1111-1111-1111-111111111111','33333333-3333-3333-3333-333333333333','11111111-1111-1111-1111-111111111111');
+select 'direct insert above should fail; rows:', count(*) from public.friendships;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'mom notes (expect friend_request)', kind from public.notifications;
+select 'mom sees before yes (expect public only)', caption from public.post_feed order by caption;
+select 'mom says yes (expect friends)', public.add_friend('11111111-1111-1111-1111-111111111111');
+select 'mom notes after yes (expect none)', count(*) from public.notifications;
+select 'mom sees after yes (expect both)', caption from public.post_feed order by caption;
+update public.friendships set status = 'friends';
+set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
+select 'stranger sees (expect public only)', caption from public.post_feed order by caption;
+select 'stranger sees friendships (expect 0)', count(*) from public.friendships;
+select 'stranger reads count (expect 1)', public.friend_count('11111111-1111-1111-1111-111111111111');
+insert into public.posts (caption, friends_only, group_id) values ('bad', true, gen_random_uuid());
+select 'stranger removes isaac-mom (expect still 1)', public.remove_friend('11111111-1111-1111-1111-111111111111'), public.friend_count('11111111-1111-1111-1111-111111111111');
+reset role; set role anon; set request.jwt.claim.sub = '';
+select 'anon sees (expect public only)', caption from public.post_feed order by caption;
+reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'isaac notes (expect friend_accept)', kind from public.notifications;
+select 'isaac sees own (expect both)', caption from public.post_feed order by caption;
+select 'unfriend', public.remove_friend('22222222-2222-2222-2222-222222222222');
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'mom after unfriend (expect public only)', caption from public.post_feed order by caption;
+select 'mom asks again', public.add_friend('11111111-1111-1111-1111-111111111111');
+insert into public.blocks (blocked) values ('11111111-1111-1111-1111-111111111111');
+select 'after block rows (expect 0)', count(*) from public.friendships;
+select 'ask blocked (expect error)', public.add_friend('11111111-1111-1111-1111-111111111111');
+reset role;

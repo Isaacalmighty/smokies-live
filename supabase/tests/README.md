@@ -30,6 +30,11 @@ Website notifications (update 8): the encryption and signing in send-push are ch
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
 
+Friends (update 10), after the same setup:
+
+    psql -d t -f ../10_friends.sql -f friends_test.sql
+
+Expected: a request becomes a friendship only when the other person says yes, nobody can write friendships directly, friends-only posts reach only the author and their friends (not strangers or anon), strangers can't see anyone's friend list (only the count), unfriending hides friends-only posts again, and a block ends the friendship and stops new requests.
 Chat photos, videos and group chats (update 16), after the same setup as update 5 (or after 10_friends.sql):
 
     psql -d t -f ../16_chat_snaps.sql -f chat_snaps_test.sql
