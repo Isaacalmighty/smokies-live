@@ -3,10 +3,11 @@
   "appName": "Smokies Live",
   "webDir": "www",
   "server": {
-    "url": "https://smokies.offnon.net/",
+    "url": "https://smokieslive.tech/",
     "errorPath": "offline.html",
     "allowNavigation": [
-      "smokies.offnon.net",
+      "smokieslive.tech",
+      "www.smokieslive.tech",
       "isaacalmighty.github.io",
       "*.supabase.co"
     ]
