@@ -56,7 +56,7 @@ body.reels-on #tabbar{visibility:hidden}
 
 /* who, caption, place */
 .rl-info{position:absolute;z-index:3;left:14px;right:78px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-shadow:0 1px 6px rgba(0,0,0,.65)}
-.rl-who{display:flex;align-items:center;gap:8px;font-size:15px}
+.rl-who{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px}
 .rl-who .av{box-shadow:0 0 0 2px #fff}
 .rl-who span{opacity:.75;font-size:14px}
 .rl-cap{margin:8px 0 0;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-line}

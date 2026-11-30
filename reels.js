@@ -56,7 +56,7 @@ const Reels = (() => {
   }
   async function load(force) {
     if (!force && R.loadedAt && Date.now() - R.loadedAt < 60000) return R.rows;
-    try { R.rows = await fetchRows(); R.loadedAt = Date.now(); } catch (e) { /* keep what we had */ }
+    try { const k = K(), live = !!(k && k.Cloud && k.Cloud.on); R.rows = await fetchRows(); R.loadedAt = live ? Date.now() : 0; /* before sign-in finishes, ask again next time */ } catch (e) { /* keep what we had */ }
     return R.rows;
   }
   function toItems(rows, firstId) {
@@ -88,7 +88,7 @@ const Reels = (() => {
         ${p.place ? `<button class="rl-b" data-r="map" aria-label="See where on the map">${ic('pin')}<b>Map</b></button>` : ''}
       </div>
       <div class="rl-info">
-        <div class="rl-who">${k.avatar(p.a, 36)}<b>${esc(who)}</b><span>· ${esc(k.ago(p.t))}</span></div>
+        <div class="rl-who" data-r="who">${k.avatar(p.a, 36)}<b>${esc(who)}</b><span>· ${esc(k.ago(p.t))}</span></div>
         ${p.text ? `<p class="rl-cap" data-r="cap">${esc(p.text)}</p>` : ''}
         ${p.place ? `<button class="rl-place" data-r="map">${ic('pin', 'sm')}${esc(p.place.name)}</button>` : ''}
       </div>
@@ -177,6 +177,7 @@ const Reels = (() => {
       return;
     }
     if (r === 'comment') { k.openComments(p); return; }
+    if (r === 'who') { if (window.Social && Social.openUser && p.ref.uid) { close(); setTimeout(() => Social.openUser(p.ref.uid), 200); } return; }
     if (r === 'map') { close(); k.showOnMap(p); return; }
     if (r === 'share') {
       const url = SITE + '#reel=' + encodeURIComponent(p.ref.sid), title = p.text ? p.text.slice(0, 80) : 'A Smoky Reel from ' + (p.a.h || 'the mountains');
