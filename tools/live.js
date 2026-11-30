@@ -6,7 +6,7 @@
    ===================================================================== */
 const Live = (() => {
   const FEEDS = 'https://raw.githubusercontent.com/Isaacalmighty/smokies-live/feeds/live/';
-  const SITE = 'https://isaacalmighty.github.io/smokies-live/';
+  const SITE = 'https://smokies.offnon.net/';
   // TomTom key for real traffic speeds (free plan; a browser key, like a map key). Empty = modeled traffic.
   const TOMTOM = 'j81wnoR8SajwacDSKgn20e1SNEzZzf1r';
   const HOME_DEF = { n: 'Gatlinburg', lat: 35.714, lng: -83.512 };

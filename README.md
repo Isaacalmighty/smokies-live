@@ -2,7 +2,7 @@
 
 A live 3D map of the Great Smoky Mountains and its gateway towns, built from free public data.
 
-**Site:** https://isaacalmighty.github.io/smokies-live/
+**Site:** https://smokies.offnon.net/
 
 - `index.html` is the whole app (MapLibre GL JS, no build step).
 - `data/` holds the map tiles, bundled into packs (Sentinel-2 imagery, USGS 3DEP terrain and LiDAR, Overture Maps vectors).

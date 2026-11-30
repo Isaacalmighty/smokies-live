@@ -14,7 +14,7 @@
 <meta name="description" content="Live 3D map of the Great Smoky Mountains: real sky, weather, clouds, rivers, roads, cameras, news and events.">
 <meta property="og:title" content="Smokies Live">
 <meta property="og:description" content="Live 3D map of the Great Smoky Mountains.">
-<meta property="og:image" content="https://isaacalmighty.github.io/smokies-live/thumb.jpg">
+<meta property="og:image" content="https://smokies.offnon.net/thumb.jpg">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
 <style>[hidden]{display:none!important}</style>
 </head>
@@ -2584,7 +2584,7 @@ function closeMobile() { ['tours', 'rail'].forEach(i => $('#' + i).classList.rem
    ===================================================================== */
 const Live = (() => {
   const FEEDS = 'https://raw.githubusercontent.com/Isaacalmighty/smokies-live/feeds/live/';
-  const SITE = 'https://isaacalmighty.github.io/smokies-live/';
+  const SITE = 'https://smokies.offnon.net/';
   // TomTom key for real traffic speeds (free plan; a browser key, like a map key). Empty = modeled traffic.
   const TOMTOM = 'j81wnoR8SajwacDSKgn20e1SNEzZzf1r';
   const HOME_DEF = { n: 'Gatlinburg', lat: 35.714, lng: -83.512 };
@@ -3340,7 +3340,7 @@ window.Live = Live;
    device-only store can be swapped for a shared backend later.
    ===================================================================== */
 const Social = (() => {
-  const SITE = 'https://isaacalmighty.github.io/smokies-live/';
+  const SITE = 'https://smokies.offnon.net/';
   // Supabase project (public URL and anon key; data is protected by row-level security). Empty = device-only mode.
   const SUPA = { url: 'https://uamuqhkpbszogmdusfqr.supabase.co', key: 'sb_publishable_Y0fiNms2M0TI1Ph_ITWk0Q_hk2TS848' };
   const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js';
