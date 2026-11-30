@@ -49,14 +49,14 @@
 .sltrail i{display:block;height:100%;background:linear-gradient(90deg,var(--moss),var(--ember));transform-origin:0 50%;transform:scaleX(.04);transition:transform .5s var(--ease-io)}
 @keyframes sl-up{to{opacity:1;translate:0 0}}
 
-/* emblem build: rim draws, sky glows, ridges rise back to front with follow-through, sun climbs on an arc, fog drifts */
+/* emblem build: rim draws, sky glows, ridges rise back to front with follow-through, the sun eases down toward LeConte, fog drifts */
 .slmark.anim{animation:sl-pop .9s var(--spring) both}
 .slmark.anim .rim{stroke-dasharray:277;stroke-dashoffset:277;animation:sl-draw 1s var(--ease-io) .15s forwards}
 .slmark.anim .rim2{opacity:0;animation:sl-fade .8s ease 1s forwards}
 .slmark.anim .sky{opacity:0;animation:sl-fade .7s ease .2s forwards}
 .slmark.anim .r{translate:0 40px;animation:sl-ridge .95s var(--spring) forwards}
 .slmark.anim .r1{animation-delay:.35s}.slmark.anim .r2{animation-delay:.48s}.slmark.anim .r3{animation-delay:.61s}.slmark.anim .r4{animation-delay:.74s}
-.slmark.anim .sunarc{transform-box:view-box;transform-origin:56px 92px;rotate:-38deg;opacity:0;animation:sl-arc 1.5s var(--ease-io) .55s forwards}
+.slmark.anim .sunarc{translate:0 -20px;opacity:0;animation:sl-set 1.8s var(--ease-io) .5s forwards}
 .slmark.anim .glow{animation:sl-glow 3.2s ease-in-out 2s infinite alternate}
 .slmark.anim .m{opacity:0;animation:sl-mistin 1.2s ease 1s forwards,sl-mist 7s ease-in-out 1s infinite alternate}
 .slmark.anim .m2{animation-delay:1.15s,1.15s;animation-duration:1.2s,9s}
@@ -65,7 +65,7 @@
 @keyframes sl-draw{to{stroke-dashoffset:0}}
 @keyframes sl-fade{to{opacity:1}}
 @keyframes sl-ridge{to{translate:0 0}}
-@keyframes sl-arc{0%{rotate:-38deg;opacity:0}20%{opacity:1}100%{rotate:0deg;opacity:1}}
+@keyframes sl-set{0%{translate:0 -20px;opacity:0}25%{opacity:1}100%{translate:0 0;opacity:1}}
 @keyframes sl-glow{from{opacity:.55;scale:.92}to{opacity:1;scale:1.08}}
 @keyframes sl-mistin{to{opacity:1}}
 @keyframes sl-mist{from{translate:-14px 0}to{translate:14px 0}}
