@@ -1,4 +1,4 @@
--- Smokies Live update 11: events calendar, "I'm going".
+-- Smokies Live update 16: events calendar, "I'm going".
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Works on its own. When friends (update 10) is there too, friends show up in "who's going" as well as family.
 --

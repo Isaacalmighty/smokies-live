@@ -1,7 +1,7 @@
 /* Smokies Live events calendar: what's on around the Smokies, with "I'm going".
    Events come from the town calendars, the park service and neighbors' posts (the same ones as the map pins).
-   "I'm going" saves to your account (Supabase table event_going, update 11); everyone sees how many are going,
-   and you see the names of your friends and family who are. Before you sign in, or before update 11 is run,
+   "I'm going" saves to your account (Supabase table event_going, update 16); everyone sees how many are going,
+   and you see the names of your friends and family who are. Before you sign in, or before update 16 is run,
    your picks stay on this phone and move to your account once it can take them.
    Opens from Today, More, a map event card, or a link ending #events or #event=<id>. */
 (() => {

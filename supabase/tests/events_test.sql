@@ -1,4 +1,4 @@
--- events "I'm going" (update 11). Run after supabase_stub.sql + setup.sql (+ ALL_UPDATES.sql, + 10_friends.sql to check friends)
+-- events "I'm going" (update 16). Run after supabase_stub.sql + setup.sql (+ ALL_UPDATES.sql, + 10_friends.sql to check friends)
 \set ON_ERROR_STOP off
 insert into auth.users values ('a1111111-1111-1111-1111-111111111111','isaac@x'),('a2222222-2222-2222-2222-222222222222','mom@x'),('a3333333-3333-3333-3333-333333333333','stranger@x'),('a4444444-4444-4444-4444-444444444444','pal@x') on conflict do nothing;
 update public.profiles set name = 'Mom' where id = 'a2222222-2222-2222-2222-222222222222';
