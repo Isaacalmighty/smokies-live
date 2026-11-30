@@ -52,3 +52,8 @@ Business pages and deals (update 12), after the plain setup:
     cat supabase_stub.sql ../setup.sql ../12_businesses.sql businesses_test.sql | psql -q -d t
 
 Expected: 26 "ok" lines and ALL BUSINESS TESTS PASSED. New and renamed pages stay hidden until an admin approves, owners can't approve or feature themselves, strangers can't edit pages or post deals, deals end within 31 days, 3 pages per person and 20 running deals per page.
+Report and block (update 20), after the same setup as update 5 (with or without 10_friends.sql, in either order):
+
+    psql -d t -f ../20_report_block.sql -f report_block_test.sql
+
+Expected: every line marked "(want N)" shows N. A block hides both people's profiles, posts, comments, likes, messages and notifications from each other and stops new messages; 3 reports hide a post; reports keep a copy of what was said; only moderators can list or act on reports, and nobody can make themselves one; a ban hides everything the person made and stops them posting; Undo brings it back; group posts stay members-only.

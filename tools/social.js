@@ -171,7 +171,7 @@ const Social = (() => {
     const stepEmail = () => {
       clearInterval(poll); clearInterval(wait);
       host.innerHTML = `<form class="pform es-email"><label>Your email<input name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="off" placeholder="you@example.com" value="${esc(email)}"></label><button class="btn primary xl">Send me a sign-in email</button></form>
-        <p class="fine">No password to remember. We email you a sign-in button and a code.${o.terms === false ? '' : ' By joining you agree to keep posts respectful; posts can be reported and removed.'}</p>`;
+        <p class="fine">No password to remember. We email you a sign-in button and a code.${o.terms === false ? '' : ' By joining you agree to the community rules (in More): no bullying, nudity, threats or spam. Anything can be reported and removed.'}</p>`;
       const f = host.querySelector('form'); setTimeout(() => f.email.focus(), 320);
       f.onsubmit = async e => { e.preventDefault(); email = f.email.value.trim(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
         if (await send()) stepCode(); else { b.disabled = false; b.textContent = 'Send me a sign-in email'; } };
@@ -927,9 +927,10 @@ const Social = (() => {
   async function openComments(p) {
     if (p.ref && p.ref.remote) {
       const { data } = await Cloud.sb.from('comments').select('id,body,created_at,user_id,profiles(handle,name,avatar_url)').eq('post_id', p.ref.sid).order('created_at');
-      sheet(`<h4>Comments</h4><div class="clist">${(data || []).length ? data.map(c => `<div class="cm">${avatar(authorOf(c.profiles || {}), 30)}<div><b>${esc(p.group ? (c.profiles || {}).name || (c.profiles || {}).handle || 'someone' : (c.profiles || {}).handle || 'someone')}</b> ${esc(c.body)}<small>${ago(c.created_at)}</small></div></div>`).join('') : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
+      sheet(`<h4>Comments</h4><div class="clist">${(data || []).length ? data.map(c => `<div class="cm">${avatar(authorOf(c.profiles || {}), 30)}<div><b>${esc(p.group ? (c.profiles || {}).name || (c.profiles || {}).handle || 'someone' : (c.profiles || {}).handle || 'someone')}</b> ${esc(c.body)}<small>${ago(c.created_at)}</small></div>${window.Safety && !(Cloud.user && c.user_id === Cloud.user.id) ? `<button class="cmore" data-cm="${c.id}" data-u="${c.user_id}" data-h="${esc((c.profiles || {}).handle || '')}" aria-label="Report or block">${svg('more', 'sm')}</button>` : ''}</div>`).join('') : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
         <form class="cform">${avatar(meAcct(), 30)}<input name="c" placeholder="${!signedIn() ? 'Sign in to comment' : p.group ? 'Write a note…' : 'Add a comment…'}" autocomplete="off" maxlength="400" aria-label="Your comment"><button class="link">${p.group ? 'Send' : 'Post'}</button></form>`, sh => {
         const f = sh.querySelector('form');
+        sh.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => Safety.menu('comment', b.dataset.cm, { id: b.dataset.u, handle: b.dataset.h }));
         f.onsubmit = async e => { e.preventDefault(); if (!signedIn()) return needSignIn('Sign in to comment.'); const t = f.c.value.trim(); if (!t) return; const { error } = await Cloud.sb.from('comments').insert({ post_id: p.ref.sid, body: t }); if (error) return showToast('Could not post the comment'); p.ncom = (p.ncom || 0) + 1; closeSheet(); setTimeout(() => openComments(p), 300); };
       });
       return;
@@ -944,7 +945,7 @@ const Social = (() => {
   }
   function openMore(p) {
     const mine = !!p.mine;
-    sheet(`<div class="menu">${p.place ? '<button data-m="map">See on map</button>' : ''}<button data-m="share">Share</button>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Open original</a>` : ''}${!mine && p.ref && p.ref.uid && Cloud.on ? `<button data-m="user">See @${esc(p.ref.h || 'their')} profile</button>` : ''}${!mine && p.ref && p.ref.remote && Cloud.on ? `<button data-m="dm">Message @${esc(p.ref.h || 'them')}</button>` : ''}${mine ? '<button data-m="del" class="danger">Delete post</button>' : '<button data-m="report" class="danger">Report</button>'}<button data-x>Cancel</button></div>`, s => {
+    sheet(`<div class="menu">${p.place ? '<button data-m="map">See on map</button>' : ''}<button data-m="share">Share</button>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Open original</a>` : ''}${!mine && p.ref && p.ref.uid && Cloud.on ? `<button data-m="user">See @${esc(p.ref.h || 'their')} profile</button>` : ''}${!mine && p.ref && p.ref.remote && Cloud.on ? `<button data-m="dm">Message @${esc(p.ref.h || 'them')}</button>` : ''}${mine ? '<button data-m="del" class="danger">Delete post</button>' : '<button data-m="report" class="danger">Report</button>'}${!mine && p.ref && p.ref.remote && p.ref.uid && window.Safety ? `<button data-m="block" class="danger">Block @${esc(p.ref.h || 'them')}</button>` : ''}<button data-x>Cancel</button></div>`, s => {
       s.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
         const m = b.dataset.m; closeSheet();
         if (m === 'map') showOnMap(p); if (m === 'share') share(p); if (m === 'dm') messageUser(p.ref.uid); if (m === 'user') openUser(p.ref.uid);
@@ -953,7 +954,9 @@ const Social = (() => {
           else { S.posts = S.posts.filter(x => x.id !== p.ref.id); await persist('posts'); }
           refresh(); showToast('Post deleted');
         }
+        if (m === 'block') return Safety.block({ id: p.ref.uid, handle: p.ref.h });
         if (m === 'report') {
+          if (p.ref && p.ref.remote && window.Safety) return setTimeout(() => Safety.report('post', p.ref.sid, { id: p.ref.uid, handle: p.ref.h }), 280);
           if (p.ref && p.ref.remote) { if (!signedIn()) return needSignIn('Sign in to report a post.'); await Cloud.sb.from('reports').insert({ post_id: p.ref.sid, reason: 'reported from app' }); showToast('Thanks. A moderator will review it.'); }
           else showToast('Thanks for the report.');
         }
@@ -1462,6 +1465,7 @@ const Social = (() => {
         : `<div class="bub gone${cls}">${vid ? 'Video' : 'Photo'} removed</div>`;
       if (m.body) body += `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
     } else body = `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+    if (!mine && m.id && !m.pending && !String(m.id).startsWith('tmp')) body = body.replace(/<(div|button) class="(bub|mbub|snapb)/g, `<$1 data-mid="${m.id}" data-from="${m.sender}" class="$2`); // press and hold to report or block
     return time + who + body;
   }
   function drawChat(onlyList) {
@@ -1480,9 +1484,11 @@ const Social = (() => {
       <form class="dmsend"><button type="button" class="ib camb" data-cam aria-label="Send a photo or video">${svg('camera')}</button><textarea rows="1" maxlength="2000" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea><button type="button" class="ib" data-pick aria-label="Pick from your photos">${svg('grid')}</button><button class="ib sendb" aria-label="Send">${svg('send')}</button><input type="file" accept="image/*,video/*" hidden></form>`;
     const box = v.querySelector('.dmmsgs'); box.scrollTop = box.scrollHeight; wire(box);
     v.querySelector('[data-back]').onclick = () => { Inbox.open = null; drawInbox(); };
+    const who = t.kind === 'g' ? null : { id: t.other.id, handle: t.other.handle }, leaveChat = () => { Inbox.open = null; Inbox.load().then(drawInbox); };
     v.querySelector('[data-more]').onclick = () => t.kind === 'g'
       ? sheet(`<div class="menu"><button data-m="wall">See the photo wall</button><button data-m="members">Members</button><button data-m="invite">Invite people</button><button data-x>Cancel</button></div>`, s => s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeSheet(); const g = groupOf(t.id), m = b.dataset.m; if (m === 'wall') { closeMessages(); setView('feed'); setScope(t.id); } if (m === 'members') openMembers(g); if (m === 'invite') showInvite(g); }))
-      : sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
+      : window.Safety ? Safety.menu('user', t.other.id, who, leaveChat) : sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
+    box.oncontextmenu = e => { const b = e.target.closest('[data-mid]'); if (!b || !window.Safety) return; e.preventDefault(); if (t.kind === 'g') Safety.menu('user', b.dataset.from, { id: b.dataset.from, handle: nameIn(t.id, b.dataset.from) }); else Safety.menu('message', b.dataset.mid, who, leaveChat); }; // press and hold a message
     const f = v.querySelector('form'), ta = f.querySelector('textarea'), fi = f.querySelector('input[type=file]');
     const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; f.classList.toggle('typing', !!ta.value.trim()); };
     ta.oninput = fit;
@@ -1797,6 +1803,8 @@ const Social = (() => {
     const st = Friends.state(p.id), nm = nameOf(p), first = nm.split(' ')[0], R = People.posts;
     People.items = R.map(remoteItem);
     v.querySelector('.uh').textContent = '@' + p.handle;
+    const hd = v.querySelector('.dmtop'), um = hd.querySelector('[data-umore]'); if (um) um.remove();
+    if (st !== 'me' && signedIn() && window.Safety) { hd.insertAdjacentHTML('beforeend', `<button class="ib" data-umore aria-label="Report or block">${svg('more')}</button>`); hd.querySelector('[data-umore]').onclick = () => Safety.menu('user', p.id, { id: p.id, handle: p.handle }, closePeople); }
     const hint = st === 'incoming' ? `<p class="uhint">${esc(first)} wants to be friends with you</p>` : '';
     const tip = st === 'none' ? `When ${esc(first)} says yes, you'll see each other's friends-only posts.` : st === 'asked' ? `Waiting for ${esc(first)} to say yes.` : st === 'friends' ? `You and ${esc(first)} are friends. You see each other's friends-only posts.` : '';
     const grid = R.length ? `<div class="pgrid">${People.items.map(x => `<button data-id="${esc(x.id)}">${x.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${x.friends ? `<i class="gfr">${svg('users', 'xs')}</i>` : ''}${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : `<span>${esc((x.text || '').slice(0, 60))}</span>`}</button>`).join('')}</div>`
@@ -2167,6 +2175,6 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
+  return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
     kit: { S, Cloud, remoteItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady } };
 })();
