@@ -264,7 +264,7 @@ const Social = (() => {
   const tagNames = p => (p.tagged || []).map(u => p.group && whoIn(p.group.id, u)).filter(Boolean);
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const withLine = p => { const me = Cloud.user && Cloud.user.id, t = tagNames(p).sort((x, y) => (y.id === me) - (x.id === me)); return t.length ? `<div class="with">${svg('users', 'xs')} with ${andList(t.map(m => `<b>${m.id === me ? 'you' : esc(m.name)}</b>`))}</div>` : ''; };
-  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), tagged: r.tagged || [], ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
+  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), friends: !!r.friends_only, tagged: r.tagged || [], ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
 
   async function loadLocal() {
     S.me = await Store.get('me', null);
@@ -339,7 +339,7 @@ const Social = (() => {
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
     return `<article class="post" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
-      <header>${avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
+      <header>${p.ref && p.ref.uid ? `<button class="avb" data-act="user" aria-label="See ${esc(p.a.name || p.a.h)}'s profile">${avatar(p.a, 32)}</button>` : avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${p.ref && p.ref.uid ? `<button class="whob" data-act="user">${esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}</button>` : esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}${p.friends ? `<span class="gtag frtag">${svg('users', 'xs')} Friends</span>` : ''}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
       ${media}
       <div class="acts"><button class="ib like${liked ? ' on' : ''}" data-act="like" aria-label="Like" aria-pressed="${liked}">${svg('heart')}</button><button class="ib" data-act="comment" aria-label="Comment">${svg('comment')}</button><button class="ib" data-act="share" aria-label="Share">${svg('send')}</button>${p.place ? `<button class="ib" data-act="map" aria-label="See on map">${svg('pin')}</button>` : ''}<span class="sp"></span><button class="ib save${saved ? ' on' : ''}" data-act="save" aria-label="Save">${svg('save')}</button></div>
       ${R ? `<div class="rvote"><span>${R.still > 1 ? `${R.still} people say it's still there · ` : R.still === 1 && R.mine !== 'still' ? '1 person says it\'s still there · ' : ''}up for ${fmtLeft(R.left)} more</span><button data-act="still" class="${R.mine === 'still' ? 'on' : ''}">${svg('eye', 'sm')} Still there</button><button data-act="cleared" class="${R.mine === 'cleared' ? 'on' : ''}">${svg('check', 'sm')} ${p.mine ? 'Resolved' : 'Cleared'}</button></div>` : ''}
@@ -673,7 +673,7 @@ const Social = (() => {
     document.body.appendChild(nav);
     nav.querySelectorAll('button').forEach(b => b.onclick = () => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.dataset.v === 'create' ? (window.UX ? UX.share() : openCreate()) : setView(b.dataset.v); });
     const v = document.createElement('div'); v.id = 'socialView'; v.hidden = true;
-    v.innerHTML = `<div class="col"><div id="sv-feed" class="pane"><div class="ptr" aria-hidden="true"><i></i></div><header class="top"><div class="logo"><span>Smokies <em>Live</em></span></div><button class="rbtn" data-report>${svg('alert', 'sm')} Report</button><button class="ib" data-v="activity" aria-label="Activity">${svg('heart')}</button><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header><div id="scopes" class="scopes" role="tablist" hidden></div><div id="stories" class="stories"></div><div id="fchips" class="chips" role="tablist"></div><div id="feed"></div></div>
+    v.innerHTML = `<div class="col"><div id="sv-feed" class="pane"><div class="ptr" aria-hidden="true"><i></i></div><header class="top"><div class="logo"><span>Smokies <em>Live</em></span></div><button class="rbtn" data-report>${svg('alert', 'sm')} Report</button><button class="ib frb" data-friends aria-label="Friends and people search">${svg('users')}<i class="cnt" hidden></i></button><button class="ib" data-v="activity" aria-label="Activity">${svg('heart')}</button><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header><div id="scopes" class="scopes" role="tablist" hidden></div><div id="stories" class="stories"></div><div id="fchips" class="chips" role="tablist"></div><div id="feed"></div></div>
       <div id="sv-activity" class="pane"></div><div id="sv-profile" class="pane"></div><div id="sv-today" class="pane"></div><div id="sv-more" class="pane"></div></div><aside class="side" id="sv-side"></aside>`;
     document.body.appendChild(v);
     v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -709,22 +709,23 @@ const Social = (() => {
     sv.hidden = false; sv.classList.remove('out');
     ['feed', 'activity', 'profile', 'today', 'more'].forEach(k => $('#sv-' + k).hidden = k !== v);
     if (v === 'feed') renderFeed(); if (v === 'activity') renderActivity(); if (v === 'profile') renderProfile();
-    if ((v === 'today' || v === 'more') && window.UX) UX.render(v, $('#sv-' + v));
+    if ((v === 'today' || v === 'more') && window.UX) UX.render(v, $('#sv-' + v)); Friends.badge();
     document.querySelectorAll('#tabbar button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v || (b.dataset.v === 'feed' && (v === 'activity' || (v === 'more' && matchMedia('(max-width:760px)').matches)))));
     renderSide(); sv.scrollTop = 0;
     if (typeof closeMobile === 'function') closeMobile();
     if ($('#lcard')) $('#lcard').hidden = true;
   }
   let feedCache = [];
-  const FILTERS = [['all', 'For you'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
+  const FILTERS = [['all', 'For you'], ['friends', 'Friends'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
   function filtered(all) {
     const f = S.filter; if (f === 'all') return all;
+    if (f === 'friends') { const F = Friends.ids(); return all.filter(x => x.ref && x.ref.uid && F.has(x.ref.uid) && !x.group); }
     if (f === 'near') { const c = S.here || map.getCenter(); return all.filter(x => x.place && km(c, x.place) < 25).sort((a, b) => km(c, a.place) - km(c, b.place)); }
     return all.filter(x => x.kind === f || (f === 'road' && x.kind === 'report' && ['closed', 'wreck', 'traffic', 'tree', 'ice', 'flood'].includes(x.rs.cat)));
   }
   function renderChips(all) {
     const n = all.filter(x => x.kind === 'report').length;
-    $('#fchips').innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
+    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
@@ -808,7 +809,7 @@ const Social = (() => {
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
     if (S.filter === 'news') return renderNewsroom(f);
     feedCache = filtered(all);
-    if (!feedCache.length && all.length) { f.innerHTML = `<div class="empty">${svg(S.filter === 'report' ? 'alert' : 'search', 'big')}<b>${S.filter === 'report' ? 'All quiet right now' : 'Nothing here yet'}</b><span>${S.filter === 'report' ? 'No open community reports. See something on the road or trail? Let people know.' : S.filter === 'near' ? 'Nothing posted within 25 km of you.' : 'Try another filter.'}</span>${S.filter === 'report' || S.filter === 'near' ? '<button class="btn primary" data-newrep>Report something</button>' : ''}</div>`; const nb = f.querySelector('[data-newrep]'); if (nb) nb.onclick = () => openCreate('report'); return; }
+    if (!feedCache.length && all.length) { f.innerHTML = `<div class="empty">${svg(S.filter === 'report' ? 'alert' : 'search', 'big')}<b>${S.filter === 'report' ? 'All quiet right now' : S.filter === 'friends' ? 'No posts from friends yet' : 'Nothing here yet'}</b><span>${S.filter === 'report' ? 'No open community reports. See something on the road or trail? Let people know.' : S.filter === 'near' ? 'Nothing posted within 25 km of you.' : S.filter === 'friends' ? 'When your friends share photos, they show up here.' : 'Try another filter.'}</span>${S.filter === 'report' || S.filter === 'near' ? '<button class="btn primary" data-newrep>Report something</button>' : ''}</div>`; const nb = f.querySelector('[data-newrep]'); if (nb) nb.onclick = () => openCreate('report'); return; }
     if (feedCache.length) return pageFeed(f);
     f.innerHTML = feedCache.length ? feedCache.map(card).join('') : `<div class="empty"${Live.st.blocked ? '' : ' data-wait'}>${Live.st.blocked ? `The feed needs live data, which this preview blocks. Open <a href="${SITE}" target="_blank" rel="noopener">the full site</a>.` : '<span class="skel" aria-label="Loading the latest from the mountains"><i></i><i></i><i></i></span>'}</div>`; }
   // the feed draws a page at a time as you scroll, so phones stay smooth
@@ -849,10 +850,11 @@ const Social = (() => {
     el.querySelector('[data-rep]').onclick = () => openCreate('report');
     el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
   }
-  function onFeedClick(e) {
-    if (onNewsClick(e)) return;
-    const b = e.target.closest('[data-act]'); if (!b || !b.closest('.post')) return; const id = b.closest('.post').dataset.id; const p = feedCache.find(x => x.id === id); if (!p) return;
+  function onFeedClick(e, cache) {
+    if (!cache && onNewsClick(e)) return;
+    const b = e.target.closest('[data-act]'); if (!b || !b.closest('.post')) return; const id = b.closest('.post').dataset.id; const p = (Array.isArray(cache) ? cache : feedCache).find(x => x.id === id); if (!p) return;
     const act = b.dataset.act;
+    if (act === 'user' && p.ref && p.ref.uid) return openUser(p.ref.uid);
     if (act === 'like') like(id, !(S.likes[id] || S.serverLikes[id]), b.closest('.post').querySelector('.media'));
     if (act === 'save') { S.saved[id] = !S.saved[id]; if (!S.saved[id]) delete S.saved[id]; persist('saved'); b.classList.toggle('on', !!S.saved[id]); bump(b); }
     if (act === 'share') share(p);
@@ -940,10 +942,10 @@ const Social = (() => {
   }
   function openMore(p) {
     const mine = !!p.mine;
-    sheet(`<div class="menu">${p.place ? '<button data-m="map">See on map</button>' : ''}<button data-m="share">Share</button>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Open original</a>` : ''}${!mine && p.ref && p.ref.remote && Cloud.on ? `<button data-m="dm">Message @${esc(p.ref.h || 'them')}</button>` : ''}${mine ? '<button data-m="del" class="danger">Delete post</button>' : '<button data-m="report" class="danger">Report</button>'}<button data-x>Cancel</button></div>`, s => {
+    sheet(`<div class="menu">${p.place ? '<button data-m="map">See on map</button>' : ''}<button data-m="share">Share</button>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Open original</a>` : ''}${!mine && p.ref && p.ref.uid && Cloud.on ? `<button data-m="user">See @${esc(p.ref.h || 'their')} profile</button>` : ''}${!mine && p.ref && p.ref.remote && Cloud.on ? `<button data-m="dm">Message @${esc(p.ref.h || 'them')}</button>` : ''}${mine ? '<button data-m="del" class="danger">Delete post</button>' : '<button data-m="report" class="danger">Report</button>'}<button data-x>Cancel</button></div>`, s => {
       s.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
         const m = b.dataset.m; closeSheet();
-        if (m === 'map') showOnMap(p); if (m === 'share') share(p); if (m === 'dm') messageUser(p.ref.uid);
+        if (m === 'map') showOnMap(p); if (m === 'share') share(p); if (m === 'dm') messageUser(p.ref.uid); if (m === 'user') openUser(p.ref.uid);
         if (m === 'del') {
           if (p.ref.remote) { const { error } = await Cloud.sb.from('posts').delete().eq('id', p.ref.sid); if (error) return showToast('Could not delete'); Cloud.dropFiles([p.ref.img, p.ref.vid]); await Cloud.loadFeed(); }
           else { S.posts = S.posts.filter(x => x.id !== p.ref.id); await persist('posts'); }
@@ -995,7 +997,7 @@ const Social = (() => {
     v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + (W ? `<div class="fields wfirst">${box}</div>` : '') + photo +
       `<div class="fields">${W ? '' : box}
       ${R || ((Easy.on || W) && draft.group) ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
-      ${Cloud.on && S.groups.length ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(draft.group || null) === g.id ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
+      ${Cloud.on && (S.groups.length || (signedIn() && !Friends.off && !R)) ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...(R || Friends.off || !signedIn() ? [] : [{ id: 'friends', emoji: '👥', name: 'Friends', color: '#8a6fc4' }]), ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(g.id === 'friends' ? draft.friends : !draft.friends && (draft.group || null) === g.id) ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
       ${!R && draft.group ? tagRow() : ''}
       <button class="where${draft.placeSet ? ' set' : ''}" data-where>${svg('pin')}<div><b id="crPlace">${esc(draft.place.name)}</b><small>${R ? 'Where is it? Tap to search or move the pin.' : 'Tap to search for a place or set it on the map'}</small></div><span class="link" data-gps>${svg('locate', 'sm')} Here</span></button>
       <button class="btn primary xl cshare" data-share2 disabled>Share</button>
@@ -1017,8 +1019,8 @@ const Social = (() => {
     };
     v.querySelector('textarea').oninput = e => { draft.caption = e.target.value; ready(); };
     v.querySelectorAll('.tags button').forEach(b => b.onclick = () => { draft.tag = draft.tag === b.dataset.t ? null : b.dataset.t; v.querySelectorAll('.tags button').forEach(x => x.classList.toggle('on', x.dataset.t === draft.tag)); });
-    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; };
-    v.querySelectorAll('.shareto button').forEach(b => b.onclick = () => { const was = draft.group; draft.group = b.dataset.gid || null; if (draft.group !== was) draft.tagged = []; bump(b); drawCreate(); });
+    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; else if (el && draft.friends) el.textContent = 'Only you and your friends can see this post. It stays off the public map and feed for everyone else.'; };
+    v.querySelectorAll('.shareto button').forEach(b => b.onclick = () => { const was = draft.group, id = b.dataset.gid || null; draft.friends = id === 'friends'; draft.group = draft.friends ? null : id; if (draft.group !== was) draft.tagged = []; bump(b); drawCreate(); });
     v.querySelectorAll('.tagwho [data-tu]').forEach(b => b.onclick = () => { const u = b.dataset.tu, i = draft.tagged.indexOf(u); if (i < 0) draft.tagged.push(u); else draft.tagged.splice(i, 1); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); bump(b); const c = v.querySelector('.tagwho small em'); if (c) c.textContent = draft.tagged.length ? `${draft.tagged.length} tagged` : ''; });
     fine();
     v.querySelectorAll('.rgrid button').forEach(b => b.onclick = () => { draft.cat = b.dataset.cat; v.querySelectorAll('.rgrid button').forEach(x => x.classList.toggle('on', x === b)); bump(b); ready(); });
@@ -1212,18 +1214,20 @@ const Social = (() => {
       const b = $('#createView [data-share]'); b.disabled = true; b.textContent = 'Sharing…'; const b2 = $('#createView [data-share2]'); if (b2) { b2.disabled = true; b2.textContent = 'Sharing…'; }
       try {
         const id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36);
-        const gid = draft.group || null;
+        const gid = draft.group || null, fo = !gid && !!draft.friends && draft.mode !== 'report';
         const image_url = draft.img ? (gid ? await Cloud.uploadGroup(draft.img, gid, id) : await Cloud.upload(draft.img, id)) : null;
         if (draft.video) b.textContent = 'Uploading video…';
         const video_url = draft.video ? await Cloud.uploadVideo(draft.video.blob, gid, id).catch(e => { Cloud.dropFiles([image_url]); throw e; }) : null;
         const row = { caption: draft.caption.trim().slice(0, 800), tag: postTag(), image_url, place_name: draft.place.name.slice(0, 120), lng: draft.place.lng, lat: draft.place.lat };
         if (gid) row.group_id = gid;
+        if (fo) row.friends_only = true;
         if (gid && draft.tagged.length && !Cloud.tagsOff) row.tagged = draft.tagged.slice(0, 20);
         if (video_url) { row.video_url = video_url; row.video_meta = { dur: Math.round(draft.video.dur * 10) / 10, w: draft.video.w, h: draft.video.h }; }
         let { error } = await Cloud.sb.from('posts').insert(row);
         if (error && row.tagged && /tagged/.test(error.message || '')) { Cloud.tagsOff = true; delete row.tagged; ({ error } = await Cloud.sb.from('posts').insert(row)); if (!error) setTimeout(() => showToast('Posted. Tags turn on after the latest database update.'), 2600); }
+        if (error && fo && /friends_only/.test(error.message || '')) { Cloud.dropFiles([image_url, video_url]); throw new Error('Friends-only posts switch on with the next update'); }
         if (error) { Cloud.dropFiles([image_url, video_url]); throw error; }
-        await Cloud.loadFeed(); closeCreate(); S.filter = 'all'; setView('feed'); drawUserPins(); showToast(draft.mode === 'report' ? 'Report sent. Thanks for looking out.' : gid ? 'Shared with ' + groupOf(gid).name : 'Posted');
+        await Cloud.loadFeed(); closeCreate(); S.filter = 'all'; setView('feed'); drawUserPins(); showToast(draft.mode === 'report' ? 'Report sent. Thanks for looking out.' : gid ? 'Shared with ' + groupOf(gid).name : fo ? 'Shared with your friends' : 'Posted');
         requestAnimationFrame(() => { const el = document.querySelector('#feed .wall .pol, #feed .post'); if (el) el.classList.add('fresh'); });
       } catch (e) { b.disabled = false; ready(); const m = String(e.message || e); showToast(/video_url|mime|not supported|exceeded|too large/i.test(m) && draft.video ? 'Video posts are not switched on yet. Try again soon.' : 'Could not post: ' + m.slice(0, 60)); }
       return;
@@ -1240,7 +1244,7 @@ const Social = (() => {
     if (typeof map === 'undefined' || !map) return; // the map starts after the feed is up; it draws these once it loads
     S.pins.forEach(m => m.remove()); S.pins = [];
     const mine = r => !!(Cloud.user && r.user_id === Cloud.user.id);
-    [...S.remote.map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), grp: !!r.group_id, caption: r.caption, tag: r.tag, t: r.created_at, mine: mine(r), place: r.lng != null ? { lng: r.lng, lat: r.lat } : null, fid: 's' + r.id })), ...S.posts.map(p => ({ ...p, mine: true, fid: 'u' + p.id }))].forEach(p => {
+    [...S.remote.map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), grp: !!(r.group_id || r.friends_only), caption: r.caption, tag: r.tag, t: r.created_at, mine: mine(r), place: r.lng != null ? { lng: r.lng, lat: r.lat } : null, fid: 's' + r.id })), ...S.posts.map(p => ({ ...p, mine: true, fid: 'u' + p.id }))].forEach(p => {
       if (!p.place) return;
       const box = document.createElement('div'); box.dataset.id = p.id;
       if (isReport(p.tag)) {
@@ -1269,6 +1273,7 @@ const Social = (() => {
   const Inbox = {
     notes: [], threads: [], open: null, msgs: [], off: false, ch: null,
     async load() {
+      Friends.load();
       if (!signedIn()) { this.notes = []; this.threads = []; return this.badge(); }
       const me = Cloud.user.id;
       const [n, t] = await Promise.all([
@@ -1284,7 +1289,7 @@ const Social = (() => {
       if (this.ch || !signedIn() || this.off) return;
       const me = Cloud.user.id;
       this.ch = Cloud.sb.channel('inbox-' + me)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (S.view === 'activity') renderActivity(); }))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (/^friend_/.test(n.kind)) Friends.load().then(() => { if (People.uid === n.actor) drawUser(); if (n.kind === 'friend_accept') Cloud.loadFeed().then(refresh); }); if (S.view === 'activity') renderActivity(); }))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.incoming(m))
         .subscribe();
     },
@@ -1310,6 +1315,8 @@ const Social = (() => {
     if (n.kind === 'comment') return `${w} commented: ${e(n.text)}`;
     if (n.kind === 'dm') return `${w} sent you ${n.n > 1 ? n.n + ' messages' : 'a message'}: ${e(n.text)}`;
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
+    if (n.kind === 'friend_request') return `${w} wants to be friends`;
+    if (n.kind === 'friend_accept') return `${w} said yes. You're friends now`;
     if (n.kind === 'group_post') return `${w} posted in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     return `${w} joined ${gn}`;
   }
@@ -1336,8 +1343,8 @@ const Social = (() => {
       const inp = s.querySelector('input'), out = s.querySelector('.dmfound'); let tm = 0;
       setTimeout(() => inp.focus(), 250);
       inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
-        const q = inp.value.trim().replace(/^@/, '').replace(/[%,()*\\]/g, ''); if (q.length < 2) { out.innerHTML = ''; return; }
-        const { data } = await Cloud.sb.from('profiles').select('id,handle,name,avatar_url').or(`handle.ilike.%${q}%,name.ilike.%${q}%`).neq('id', Cloud.user.id).limit(12);
+        const q = inp.value.trim(); if (q.replace(/^@/, '').length < 2) { out.innerHTML = ''; return; }
+        const data = await findPeople(q);
         out.innerHTML = (data || []).length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div></button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
         out.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { closeSheet(); messageUser(b.dataset.u); });
       }, 220); };
@@ -1388,9 +1395,169 @@ const Social = (() => {
   }
 
   /* ---------- activity and profile ---------- */
+  /* ---------- friends: find people, ask, say yes, see each other's profiles and posts ---------- */
+  // The database decides who sees what (supabase/10_friends.sql): profiles and "Everyone" posts are
+  // public, "Friends only" posts reach friends, group posts stay in the group, friend lists stay private.
+  const Friends = {
+    off: false, rows: [],
+    async load() {
+      if (!signedIn()) { this.rows = []; return this.badge(); }
+      const me = Cloud.user.id, P = 'id,handle,name,avatar_url';
+      const { data, error } = await Cloud.sb.from('friendships').select(`*,pa:profiles!friendships_a_fkey(${P}),pb:profiles!friendships_b_fkey(${P})`);
+      if (error) { this.off = true; this.rows = []; return this.badge(); }
+      this.off = false;
+      const was = this.sig();
+      this.rows = (data || []).map(f => { const mine = f.a === me, p = (mine ? f.pb : f.pa) || {}; return { id: mine ? f.b : f.a, p, st: f.status === 'friends' ? 'friends' : f.asked_by === me ? 'asked' : 'incoming', at: f.since || f.created_at }; });
+      this.badge(); if (this.sig() !== was && S.view === 'profile') renderProfile();
+    },
+    sig() { return this.rows.map(r => r.id + r.st).join(); },
+    state(uid) { if (Cloud.user && uid === Cloud.user.id) return 'me'; const r = this.rows.find(x => x.id === uid); return r ? r.st : 'none'; },
+    list(st) { return this.rows.filter(r => r.st === st).sort((x, y) => new Date(y.at) - new Date(x.at)); },
+    ids() { return new Set(this.list('friends').map(r => r.id)); },
+    badge() { const n = this.list('incoming').length; document.querySelectorAll('[data-friends] .cnt').forEach(b => { b.textContent = n > 9 ? '9+' : n; b.hidden = !n; }); },
+    async add(uid, name) {
+      if (!signedIn()) return needSignIn('Sign in to add friends.');
+      const { data, error } = await Cloud.sb.rpc('add_friend', { other: uid });
+      if (error) { showToast(/function|schema|exist/i.test(error.message) ? 'Friends are not switched on yet. They will be soon.' : error.message); return null; }
+      await this.load(); showToast(data === 'friends' ? `You and ${name || 'them'} are friends now` : `Friend request sent${name ? ' to ' + name : ''}`);
+      if (data === 'friends') Cloud.loadFeed().then(refresh); // their friends-only posts show up
+      return data;
+    },
+    async remove(uid, msg) {
+      const { error } = await Cloud.sb.rpc('remove_friend', { other: uid });
+      if (error) return showToast('Could not do that. Try again.');
+      await this.load(); if (msg) showToast(msg); Cloud.loadFeed().then(refresh);
+    },
+  };
+  // search people by name or username; "isaac harker" finds isaacharker2 too
+  async function findPeople(q) {
+    const words = q.toLowerCase().replace(/^@/, '').replace(/[%,()*\\:"']/g, ' ').split(/\s+/).filter(Boolean);
+    if (!words.length || words.join('').length < 2) return [];
+    const w = words.slice().sort((x, y) => y.length - x.length)[0], joined = words.join('');
+    const ors = [`handle.ilike.%${w}%`, `name.ilike.%${w}%`]; if (words.length > 1) ors.push(`handle.ilike.%${joined}%`, `name.ilike.%${joined}%`);
+    const { data } = await Cloud.sb.from('profiles').select('id,handle,name,avatar_url,bio').or(ors.join(',')).limit(40);
+    const me = Cloud.user && Cloud.user.id, hay = p => ((p.name || '') + ' ' + p.handle).toLowerCase(), flat = p => hay(p).replace(/\s+/g, '');
+    return (data || []).filter(p => p.id !== me && words.every(x => hay(p).includes(x) || flat(p).includes(x)))
+      .sort((a, b) => (flat(b).startsWith(joined) - flat(a).startsWith(joined)) || (a.name || a.handle).localeCompare(b.name || b.handle)).slice(0, 20);
+  }
+  const People = { uid: null, from: null, posts: [], items: [], q: '', found: null, fresh: null };
+  const nameOf = p => (p && (p.name || p.handle)) || 'someone';
+  function pplShell() {
+    let v = $('#pplView'); if (!v) { v = document.createElement('div'); v.id = 'pplView'; v.hidden = true; document.body.appendChild(v); }
+    v.hidden = false; v.classList.remove('out'); return v;
+  }
+  function closePeople() { const v = $('#pplView'); if (!v || v.hidden) return; People.uid = null; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; v.classList.remove('out'); }, 260); }
+  function friendBtns(p, big) { // the one button that fits where you stand with this person
+    const st = Friends.state(p.id), c = big ? ' big' : '';
+    if (st === 'me') return big ? `<button class="btn${c}" data-fedit>${svg('pen', 'sm')} Edit your profile</button>` : '';
+    if (st === 'friends') return `<button class="btn fr-on${c}" data-fmenu>${svg('check', 'sm')} Friends</button>`;
+    if (st === 'asked') return `<button class="btn${c}" data-fcancel>${svg('check', 'sm')} Request sent</button>`;
+    if (st === 'incoming') return `<button class="btn primary${c}" data-fyes>Accept</button><button class="btn${c}" data-fno>${big ? 'Not now' : '✕'}</button>`;
+    return `<button class="btn primary${c}" data-fadd>${svg('plus', 'sm')} Add friend</button>`;
+  }
+  function personRow(p, why, i) {
+    return `<div class="pplrow" data-u="${esc(p.id)}" style="animation-delay:${Math.min(i || 0, 8) * 35}ms"><button class="pplwho" data-open aria-label="See ${esc(nameOf(p))}'s profile">${avatar(authorOf(p), 52)}<div><b>${esc(nameOf(p))}</b><small>@${esc(p.handle || '')}${why ? ' · ' + esc(why) : ''}</small></div></button><div class="pplbtns">${friendBtns(p)}</div></div>`;
+  }
+  // one set of taps for every Add / Accept / Not now / Friends button on the friends screens
+  function wireFriendBtns(root, find, redraw) {
+    root.querySelectorAll('[data-u], .uprof').forEach(row => {
+      const uid = row.dataset.u || People.uid, p = find(uid) || { id: uid }, nm = nameOf(p).split(' ')[0];
+      const on = (sel, fn) => row.querySelectorAll(sel).forEach(b => { if (row.dataset.u && b.closest('[data-u]') !== row) return; b.onclick = async e => { e.stopPropagation(); bump(b); b.disabled = true; await fn(); redraw(); }; });
+      on('[data-fadd]', () => Friends.add(uid, nm));
+      on('[data-fyes]', () => Friends.add(uid, nm));
+      on('[data-fno]', () => Friends.remove(uid, 'Request removed. They are not told.'));
+      const ask = (sel, title, body, label, msg) => row.querySelectorAll(sel).forEach(b => { if (row.dataset.u && b.closest('[data-u]') !== row) return; b.onclick = e => { e.stopPropagation(); bump(b); confirmSheet(title, body, label, async () => { await Friends.remove(uid, msg); redraw(); }); }; });
+      ask('[data-fcancel]', `Cancel your request to ${nm}?`, 'You can send another one later.', 'Cancel request', 'Request canceled');
+      ask('[data-fmenu]', `Unfriend ${nm}?`, `You'll stop seeing each other's friends-only posts. ${nm} is not told.`, 'Unfriend', `You and ${nm} are no longer friends`);
+      row.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openUser(uid, 'list'));
+    });
+  }
+  async function openPeople() {
+    if (!Cloud.on) return showToast('Friends need an internet connection');
+    if (!signedIn()) return needSignIn('Sign in to find friends and see their posts.');
+    const v = pplShell(); People.uid = null; People.q = ''; People.found = null;
+    v.innerHTML = `<header class="dmtop"><button class="ib" data-x aria-label="Back">${svg('back')}</button><b>Friends</b></header>
+      <div class="dmlist pplbody"><label class="pk-search pplfind">${svg('search', 'sm')}<input type="search" placeholder="Search by name or username" autocomplete="off" enterkeyhint="search" aria-label="Search people"></label><div class="pplres" hidden></div><div class="pplsecs"><p class="fine pplwait">Loading…</p></div></div>`;
+    v.querySelector('[data-x]').onclick = closePeople;
+    const inp = v.querySelector('input'), res = v.querySelector('.pplres'), secs = v.querySelector('.pplsecs'); let tm = 0, n = 0;
+    const drawRes = () => {
+      const searching = People.q.trim().length >= 2; res.hidden = !searching; secs.hidden = searching; if (!searching) return;
+      const L = People.found;
+      res.innerHTML = L == null ? '<p class="fine">Searching…</p>' : L.length ? `<div class="sideHead">People</div>${L.map((p, i) => personRow(p, '', i)).join('')}`
+        : `<div class="dmempty">${svg('search', 'big')}<b>No one by that name yet</b><p>Try their first name, or ask them for their username. It's on their Profile, under their name.</p></div>`;
+      wireFriendBtns(res, id => (People.found || []).find(p => p.id === id), drawRes);
+    };
+    inp.oninput = () => { People.q = inp.value; clearTimeout(tm); if (People.q.trim().length < 2) return drawRes(); People.found = null; drawRes(); const my = ++n; tm = setTimeout(async () => { const L = await findPeople(People.q); if (my !== n) return; People.found = L; drawRes(); }, 250); };
+    const drawSecs = () => {
+      if (Friends.off) { secs.innerHTML = `<div class="dmempty">${svg('users', 'big')}<b>Friends are almost here</b><p>Friend requests switch on with the next update. You can already search for people above and send them a message.</p></div>`; return; }
+      const inc = Friends.list('incoming'), fr = Friends.list('friends'), asked = Friends.list('asked'), known = new Set(Friends.rows.map(r => r.id));
+      const fam = []; const seen = new Set([Cloud.user.id, ...known]);
+      S.groups.forEach(g => (S.members[g.id] || []).forEach(m => { if (!seen.has(m.id)) { seen.add(m.id); fam.push({ p: { id: m.id, handle: m.h, name: m.name, avatar_url: m.photo }, why: `${g.emoji} ${g.name}` }); } }));
+      const fresh = (People.fresh || []).filter(p => !seen.has(p.id)).slice(0, 12);
+      let h = '', i = 0;
+      if (inc.length) h += `<div class="sideHead">Friend requests <i class="pplcount">${inc.length}</i></div>${inc.map(r => personRow(r.p, 'wants to be friends', i++)).join('')}`;
+      h += `<div class="sideHead">Your friends${fr.length ? ` · ${fr.length}` : ''}</div>` + (fr.length ? fr.map(r => personRow(r.p, '', i++)).join('') : `<p class="fine pplnone">No friends yet. Search for someone above, or add people from the lists below. Once they say yes, you'll see each other's posts.</p>`);
+      if (asked.length) h += `<div class="sideHead">Waiting for them to say yes</div>${asked.map(r => personRow(r.p, '', i++)).join('')}`;
+      if (fam.length) h += `<div class="sideHead">From your family groups</div>${fam.map(x => personRow(x.p, x.why, i++)).join('')}`;
+      if (fresh.length) h += `<div class="sideHead">New on Smokies Live</div>${fresh.map(p => personRow(p, '', i++)).join('')}`;
+      secs.innerHTML = h;
+      const all = [...Friends.rows.map(r => r.p), ...fam.map(x => x.p), ...fresh];
+      wireFriendBtns(secs, id => all.find(p => p.id === id), drawSecs);
+    };
+    drawRes(); await Promise.all([Friends.load(), People.fresh ? null : Cloud.sb.from('profiles').select('id,handle,name,avatar_url').order('created_at', { ascending: false }).limit(30).then(({ data }) => { People.fresh = data || []; })]);
+    if ($('#pplView') && !People.uid) drawSecs();
+  }
+  async function openUser(uid, from) {
+    if (!Cloud.on) return showToast('Profiles need an internet connection');
+    if (!uid) return;
+    const v = pplShell(), back = from === 'list' && $('#pplView .pplbody');
+    People.uid = uid; People.from = from === 'list' ? 'list' : null;
+    v.innerHTML = `<header class="dmtop"><button class="ib" data-x aria-label="Back">${svg('back')}</button><b class="uh"></b></header><div class="dmlist ubody"><p class="fine pplwait">Loading…</p></div>`;
+    v.querySelector('[data-x]').onclick = () => (People.from === 'list' ? openPeople() : closePeople());
+    const [pr, cnt, posts] = await Promise.all([
+      Cloud.sb.from('profiles').select('id,handle,name,bio,avatar_url').eq('id', uid).maybeSingle(),
+      Cloud.sb.rpc('friend_count', { who: uid }),
+      Cloud.sb.from('post_feed').select('*').eq('user_id', uid).is('group_id', null).order('created_at', { ascending: false }).limit(60),
+      signedIn() ? Friends.load() : null,
+    ]);
+    if (People.uid !== uid) return; // they went somewhere else meanwhile
+    const p = pr.data; if (!p) { v.querySelector('.ubody').innerHTML = `<div class="dmempty">${svg('user', 'big')}<b>This account isn't here anymore</b></div>`; return; }
+    People.p = p; People.n = cnt.error ? null : cnt.data; People.posts = (posts.data || []).filter(r => !isReport(r.tag) || !rstate(remoteItem(r)).gone);
+    drawUser();
+  }
+  function drawUser(focus) {
+    const v = $('#pplView'), p = People.p; if (!v || !p) return;
+    const st = Friends.state(p.id), nm = nameOf(p), first = nm.split(' ')[0], R = People.posts;
+    People.items = R.map(remoteItem);
+    v.querySelector('.uh').textContent = '@' + p.handle;
+    const hint = st === 'incoming' ? `<p class="uhint">${esc(first)} wants to be friends with you</p>` : '';
+    const tip = st === 'none' ? `When ${esc(first)} says yes, you'll see each other's friends-only posts.` : st === 'asked' ? `Waiting for ${esc(first)} to say yes.` : st === 'friends' ? `You and ${esc(first)} are friends. You see each other's friends-only posts.` : '';
+    const grid = R.length ? `<div class="pgrid">${People.items.map(x => `<button data-id="${esc(x.id)}">${x.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${x.friends ? `<i class="gfr">${svg('users', 'xs')}</i>` : ''}${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : `<span>${esc((x.text || '').slice(0, 60))}</span>`}</button>`).join('')}</div>`
+      : `<div class="dmempty">${svg('camera', 'big')}<b>No posts yet</b><p>${st === 'me' ? 'Share your first photo. It shows up here.' : st === 'friends' ? `${esc(first)} hasn't shared anything yet.` : `Nothing ${esc(first)} shares with everyone yet.${st !== 'me' ? ' Friends may see more.' : ''}`}</p></div>`;
+    v.querySelector('.ubody').innerHTML = `<div class="uprof">${avatar(authorOf(p), 96)}<h2>${esc(nm)}</h2><small>@${esc(p.handle)}</small>${p.bio ? `<p class="ubio">${esc(p.bio)}</p>` : ''}
+      <div class="unums"><div><b>${R.length}</b><span>post${R.length === 1 ? '' : 's'}</span></div>${People.n != null ? `<div><b>${People.n}</b><span>friend${People.n === 1 ? '' : 's'}</span></div>` : ''}</div>
+      ${hint}<div class="uacts">${signedIn() ? friendBtns(p, true) : `<button class="btn primary big" data-fsign>Sign in to add ${esc(first)}</button>`}${st !== 'me' && signedIn() ? `<button class="btn big" data-fdm>${svg('send', 'sm')} Message</button>` : ''}</div>${tip ? `<p class="fine utip">${tip}</p>` : ''}</div>
+      <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>${grid}<div class="ulist" hidden></div>`;
+    const body = v.querySelector('.ubody');
+    wireFriendBtns(body, () => p, () => drawUser());
+    const q = k => body.querySelector(k);
+    if (q('[data-fedit]')) q('[data-fedit]').onclick = () => { closePeople(); setView('profile'); setTimeout(editProfile, 300); };
+    if (q('[data-fdm]')) q('[data-fdm]').onclick = () => { messageUser(p.id); setTimeout(closePeople, 400); };
+    if (q('[data-fsign]')) q('[data-fsign]').onclick = () => { closePeople(); needSignIn(`Sign in to add ${first} as a friend.`); };
+    body.querySelectorAll('.pgrid [data-id]').forEach(b => b.onclick = () => showUserPosts(b.dataset.id));
+    if (focus) showUserPosts(focus);
+  }
+  function showUserPosts(id) { // tap a square: their posts as full cards, starting at that one
+    const body = $('#pplView .ubody'); if (!body) return; const list = body.querySelector('.ulist');
+    body.querySelector('.pgrid').hidden = true; body.querySelector('.ptabs').hidden = true; list.hidden = false;
+    list.innerHTML = `<button class="btn ugrid" data-grid>${svg('grid', 'sm')} Back to all posts</button>` + People.items.map((x, j) => card(x, j)).join('');
+    list.querySelector('[data-grid]').onclick = () => { list.hidden = true; list.innerHTML = ''; body.querySelector('.pgrid').hidden = false; body.querySelector('.ptabs').hidden = false; };
+    list.onclick = e => { const b = e.target.closest('[data-act]'); if (b && /^(map|group|user)$/.test(b.dataset.act)) { if (b.dataset.act === 'user') return; closePeople(); } onFeedClick(e, People.items); };
+    const el = list.querySelector(`.post[data-id="${CSS.escape(id)}"]`); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  }
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
-    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
+    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : /^friend_/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
@@ -1398,10 +1565,11 @@ const Social = (() => {
     Object.keys(S.likes).length && rows.push({ t: new Date(Math.max(...Object.values(S.likes))).toISOString(), a: meAcct(), html: `You liked ${Object.keys(S.likes).length} post${Object.keys(S.likes).length > 1 ? 's' : ''}` });
     rows.sort((x, y) => new Date(y.t || 0) - new Date(x.t || 0));
     const newer = rows.filter(r => new Date(r.t || 0) > since), older = rows.filter(r => !(new Date(r.t || 0) > since));
-    const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
+    const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.uid ? `data-uid="${r.uid}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
     $('#sv-activity').innerHTML = `<header class="top"><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
     $('#sv-activity').querySelectorAll('.arow[data-k]').forEach(b => b.onclick = () => { setView('map'); Live.focus(b.dataset.k, +b.dataset.i); });
     $('#sv-activity').querySelectorAll('.arow[data-fid]').forEach(b => b.onclick = () => openPost(b.dataset.fid));
+    $('#sv-activity').querySelectorAll('.arow[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
     Inbox.badge();
@@ -1412,7 +1580,7 @@ const Social = (() => {
     const me = meAcct();
     const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id).map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), vid: !!r.video_url, caption: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null })).concat(S.posts) : S.posts;
     $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
-      <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div><div><b>${Object.keys(S.likes).length}</b><span>liked</span></div><div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
+      <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}</div>
       <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
       ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button></div></div>` : ''}
@@ -1436,7 +1604,8 @@ const Social = (() => {
     const W = window.WebPush, st = W ? W.state() : null;
     const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || (!W && inApp() ? 'Get the newest app to turn these on' : 'Choose what you get told about');
     const row = (attr, ic, n, d, tail) => `<button class="uxitem uxeasy" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${tail}</button>`;
-    return `<div class="psettings">${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
+    const inc = Friends.list('incoming').length;
+    return `<div class="psettings">${Cloud.on ? row('data-friends', '🤝', 'Friends', inc ? `${inc} friend request${inc > 1 ? 's' : ''} waiting` : 'Find people and see their posts', `<i class="cnt"${inc ? '' : ' hidden'}>${inc}</i><i>›</i>`) : ''}${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
   }
   function editProfile() {
     const m = S.me || {};
@@ -1692,12 +1861,14 @@ const Social = (() => {
     if (standalone()) document.body.classList.add('app');
     drawUserPins();
     cloudReady = Cloud.init().then(() => { if (Cloud.on) { refresh(); pendingJoin(); Inbox.load().then(() => Inbox.listen()); } });
-    document.addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (b) { e.preventDefault(); openMessages(); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (b) { e.preventDefault(); openMessages(); } const f = e.target.closest('[data-friends]'); if (f) { e.preventDefault(); openPeople(); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && signedIn()) Inbox.load(); });
     window.addEventListener('hashchange', () => { // a tapped phone notification lands here while the app is open
       const x = decodeURIComponent(location.hash || '');
       if (x.startsWith('#dm=')) openMessages(x.slice(4));
       else if (x.startsWith('#post=')) openPost(x.slice(6));
+      else if (x === '#friends') openPeople();
+      else if (x.startsWith('#u=')) openUser(x.slice(3));
       else if (x === '#activity') setView('activity');
       else if (x === '#today' || x === '#feed') setView(x.slice(1));
       else return;
@@ -1714,6 +1885,7 @@ const Social = (() => {
     if (h === '#activity') setTimeout(() => setView('activity'), 1500);
     if (h.startsWith('#dm=')) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openMessages(h.slice(4)), 3500); }
     if (h === '#report') setTimeout(() => openCreate('report'), 1500);
+    if (h === '#friends' || h.startsWith('#u=')) { history.replaceState(null, '', location.pathname + location.search); cloudReady.then(() => setTimeout(() => h === '#friends' ? openPeople() : openUser(h.slice(3)), 600)); }
     document.addEventListener('visibilitychange', async () => { // phones pause the live connection in the background; catch up on return
       if (document.hidden || !Cloud.on || Cloud.newsOff) return;
       const before = new Set(S.news.map(n => n.id)); await Cloud.loadNews();
@@ -1728,5 +1900,5 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { init, S, Easy, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp };
+  return { init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp };
 })();

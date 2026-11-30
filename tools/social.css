@@ -1024,3 +1024,50 @@ html.easy #storyMake .mkpick b,html.easy #storyView .sfoot button{font-size:18px
 .skel i{margin-top:48px}
 @keyframes shimmer{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.skel i::after{animation:none}}
+/* ---------- friends: the Friends screen and someone's profile ---------- */
+#toast{z-index:70}
+#pplView{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#070a09;color:var(--ink);animation:dmIn .32s var(--ease-out) both}
+#pplView.out{animation:dmOut .26s ease-in both}
+@media (min-width:761px){#pplView{left:auto;width:440px;border-left:1px solid rgba(255,255,255,.08);box-shadow:-20px 0 60px rgba(0,0,0,.5)}}
+.frb,.numb{position:relative}
+.frb .cnt{position:absolute;top:3px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e0452f;color:#fff;font:700 10.5px/17px var(--font-body,system-ui);font-style:normal;text-align:center}
+.numb{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
+.pplbody{padding:6px 12px 40px}
+.pplfind{margin:6px 0 10px;position:sticky;top:0;z-index:2}
+.pplbody .sideHead{padding:16px 4px 6px}
+.pplcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#e0452f;color:#fff;font:700 11.5px var(--font-body,system-ui);font-style:normal;vertical-align:1px}
+.pplrow{display:flex;align-items:center;gap:8px;padding:6px 2px;animation:fadeUp .35s var(--ease-out) both}
+.pplwho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:4px;border-radius:12px}
+.pplwho:active{background:rgba(255,255,255,.05)}
+.pplwho div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pplwho b{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pplwho small{font-size:13px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pplbtns{display:flex;gap:6px;flex:none}
+.pplbtns .btn{font-family:var(--font-body,system-ui);display:flex;align-items:center;gap:5px;min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.pplbtns .btn .ic{width:15px;height:15px}
+.btn.fr-on{border-color:rgba(143,191,106,.5);color:#bfe0a4}
+.pplnone{padding:4px 4px 8px;line-height:1.5}
+.uprof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px 10px;gap:4px}
+.uprof h2{margin:10px 0 0;font:700 22px/1.2 var(--font-body,system-ui)}
+.uprof>small{color:var(--ink-faint);font-size:14px}
+.ubio{margin:8px 0 0;max-width:320px;font-size:14.5px;line-height:1.45;color:var(--ink-dim)}
+.unums{display:flex;gap:34px;margin:14px 0 4px}
+.unums b{display:block;font-size:18px}.unums span{font-size:13px;color:var(--ink-dim)}
+.uhint{margin:10px 0 0;font-weight:600;color:#ffd7ae}
+.uacts{display:flex;gap:8px;width:100%;max-width:380px;margin-top:12px}
+.uacts .btn{flex:1;font-family:var(--font-body,system-ui);display:flex;align-items:center;justify-content:center;gap:6px}
+.uacts .btn.big{min-height:52px;font-size:16px;font-weight:700;border-radius:14px}
+.uacts .btn .ic{width:18px;height:18px}
+.utip{max-width:320px;margin:10px 0 0;line-height:1.45}
+.ubody .pgrid{padding-bottom:30px}
+.pgrid .gfr{position:absolute;top:6px;left:6px;z-index:1;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.ulist{padding-bottom:40px}
+.ugrid{display:flex;align-items:center;gap:6px;margin:10px 12px}
+.avb,.whob{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.whob{font-weight:inherit}
+.frtag{cursor:default;--c:#8a6fc4}
+@media (prefers-reduced-motion:reduce){#pplView,.pplrow{animation:none}}
+html.easy #pplView>*{zoom:var(--ez)}
+html.easy .pplwho b{font-size:18px}
+html.easy .pplbtns .btn{min-height:48px;font-size:16px}
+.top .logo{white-space:nowrap}@media (max-width:430px){.top .logo{font-size:22px}.top .rbtn{padding-left:9px;padding-right:9px}}
