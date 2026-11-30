@@ -14,7 +14,7 @@ stamped with when we last saw it at its source ('seen'); the app hides any that
 the source hasn't confirmed in the last day. One that is still active is simply
 picked up again on the next run.
 """
-import csv, gzip, html, io, json, os, re, sys, time, traceback
+import csv, gzip, html, html.entities, io, json, os, re, sys, time, traceback
 import urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
@@ -104,6 +104,8 @@ def parse_feed(data):
     except ET.ParseError:  # common feed sloppiness: bare ampersands and control characters
         t = data.decode('utf8', 'replace')
         t = re.sub(r'&(?!(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)', '&amp;', t)
+        # HTML names like &nbsp; or &rsquo; aren't XML: turn them into numbers XML understands
+        t = re.sub(r'&([a-zA-Z][a-zA-Z0-9]*);', lambda m: m.group(0) if m.group(1) in ('amp', 'lt', 'gt', 'quot', 'apos') else (f'&#{html.entities.name2codepoint[m.group(1)]};' if m.group(1) in html.entities.name2codepoint else '&amp;' + m.group(1) + ';'), t)
         t = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', t)
         root = ET.fromstring(t.encode('utf8'))
     items = []
@@ -185,6 +187,36 @@ EVENTS = [
 ]
 
 
+EVENTY = re.compile(r'festival|parade|concert|fair\b|market|craft show|celebration|tournament|fireworks|tree lighting|lighting ceremony|christmas at|winterfest|homecoming|\bshow\b|races?\b|run\b|5k|rodeo|cook-?off|open house|santa|carol', re.I)
+NOT_EVENT = re.compile(r'shoot|dead|death|killed|crash|arrest|missing|investigat|charged|police|sheriff|fire department|lawsuit|podcast|guide to|where to see|things to do|ultimate guide|up for .*award|traffic advisory|closure|closed', re.I)
+MONTHS = {m: i + 1 for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
+TIME_RE = re.compile(r'\b(\d{1,2})(?::(\d\d))?\s*(a\.?m\.?|p\.?m\.?)', re.I)
+
+
+def ev_time(text):
+    """'7:30 PM' style start time from free text, or None."""
+    m = TIME_RE.search(text or '')
+    if not m: return None
+    h, mi, ap = int(m.group(1)), m.group(2) or '00', m.group(3).lower()[0]
+    if not 1 <= h <= 12: return None
+    return f'{h}:{mi} {"AM" if ap == "a" else "PM"}'
+
+
+def ev_dates(it, published=None):
+    """(start, end) as YYYY-MM-DD for a calendar item, or (None, None)."""
+    m = re.search(r'(\d\d)/(\d\d)/(\d{4})\s+to\s+(\d\d)/(\d\d)/(\d{4})', it.get('summary') or '')
+    if m: return f'{m[3]}-{m[1]}-{m[2]}', f'{m[6]}-{m[4]}-{m[5]}'
+    m = re.search(r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s*(20\d\d))?', it.get('title') or '', re.I)
+    if m:
+        mo, d = MONTHS[m[1].lower()], int(m[2])
+        base = published or NOW
+        y = int(m[3]) if m[3] else base.year + (1 if mo < base.month - 1 else 0)
+        try: day = datetime(y, mo, d).strftime('%Y-%m-%d')
+        except ValueError: return None, None
+        return day, day
+    return None, None
+
+
 def fetch_events():
     out, seen = [], set()
     for name, url in EVENTS:
@@ -198,7 +230,15 @@ def fetch_events():
                 if name == 'Google News' and not TRUSTED.search(src): continue
                 k = re.sub(r'\W+', '', it['title'].lower())[:80]
                 if not it['title'] or k in seen: continue
+                pub = None
+                try: pub = datetime.fromisoformat(it['published']) if it.get('published') else None
+                except ValueError: pass
+                start, end = ev_dates(it, pub)
+                if name == 'Google News':  # news search mixes in crime and roundups: keep real happenings with a date
+                    if not start or not EVENTY.search(it['title']) or NOT_EVENT.search(it['title']): continue
                 seen.add(k); n += 1
+                it['summary'] = re.sub(r'^\d\d/\d\d/\d{4}\s+to\s+\d\d/\d\d/\d{4}\s*-\s*', '', it['summary'] or '')
+                it['start'], it['end'], it['time'] = start, end, ev_time(it['title'] + ' ' + it['summary'])
                 it['source'] = src; it['place'] = geotag(it['title'], it['summary']) or (geotag(name) if name != 'Google News' else None); it['id'] = k[:40]
                 out.append(it)
             note('events:' + name, True, n, url=url, sample=data[:1500].decode('utf8', 'replace'))
@@ -211,14 +251,20 @@ def fetch_events():
         for e in j.get('data', []):
             lat, lng = e.get('latitude'), e.get('longitude')
             place = {'name': e.get('location') or 'Great Smoky Mountains', 'lng': float(lng), 'lat': float(lat), 'kind': 'nps'} if lat and lng else geotag(e.get('location', ''), e.get('title', ''))
-            dates = e.get('dates') or []
+            dates = sorted(d for d in (e.get('dates') or []) if re.match(r'\d{4}-\d\d-\d\d$', str(d)))
+            times = e.get('times') or []
+            t0 = (times[0] or {}).get('timestart') if times else None
             out.append({'id': 'nps' + str(e.get('id'))[:20], 'title': clean(e.get('title'), 200), 'link': e.get('infourl') or e.get('url') or 'https://www.nps.gov/grsm/planyourvisit/calendar.htm',
-                        'summary': clean(e.get('description')), 'published': None, 'start': dates[0] if dates else e.get('datestart'), 'times': e.get('times'), 'source': 'National Park Service', 'place': place, 'img': None})
+                        'summary': clean(e.get('description')), 'published': None, 'start': dates[0] if dates else e.get('datestart'), 'end': dates[-1] if dates else e.get('dateend'),
+                        'dates': dates[:60], 'times': times, 'time': ev_time(t0) if t0 else None, 'source': 'National Park Service', 'place': place, 'img': None})
             n += 1
         note('events:nps', True, n)
     except Exception as e:
         note('events:nps', False, err=e)
-    if out: save('events.json', {'updated': NOW.isoformat(timespec='seconds'), 'items': out[:80]})
+    today = NOW.astimezone(timezone(timedelta(hours=-5))).strftime('%Y-%m-%d')
+    out = [x for x in out if not x.get('end') or x['end'] >= today]  # finished events drop off
+    out.sort(key=lambda x: x.get('start') or '9999')
+    if out: save('events.json', {'updated': NOW.isoformat(timespec='seconds'), 'items': out[:120]})
     return len(out)
 
 
