@@ -103,8 +103,6 @@ body.sl-revealed :is(#brand,#search,#rail,#tours,#season,#mobileBar,#tabbar){ani
 .top{background:linear-gradient(var(--bg-deep) 60%,rgba(14,22,18,0))!important}
 #tabbar{background:rgba(12,19,15,.88)!important}
 #tabbar .dot{box-shadow:0 0 0 2px var(--bg-deep)!important}
-.story>.av{box-shadow:0 0 0 3px var(--bg-deep),0 0 0 5.5px var(--ember)!important}
-.story.hot>.av{box-shadow:0 0 0 3px var(--bg-deep),0 0 0 5.5px #ff6a4d!important}
 .av.ring{box-shadow:0 0 0 2px var(--bg-deep),0 0 0 4px var(--ember)!important}
 #tabbar button[aria-current] .ic{color:var(--ember)}
 #tabbar button[aria-current]::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ember);animation:sl-dot .5s var(--spring)}
