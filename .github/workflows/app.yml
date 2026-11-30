@@ -27,11 +27,13 @@ jobs:
       - name: Turn on push if Firebase is set up
         env: { GSJ: '${{ secrets.GOOGLE_SERVICES_JSON }}' }
         run: |
-          if [ -n "$GSJ" ]; then
-            printf '%s' "$GSJ" > android/app/google-services.json
+          # google-services.json is a public app id file, so it can live in the repo (app/firebase/); a secret also works
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json
+          elif [ -f firebase/google-services.json ]; then cp firebase/google-services.json android/app/google-services.json; fi
+          if [ -f android/app/google-services.json ]; then
             node -e "const f='capacitor.config.json',c=require('./'+f);c.appendUserAgent+=' SmokiesPush';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
             echo "Push enabled"
-          else echo "No GOOGLE_SERVICES_JSON secret: building without push"; fi
+          else echo "No google-services.json: building without push"; fi
       - run: npx cap sync android
       - name: Build APK
         working-directory: app/android
