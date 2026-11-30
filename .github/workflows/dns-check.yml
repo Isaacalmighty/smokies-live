@@ -1,0 +1,12 @@
+name: DNS check (temporary)
+on:
+  push:
+    branches: [claude/project-thread-hlmz8e]
+    paths: [.github/workflows/dns-check.yml]
+jobs:
+  dig:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in 8.8.8.8 1.1.1.1; do echo "== $s"; dig +short A smokieslive.tech @$s; dig +short CNAME www.smokieslive.tech @$s; dig +short A www.smokieslive.tech @$s; done
+          echo "== all records"; dig ANY smokieslive.tech @1.1.1.1 +noall +answer; dig NS smokieslive.tech +short
