@@ -1528,6 +1528,7 @@ const Social = (() => {
       if (x.startsWith('#dm=')) openMessages(x.slice(4));
       else if (x.startsWith('#post=')) openPost(x.slice(6));
       else if (x === '#activity') setView('activity');
+      else if (x === '#today' || x === '#feed') setView(x.slice(1));
       else return;
       history.replaceState(null, '', location.pathname + location.search);
     });
@@ -1538,6 +1539,7 @@ const Social = (() => {
     const h = decodeURIComponent(location.hash || '');
     if (h.startsWith('#post=')) setTimeout(() => openPost(decodeURIComponent(h.slice(6))), 4000);
     if (h === '#feed') setView('feed');
+    if (h === '#today') setTimeout(() => setView('today'), 1200);
     if (h === '#activity') setTimeout(() => setView('activity'), 1500);
     if (h.startsWith('#dm=')) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openMessages(h.slice(4)), 3500); }
     if (h === '#report') setTimeout(() => openCreate('report'), 1500);

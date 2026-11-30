@@ -22,3 +22,10 @@ Family locations (update 7), after the same setup:
     psql -d t -f locations_test.sql
 
 Expected: only members of the same group see a shared spot (not other groups, strangers or anon), nobody can write or delete someone else's spot, shares over 7 days are refused, expired shares vanish, and leaving the group or tapping stop deletes the spot.
+
+Website notifications (update 8): the encryption and signing in send-push are checked against http_ece and jose:
+
+    npm i http_ece@1.2.0 jose@5.9.6 typescript@5.6.3   # in any folder
+    NODE_PATH=<that folder>/node_modules node webpush_test.mjs
+
+Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
