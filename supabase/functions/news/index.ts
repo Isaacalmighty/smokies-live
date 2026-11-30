@@ -180,9 +180,11 @@ async function db(path: string, init: RequestInit = {}) {
 
 // Expired community posts (reports, sightings, outages, trail reports, lost and found pets) and their files.
 // People's ordinary posts, group posts, memories, board posts and events are never touched.
-const KEEP_DAYS: [RegExp, number][] = [[/^R:(lostpet|foundpet)$/, 21], [/^R:/, 3], [/^[WOTP]:/, 21]];
+// Alerts (road, weather and fire reports, outages) leave the system once they are a day old, unless
+// someone said "still there" in the last day; a neighbor can always report it again.
+const KEEP_DAYS: [RegExp, number][] = [[/^R:(lostpet|foundpet)$/, 21], [/^R:/, 1], [/^O:/, 1], [/^[WTP]:/, 21]];
 async function tidy(log: (s: string) => void | number) {
-  const since = new Date(Date.now() - 3 * 864e5).toISOString();
+  const since = new Date(Date.now() - 864e5).toISOString();
   const rows = await db(`posts?select=id,tag,image_url,video_url,created_at&group_id=is.null&created_at=lt.${since}&or=(tag.like.R:*,tag.like.W:*,tag.like.O:*,tag.like.T:*,tag.like.P:*)&order=created_at.asc&limit=300`) as { id: string; tag: string; image_url: string | null; video_url: string | null; created_at: string }[];
   let old = rows.filter(r => { const k = KEEP_DAYS.find(([re]) => re.test(r.tag)); return k && Date.now() - +new Date(r.created_at) > k[1] * 864e5; });
   if (!old.length) return;

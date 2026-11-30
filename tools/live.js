@@ -661,12 +661,18 @@ const Live = (() => {
   };
 
   /* ---------- feeds from the GitHub Action ---------- */
+  // No alert stays more than a day: a fire detection older than 24 hours is gone, and a road or park alert
+  // only shows if its source still listed it in the last day. One that is still active comes back on the next refresh.
+  const DAY = 864e5;
+  const fireAt = f => Date.parse(`${f.date}T${String(f.time).padStart(4, '0').replace(/(\d\d)(\d\d)/, '$1:$2')}:00Z`);
+  const freshFire = f => Date.now() - fireAt(f) <= DAY;
+  const liveIncidents = j => (j.incidents || []).map(x => x.seen ? x : { ...x, seen: j.updated }).filter(x => x.seen && Date.now() - new Date(x.seen) <= DAY);
   async function loadFeeds() {
     const [n, e, t, f] = await Promise.allSettled([feed('news.json'), feed('events.json'), feed('traffic.json'), feed('fires.json')]);
     if (n.status === 'fulfilled') st.news = n.value.items || [];
     if (e.status === 'fulfilled') st.events = e.value.items || [];
-    if (t.status === 'fulfilled') st.traffic = { incidents: (t.value.incidents || []).filter(x => x.lng != null), cameras: (t.value.cameras || []).filter(x => x.lng != null) };
-    if (f.status === 'fulfilled') st.fires = f.value.items || [];
+    if (t.status === 'fulfilled') st.traffic = { incidents: liveIncidents(t.value).filter(x => x.lng != null), cameras: (t.value.cameras || []).filter(x => x.lng != null) };
+    if (f.status === 'fulfilled') st.fires = (f.value.items || []).filter(freshFire);
     if ([n, e, t, f].every(r => r.status === 'rejected')) throw n.reason;
   }
 
@@ -733,7 +739,7 @@ const Live = (() => {
   }
   function restoreCache() {
     let c; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { } if (!c || !c.t || Date.now() - c.t > 3 * 864e5) return false;
-    st.news = c.news || []; st.events = c.events || []; st.traffic = c.traffic || st.traffic; st.fires = c.fires || []; st.gauges = c.gauges || [];
+    st.news = c.news || []; st.events = c.events || []; if (c.traffic) st.traffic = { incidents: liveIncidents(c.traffic), cameras: c.traffic.cameras || [] }; st.fires = (c.fires || []).filter(freshFire); st.gauges = c.gauges || [];
     // a warning is only shown again if it is recent and has not run out; the fresh check replaces it within seconds anyway
     if (Date.now() - (c.alertsT || 0) < 3 * 3600e3) st.alerts = (c.alerts || []).filter(a => !(a.ends || a.expires) || new Date(a.ends || a.expires) > Date.now());
     if (c.wx && c.wxT && Date.now() - new Date(c.wxT) < 3 * 3600e3) { st.wx = c.wx; st.updated.wx = c.wxT; }
@@ -778,5 +784,5 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
+  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, liveIncidents, ttKey: () => TOMTOM };
 })();

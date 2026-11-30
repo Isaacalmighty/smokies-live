@@ -7,6 +7,12 @@ files the app reads from the `feeds` branch. Standard library only.
 
 Every source is optional: a failure is logged in status.json and the last good
 file is kept, so the app never goes blank because one site hiccuped.
+
+Alerts are the exception: nothing older than a day stays in our system. A fire
+detection older than 24 hours is dropped, and every road or park alert is
+stamped with when we last saw it at its source ('seen'); the app hides any that
+the source hasn't confirmed in the last day. One that is still active is simply
+picked up again on the next run.
 """
 import csv, gzip, html, io, json, os, re, sys, time, traceback
 import urllib.request, urllib.error, urllib.parse
@@ -22,6 +28,7 @@ UA = 'SmokiesLive/1.0 (+https://github.com/Isaacalmighty/smokies-live)'
 NOW = datetime.now(timezone.utc)
 status = {'updated': NOW.isoformat(timespec='seconds'), 'sources': {}}
 PROBE = os.environ.get('PROBE') == '1'
+ALERT_MAX = timedelta(hours=24)  # how long an alert may stay in our system without its source confirming it again
 
 
 def get(url, headers=None, timeout=25, raw=False):
@@ -316,6 +323,8 @@ def fetch_traffic():
         note('cameras:curated', True, len(extra))
     except Exception as e:
         note('cameras:curated', False, err=e)
+    seen = NOW.isoformat(timespec='seconds')
+    for x in incidents: x['seen'] = seen  # still listed by its source right now
     save('traffic.json', {'updated': NOW.isoformat(timespec='seconds'), 'incidents': incidents, 'cameras': cameras})
     return len(incidents) + len(cameras)
 
@@ -329,6 +338,17 @@ FIRMS = [
 ]
 
 
+def fire_time(f):
+    """When the satellite saw it (FIRMS dates and times are UTC), or None."""
+    try: return datetime.strptime(f'{f["date"]} {int(f["time"]):04d}', '%Y-%m-%d %H%M').replace(tzinfo=timezone.utc)
+    except Exception: return None
+
+
+def fresh_fire(f):
+    t = fire_time(f)
+    return t is not None and NOW - t <= ALERT_MAX
+
+
 def fetch_fires():
     out = []
     ok = False
@@ -339,13 +359,23 @@ def fetch_fires():
             for r in rows:
                 lat, lng = float(r['latitude']), float(r['longitude'])
                 if not in_bbox(lng, lat, 0.3): continue
-                out.append({'lng': lng, 'lat': lat, 'sat': name, 'frp': float(r.get('frp') or 0), 'conf': r.get('confidence'), 'date': r.get('acq_date'), 'time': r.get('acq_time'), 'dn': r.get('daynight')})
+                f = {'lng': lng, 'lat': lat, 'sat': name, 'frp': float(r.get('frp') or 0), 'conf': r.get('confidence'), 'date': r.get('acq_date'), 'time': r.get('acq_time'), 'dn': r.get('daynight')}
+                if not fresh_fire(f): continue  # the "24h" files can hold older passes; a day-old detection is gone
+                out.append(f)
                 n += 1
             ok = True
             note('fires:' + name, True, n, url=url)
         except Exception as e:
             note('fires:' + name, False, err=e, url=url)
     if ok: save('fires.json', {'updated': NOW.isoformat(timespec='seconds'), 'items': out})
+    else:  # no satellite answered: still clear out detections that are now more than a day old
+        try:
+            last = json.load(open(os.path.join(OUT, 'fires.json')))
+            keep = [f for f in last.get('items', []) if fresh_fire(f)]
+            if len(keep) != len(last.get('items', [])): save('fires.json', {**last, 'items': keep})
+            out = keep
+        except Exception:
+            pass
     return len(out)
 
 
