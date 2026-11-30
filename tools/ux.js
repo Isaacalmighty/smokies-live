@@ -130,7 +130,8 @@ const UX = (() => {
 
   /* ---------- Share ---------- */
   const SHARE = [
-    ['📸', 'Photo or video', 'Share a moment with everyone or your family group', () => Social.openCreate('post')],
+    ['⏳', 'Story', 'A photo, video or a few words. Gone in 24 hours', () => Social.openStoryMaker()],
+    ['📸', 'Post', 'A photo or video that stays, for everyone or your family', () => Social.openCreate('post')],
     ['🚧', 'Road problem', 'Wreck, closure, tree down, ice', () => Social.openCreate('report')],
     ['🐻', 'Wildlife or bloom', 'Bears, elk, wildflowers, fall color', () => Locals.compose('W')],
     ['🥾', 'Trail conditions', 'Mud, ice, trees down on a trail', () => Locals.compose('T')],
