@@ -1,4 +1,4 @@
--- Smokies Live update 12: check-ins ("I'm here") and your list of places you've been.
+-- Smokies Live update 13: check-ins ("I'm here") and your list of places you've been.
 -- Paste into Supabase > SQL Editor > New query, then Run. Safe to run again.
 --
 -- How privacy works:

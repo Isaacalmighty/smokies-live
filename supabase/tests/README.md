@@ -30,7 +30,7 @@ Website notifications (update 8): the encryption and signing in send-push are ch
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
 
-Events "I'm going" (update 16), after the same setup:
+Events "I'm going" (update 17), after the same setup:
 
     psql -d t -f ../16_events.sql -f events_test.sql
 
@@ -41,8 +41,21 @@ Friends (update 10), after the same setup:
 
 Expected: a request becomes a friendship only when the other person says yes, nobody can write friendships directly, friends-only posts reach only the author and their friends (not strangers or anon), strangers can't see anyone's friend list (only the count), unfriending hides friends-only posts again, and a block ends the friendship and stops new requests.
 
-Check-ins (update 12), after supabase_stub.sql and setup.sql:
+Check-ins (update 13), after supabase_stub.sql and setup.sql:
 
-    psql -d t -f ../12_checkins.sql -f checkins_test.sql
+    psql -d t -f ../13_checkins.sql -f checkins_test.sql
 
 Expected: you see only your own check-ins, nobody can add, change or delete one for someone else, anon can't read any, visits can't be in the future, and a check-in photo must be in your own folder.
+
+Chat photos, videos and group chats (update 17), after the same setup as update 5 (or after 10_friends.sql):
+
+    psql -d t -f ../17_chat_snaps.sql -f chat_snaps_test.sql
+
+Expected: only the people in a chat can see or add its files; a 👻 snap's file can't be deleted until it's opened, then the opener can delete it; "Save in chat" keeps it; in a group a snap goes only after every member has opened it; strangers can't read, write or add people to a group chat; notification kinds from other updates are kept.
+
+
+Business pages and deals (update 12), after the plain setup:
+
+    cat supabase_stub.sql ../setup.sql ../12_businesses.sql businesses_test.sql | psql -q -d t
+
+Expected: 26 "ok" lines and ALL BUSINESS TESTS PASSED. New and renamed pages stay hidden until an admin approves, owners can't approve or feature themselves, strangers can't edit pages or post deals, deals end within 31 days, 3 pages per person and 20 running deals per page.
