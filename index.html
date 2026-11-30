@@ -1356,11 +1356,8 @@ body:not([data-view="map"]):not(.picking) :is(#map,#stars,.maplibregl-marker){vi
 #rail .group.sl-folded>.eyebrow[data-fold]::after{rotate:-45deg;translate:-2px 0}
 #rail .group>.eyebrow[data-fold]:hover{color:var(--ink-dim)}
 #rail .group.sl-folded>:not(.eyebrow){display:none!important}
-/* open fast: a short fade, and no intro at all after the first open */
+/* the intro plays through every open (about 2.5 s) while the feed gets ready underneath, then a short fade */
 #loader{transition:opacity .45s var(--ease-io)}
-#loader.quick{transition-duration:.22s}
-#loader.quick::before,#loader.quick::after,#loader.quick *{animation:none!important}
-#loader.quick h2,#loader.quick p{opacity:1;translate:none}
 /* BRAND-CSS-END */
 /* UX-CSS-BEGIN */
 /* ---------- UX shell: clean map, one Show-on-map button, Today, Share, More ---------- */
@@ -1640,9 +1637,6 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
   function intro() {
     const L = document.getElementById('loader'); if (!L) return;
     const msg = document.getElementById('loadMsg');
-    // after the first open the intro is skipped: the app should feel like it was already open
-    let quick = false; try { quick = localStorage.getItem('sl-opened') === '1'; } catch (e) { }
-    if (quick) L.classList.add('quick');
     const inner = L.querySelector('.inner');
     inner.innerHTML = `<div class="slintro">${mark(132, { anim: !reduce })}</div><h2>${wordmark()}</h2><div class="sltrail"><i></i></div>`;
     if (msg) inner.appendChild(msg);
@@ -1653,10 +1647,9 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
     const mo = new MutationObserver(() => {
       if (!L.classList.contains('done')) return;
       mo.disconnect(); clearInterval(tick); bar.style.transform = 'scaleX(1)';
-      try { localStorage.setItem('sl-opened', '1'); } catch (e) { }
       // once it has faded out, take it off the page: its fog and contour loops kept the phone redrawing an invisible screen forever
-      setTimeout(() => { L.style.display = 'none'; }, quick ? 260 : 600);
-      if (!quick) flyHome(inner.querySelector('.slintro svg'));
+      setTimeout(() => { L.style.display = 'none'; }, 600);
+      flyHome(inner.querySelector('.slintro svg'));
       document.body.classList.add('sl-revealed');
     });
     mo.observe(L, { attributes: true, attributeFilter: ['class'] });
@@ -2104,7 +2097,9 @@ function startMap() {
 function whenMap() { startMap(); return mapReady; }
 function bootFeed() {
   Live.boot(); // last-seen news and alerts from this phone, then fresh ones
-  const lift = () => { const L = $('#loader'); if (L && !L.classList.contains('done')) { L.classList.add('done'); window.dispatchEvent(new CustomEvent('smokies:ready')); } };
+  // the logo intro (sun setting behind LeConte) plays through each open; the feed is built underneath meanwhile
+  const INTRO_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2600;
+  const lift = () => { const wait = INTRO_MS - performance.now(); if (wait > 0) return setTimeout(lift, wait); const L = $('#loader'); if (L && !L.classList.contains('done')) { L.classList.add('done'); window.dispatchEvent(new CustomEvent('smokies:ready')); } };
   const go = () => {
     lift();
     if (document.body.dataset.view === 'map') return startMap();
