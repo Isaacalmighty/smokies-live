@@ -40,6 +40,13 @@ Friends (update 10), after the same setup:
     psql -d t -f ../10_friends.sql -f friends_test.sql
 
 Expected: a request becomes a friendship only when the other person says yes, nobody can write friendships directly, friends-only posts reach only the author and their friends (not strangers or anon), strangers can't see anyone's friend list (only the count), unfriending hides friends-only posts again, and a block ends the friendship and stops new requests.
+
+Check-ins (update 13), after supabase_stub.sql and setup.sql:
+
+    psql -d t -f ../13_checkins.sql -f checkins_test.sql
+
+Expected: you see only your own check-ins, nobody can add, change or delete one for someone else, anon can't read any, visits can't be in the future, and a check-in photo must be in your own folder.
+
 Chat photos, videos and group chats (update 17), after the same setup as update 5 (or after 10_friends.sql):
 
     psql -d t -f ../17_chat_snaps.sql -f chat_snaps_test.sql
