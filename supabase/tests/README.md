@@ -29,3 +29,9 @@ Website notifications (update 8): the encryption and signing in send-push are ch
     NODE_PATH=<that folder>/node_modules node webpush_test.mjs
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
+
+Chat photos, videos and group chats (update 11), after the same setup as update 5 (or after 10_friends.sql):
+
+    psql -d t -f ../11_chat_snaps.sql -f chat_snaps_test.sql
+
+Expected: only the people in a chat can see or add its files; a 👻 snap's file can't be deleted until it's opened, then the opener can delete it; "Save in chat" keeps it; in a group a snap goes only after every member has opened it; strangers can't read, write or add people to a group chat; notification kinds from other updates are kept.

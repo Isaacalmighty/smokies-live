@@ -1225,6 +1225,101 @@ html.easy #sv-feed>.top .logo{font-size:19px}
 #updNote.go{transition:transform .18s ease-in,opacity .18s;transform:translateX(-50%) scale(.9);opacity:0}
 @keyframes updIn{0%{opacity:0;transform:translate(-50%,-140%)}60%{opacity:1;transform:translate(-50%,6px)}80%{transform:translate(-50%,-2px)}100%{transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#updNote{animation:none}}
+/* ---------- chats: group chats, photos and videos, 👻 snaps ---------- */
+body:has(#dmView:not([hidden])) #sheetView{z-index:70}
+body:has(#dmView:not([hidden])) #toast{z-index:90}
+.gav{background:color-mix(in srgb,var(--c) 70%,#0b100e)!important}
+.gav b{font-family:system-ui,'Noto Color Emoji',sans-serif}
+.dmrow .gtag{display:inline-flex;vertical-align:-2px;color:var(--ink-faint);font-style:normal}
+.gnew{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:2px 0 8px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(63,143,79,.12);color:var(--ink);text-align:left;cursor:pointer}
+.gnew>.ic{width:40px;height:40px;padding:9px;border-radius:50%;background:#2f7a5c;color:#fff;flex:none}
+.gnew div{display:flex;flex-direction:column;gap:2px}.gnew small{color:var(--ink-dim)}
+.gname{width:100%;box-sizing:border-box;margin:2px 0 8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0d1311;color:var(--ink);font:16px inherit;font-family:inherit;outline:none}
+.gname:focus{border-color:rgba(255,255,255,.3)}
+.gpicked{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.gpicked:empty{display:none}
+.gpicked button{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:20px;border:0;background:#24302b;color:var(--ink);font:600 13.5px inherit;font-family:inherit;animation:ppop .3s var(--ease-out) both;cursor:pointer}
+.dmfound button>.ic{margin-left:auto;color:#6fd08a}
+.bwho{font-size:12px;color:var(--ink-faint);margin:8px 0 1px 12px}
+.bub.gone{font-style:italic;color:var(--ink-faint);background:transparent;border:1px dashed rgba(255,255,255,.15)}
+.mbub{position:relative;display:block;align-self:flex-start;width:min(62%,260px);max-height:360px;padding:0;border:0;border-radius:18px;overflow:hidden;background:#1d2622;cursor:pointer;animation:bubIn .32s cubic-bezier(.3,1.4,.5,1) both;transform-origin:left bottom;margin-bottom:2px}
+.mbub.me{align-self:flex-end;transform-origin:right bottom}
+.mbub.tail{margin-bottom:6px}
+.mbub img,.mbub video{width:100%;height:100%;object-fit:cover;display:block}
+.mbub.pending{opacity:.75}
+.mplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;backdrop-filter:blur(4px)}
+.mplay .ic{fill:currentColor;width:22px;height:22px;margin-left:3px}
+.mdur{position:absolute;right:8px;bottom:7px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;font-weight:600}
+.mprog{position:absolute;left:10px;right:10px;bottom:10px;height:4px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden}
+.mprog i{display:block;height:100%;background:#fff;transition:width .3s}
+.msaved{align-self:flex-start;font-size:11.5px;color:var(--ink-faint);margin:0 6px 6px}
+.msaved.me{align-self:flex-end}
+.snapb{display:flex;align-items:center;gap:10px;align-self:flex-start;min-width:180px;padding:10px 14px 10px 10px;border-radius:16px;border:1.5px solid rgba(255,255,255,.12);background:#141b18;color:var(--ink);text-align:left;font:inherit;animation:bubIn .3s cubic-bezier(.3,1.4,.5,1) both;transform-origin:left bottom;margin-bottom:2px;position:relative}
+.snapb.me{align-self:flex-end;transform-origin:right bottom}
+.snapb.tail{margin-bottom:6px}
+.snapb div{display:flex;flex-direction:column;gap:1px;flex:1}
+.snapb b{font-size:14.5px}.snapb small{font-size:12px;color:var(--ink-dim)}
+.snapb .sq{width:16px;height:16px;border-radius:4px;border:2.5px solid #e0452f;flex:none}
+.snapb.vid .sq{border-color:#a55be0}
+.snapb .ghost{font-size:18px;opacity:.5}
+.snapb.new{cursor:pointer;border-color:rgba(224,69,47,.55);background:linear-gradient(135deg,rgba(224,69,47,.16),rgba(20,27,24,.9))}
+.snapb.new.vid{border-color:rgba(165,91,224,.6);background:linear-gradient(135deg,rgba(165,91,224,.18),rgba(20,27,24,.9))}
+.snapb.new .sq{background:#e0452f}.snapb.new.vid .sq{background:#a55be0}
+.snapb.new b{color:#fff}.snapb.new .ghost{opacity:1;animation:ghostBob 2.4s ease-in-out infinite}
+.snapb.new:active{transform:scale(.97)}
+.snapb:disabled{cursor:default}
+@keyframes ghostBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+.dmsend .camb{color:#fff;background:linear-gradient(160deg,#3f8f4f,#2f7a5c);border-radius:50%;width:40px;height:40px;flex:none;transition:transform .2s var(--ease-out)}
+.dmsend .camb:active{transform:scale(.9)}
+.dmsend [data-pick]{color:var(--ink-dim)}
+.dmsend .sendb{display:none}
+.dmsend.typing .sendb{display:grid;animation:ppop .25s var(--ease-out) both}
+.dmsend.typing [data-pick]{display:none}
+/* the camera and the full-screen viewer */
+#snapCam,#snapView{position:fixed;inset:0;z-index:85;background:#000;color:#fff;display:flex;flex-direction:column;animation:scIn .28s var(--ease-out) both;touch-action:none;user-select:none;-webkit-user-select:none}
+#snapCam.out,#snapView.out{animation:scOut .24s ease-in both}
+@keyframes scIn{from{opacity:0;transform:scale(1.04)}}
+@keyframes scOut{to{opacity:0;transform:scale(.97)}}
+#snapCam header,#snapView header{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:2}
+#snapCam header b{flex:1;text-align:center;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#snapCam header .ib,#snapView header .ib{color:#fff;background:rgba(0,0,0,.3);border-radius:50%}
+.sc-sp{width:40px}
+.sc-live,.sc-pv>*,.sv-media>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv-media>*{object-fit:contain}
+.mirror{transform:scaleX(-1)}
+.sc-bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;align-items:center;justify-content:space-around;z-index:2}
+.sc-gal{width:46px;height:46px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.sc-shut{width:86px;height:86px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;touch-action:none;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.sc-shut svg{width:100%;height:100%;overflow:visible}
+.sc-shut circle{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:6;stroke-dasharray:289;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%}
+.sc-shut:active{transform:scale(.92)}
+#snapCam.rec .sc-shut{transform:scale(1.18)}
+#snapCam.rec .sc-shut circle{fill:rgba(224,69,47,.55);stroke:#e0452f;animation:scRing linear forwards}
+@keyframes scRing{from{stroke-dashoffset:289}to{stroke-dashoffset:0}}
+.sc-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);margin:0;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8);z-index:2;padding:0 24px}
+#snapCam.flash::after{content:'';position:absolute;inset:0;background:#fff;animation:scFlash .22s ease-out forwards;z-index:3}
+@keyframes scFlash{from{opacity:.85}to{opacity:0}}
+.sc-prep{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:min(80%,320px);text-align:center}
+.sc-pbar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.sc-pbar i{display:block;height:100%;width:3%;background:#6fd08a;transition:width .3s}
+.sc-cap{position:absolute;left:0;right:0;top:58%;z-index:2;border:0;outline:none;padding:12px 18px;background:rgba(0,0,0,.5);color:#fff;font:600 17px inherit;font-family:inherit;text-align:center}
+.sc-cap::placeholder{color:rgba(255,255,255,.75)}
+.sc-send{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:2}
+.sc-once{flex:1;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:16px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;text-align:left;font:inherit;cursor:pointer;transition:background .25s,border-color .25s}
+.sc-once span{font-size:24px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.sc-once.on{border-color:#fff;background:rgba(255,255,255,.14)}
+.sc-once:active span{transform:scale(1.3) rotate(-10deg)}
+.sc-once div{display:flex;flex-direction:column}.sc-once b{font-size:15px}.sc-once small{font-size:12px;opacity:.8}
+.sc-go{padding:14px 20px;border-radius:26px;font-size:16.5px;display:inline-flex;align-items:center;gap:8px}
+#snapView small{flex:1;font-size:12.5px;opacity:.85}
+#snapView header b{font-size:15px;margin-left:6px}
+#snapView header{flex-wrap:wrap}
+#snapView header small{flex:1 1 auto}
+.sv-cap{position:absolute;left:0;right:0;top:58%;margin:0;padding:12px 18px;background:rgba(0,0,0,.5);text-align:center;font-size:17px;font-weight:600;z-index:2}
+.sv-save{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:2;padding:13px 22px;border-radius:26px;background:rgba(0,0,0,.55);color:#fff;border:1.5px solid rgba(255,255,255,.7);font-size:16px;font-weight:700}
+.sv-save.done{background:#2f7a5c;border-color:#2f7a5c}
+html.easy :is(#snapCam,#snapView) :is(.sc-hint,.sc-once b,.sv-save,.sc-go){font-size:1.15em}
+@media (prefers-reduced-motion:reduce){.snapb.new .ghost{animation:none}}
 /* SOCIAL-CSS-END */
 /* BRAND-CSS-BEGIN */
 /* ---------- brand: Misty Ridges (outdoors theme) ---------- */
@@ -4072,7 +4167,7 @@ const Social = (() => {
     feedCache = items.filter(x => !(x.kind === 'report' && x.rs.gone));
     const n = (S.members[g.id] || []).length, wall = S.wall; Wall.loadFont();
     $('#feed').innerHTML = `<div class="ghead" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this</span></div>
-      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
+      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="chat">${svg('comment', 'sm')} Chat</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
       <div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div></div>` +
       (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo or note for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
         : wall ? Wall.html(feedCache, g.id) : feedCache.map(card).join(''));
@@ -4080,6 +4175,7 @@ const Social = (() => {
     f.querySelector('[data-g="post"]').onclick = () => openCreate('post');
     f.querySelector('[data-g="write"]').onclick = () => openCreate('write');
     f.querySelector('[data-g="invite"]').onclick = () => showInvite(g);
+    f.querySelector('[data-g="chat"]').onclick = () => openMessages('g:' + g.id);
     f.querySelector('[data-g="members"]').onclick = () => openMembers(g);
     f.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w === 'wall'; if (w === S.wall) return; S.wall = w; Store.set('wall', w); renderGroupFeed(g); });
     if (wall) Wall.wire(f);
@@ -4590,41 +4686,63 @@ const Social = (() => {
   function focusPin(id) { const el = document.querySelector(`.ppin[data-id="${id}"]`); if (el) { el.classList.remove('focus'); void el.offsetWidth; el.classList.add('focus'); } }
 
   /* ---------- messages and notifications ---------- */
-  // Private one-to-one messages and a list of what people did with your posts. The database
-  // decides who can read what (see supabase/05_videos_messages.sql); this is just the screens.
+  // Private one-to-one messages, group chats (every private group has one) and a list of what
+  // people did with your posts. Photos and videos can go in any chat, Snapchat style: they
+  // disappear once opened unless someone taps "Save in chat". The database decides who can read
+  // what (see supabase/05_videos_messages.sql and 11_chat_snaps.sql); this is just the screens.
   const Inbox = {
-    notes: [], threads: [], open: null, msgs: [], off: false, ch: null,
+    notes: [], threads: [], gchats: [], open: null, msgs: [], off: false, gOff: false, ch: null,
     async load() {
-      if (!signedIn()) { this.notes = []; this.threads = []; return this.badge(); }
+      if (!signedIn()) { this.notes = []; this.threads = []; this.gchats = []; return this.badge(); }
       const me = Cloud.user.id;
-      const [n, t] = await Promise.all([
+      const [n, t, g] = await Promise.all([
         Cloud.sb.from('notifications').select('*,who:profiles!notifications_actor_fkey(handle,name,avatar_url)').order('created_at', { ascending: false }).limit(60),
         Cloud.sb.from('dm_threads').select('*,pa:profiles!dm_threads_a_fkey(id,handle,name,avatar_url),pb:profiles!dm_threads_b_fkey(id,handle,name,avatar_url)').order('last_at', { ascending: false }).limit(80),
+        Cloud.groupsOff ? { error: 1 } : Cloud.sb.from('group_members').select('chat_read,groups(id,name,emoji,color,created_at,last_at,last_text,last_from)').eq('user_id', me),
       ]);
       if (n.error || t.error) { this.off = true; return this.badge(); }
       this.off = false; this.notes = n.data || [];
-      this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
+      this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, kind: 'dm', other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
+      this.gOff = !!g.error; // group chats wait for update 11
+      this.gchats = (g.data || []).filter(r => r.groups).map(r => ({ ...r.groups, kind: 'g', g: r.groups, last_at: r.groups.last_at || r.groups.created_at, unread: !!r.groups.last_from && r.groups.last_from !== me && new Date(r.groups.last_at) > new Date(r.chat_read) }));
       this.badge();
     },
+    chats() { return [...this.threads, ...this.gchats].sort((a, b) => new Date(b.last_at || 0) - new Date(a.last_at || 0)); },
     listen() {
       if (this.ch || !signedIn() || this.off) return;
       const me = Cloud.user.id;
       this.ch = Cloud.sb.channel('inbox-' + me)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (S.view === 'activity') renderActivity(); }))
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.incoming(m))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, ({ new: n }) => this.load().then(() => { if (n.kind !== 'dm' && n.kind !== 'group_msg') { const full = this.notes.find(x => x.id === n.id) || n; showToast(noteLine(full, true)); } if (S.view === 'activity') renderActivity(); }))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.incoming(m, 'dm'))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages' }, ({ new: m }) => this.changed(m, 'dm'))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages' }, ({ new: m }) => this.incoming(m, 'g'))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'group_messages' }, ({ new: m }) => this.changed(m, 'g'))
         .subscribe();
     },
-    incoming(m) {
-      const here = this.open && this.open.id === m.thread_id;
-      if (here) { if (!this.msgs.some(x => x.id === m.id)) { this.msgs.push(m); drawChat(true); } if (m.sender !== Cloud.user.id) Cloud.sb.rpc('read_dm', { tid: m.thread_id }); }
+    isOpen(m, kind) { const o = this.open; return !!o && o.kind === kind && o.id === (kind === 'g' ? m.group_id : m.thread_id); },
+    async incoming(m, kind) {
+      const here = this.isOpen(m, kind), me = Cloud.user.id;
+      if (here) {
+        if (!this.msgs.some(x => x.id === m.id) && !this.msgs.some(x => x.pending && x.media_path && x.media_path === m.media_path)) { await signChat([m]); this.msgs.push(m); drawChat(true); }
+        if (m.sender !== me) markRead(this.open);
+      }
       this.load().then(() => {
         if ($('#dmView') && !$('#dmView').hidden && !this.open) drawInbox();
-        if (m.sender !== Cloud.user.id && !here) { const t = this.threads.find(x => x.id === m.thread_id); showToast(`${t ? t.other.name || t.other.handle : 'New message'}: ${m.body.slice(0, 70)}`); }
+        if (m.sender !== me && !here) {
+          const line = m.media_kind ? (m.once ? '👻 sent a snap' : m.media_kind === 'video' ? '🎥 Video' : '📷 Photo') : (m.body || '').slice(0, 70);
+          if (kind === 'g') { const g = this.gchats.find(x => x.id === m.group_id); showToast(`${nameIn(m.group_id, m.sender)} in ${g ? g.name : 'your group'}: ${line}`); }
+          else { const t = this.threads.find(x => x.id === m.thread_id); showToast(`${t ? t.other.name || t.other.handle : 'New message'}: ${line}`); }
+        }
       });
     },
-    unread() { return this.notes.filter(n => !n.read_at && n.kind !== 'dm').length; },
+    changed(m, kind) { // a snap was opened or saved
+      if (!this.isOpen(m, kind)) return;
+      const i = this.msgs.findIndex(x => x.id === m.id); if (i < 0) return;
+      this.msgs[i] = { ...this.msgs[i], ...m }; signChat([this.msgs[i]]).then(() => drawChat(true));
+    },
+    unread() { return this.notes.filter(n => !n.read_at && n.kind !== 'dm' && n.kind !== 'group_msg').length; },
     badge() {
-      const d = this.threads.filter(t => t.unread).length;
+      const d = this.threads.filter(t => t.unread).length + this.gchats.filter(t => t.unread).length;
       document.querySelectorAll('[data-dm] .cnt').forEach(b => { b.textContent = d > 9 ? '9+' : d; b.hidden = !d; });
       const dot = $('#tabbar .dot'); if (dot && this.unread() && S.view !== 'activity') dot.hidden = false;
     },
@@ -4635,10 +4753,15 @@ const Social = (() => {
     if (n.kind === 'like') return `${w}${n.n > 1 ? ` and ${n.n - 1} other${n.n > 2 ? 's' : ''}` : ''} liked your post`;
     if (n.kind === 'comment') return `${w} commented: ${e(n.text)}`;
     if (n.kind === 'dm') return `${w} sent you ${n.n > 1 ? n.n + ' messages' : 'a message'}: ${e(n.text)}`;
+    if (n.kind === 'group_msg') return `${w} in ${gn}${n.n > 1 ? ` (${n.n} new)` : ''}: ${e(n.text)}`;
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'group_post') return `${w} posted in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     return `${w} joined ${gn}`;
   }
+  const nameIn = (gid, uid) => { const m = (S.members[gid] || []).find(x => x.id === uid); return m ? m.name || m.h : 'Someone'; };
+  const chatName = t => t.kind === 'g' ? t.name : t.other.name || t.other.handle || 'someone';
+  const chatAvatar = (t, size) => t.kind === 'g' ? `<span class="av gav" style="width:${size}px;height:${size}px;--c:${esc(t.color || '#3f8f4f')}"><b style="font-size:${Math.round(size * 0.48)}px">${esc(t.emoji || '🏕️')}</b></span>` : avatar(authorOf(t.other), size);
+  function markRead(t) { if (!t) return; (t.kind === 'g' ? Cloud.sb.rpc('read_group_chat', { gid: t.id }) : Cloud.sb.rpc('read_dm', { tid: t.id })).then(() => Inbox.load()); }
   function openMessages(tid) {
     if (!Cloud.on) return showToast('Messages need an internet connection');
     if (!signedIn()) return needSignIn('Sign in to send and get private messages.');
@@ -4649,24 +4772,51 @@ const Social = (() => {
   }
   function closeMessages() { const v = $('#dmView'); if (!v) return; Inbox.open = null; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 260); }
   function drawInbox() {
-    const v = $('#dmView'); if (!v) return; const me = Cloud.user && Cloud.user.id;
+    const v = $('#dmView'); if (!v) return; const me = Cloud.user && Cloud.user.id, all = Inbox.chats();
+    const last = t => t.kind === 'g' ? (t.last_text ? `${t.last_from === me ? 'You' : esc(nameIn(t.id, t.last_from))}: ${esc(t.last_text)}` : 'Group chat · say hi 👋') : `${t.last_from === me ? 'You: ' : ''}${esc(t.last_text || 'Say hi 👋')}`;
     v.innerHTML = `<header class="dmtop"><button class="ib" data-x aria-label="Back">${svg('back')}</button><b>Messages</b><button class="ib" data-new aria-label="New message">${svg('plus')}</button></header>
-      <div class="dmlist">${Inbox.off ? '<p class="fine">Messages are not switched on yet. They will be soon.</p>' : Inbox.threads.length ? Inbox.threads.map((t, i) => `<button class="dmrow${t.unread ? ' unread' : ''}" data-t="${t.id}" style="animation-delay:${Math.min(i, 8) * 40}ms">${avatar(authorOf(t.other), 52)}<div><b>${esc(t.other.name || t.other.handle || 'someone')}</b><span>${t.last_from === me ? 'You: ' : ''}${esc(t.last_text || 'Say hi 👋')}</span></div><small>${ago(t.last_at)}</small>${t.unread ? '<i class="udot"></i>' : ''}</button>`).join('')
-        : `<div class="dmempty">${svg('send', 'big')}<b>Your messages</b><p>Send a private message to a neighbor, a friend or family. Only the two of you can read it.</p><button class="btn primary" data-new>Start a conversation</button></div>`}</div>`;
+      <div class="dmlist">${Inbox.off ? '<p class="fine">Messages are not switched on yet. They will be soon.</p>' : all.length ? all.map((t, i) => `<button class="dmrow${t.unread ? ' unread' : ''}" data-t="${t.kind === 'g' ? 'g:' : ''}${t.id}" style="animation-delay:${Math.min(i, 8) * 40}ms">${chatAvatar(t, 52)}<div><b>${esc(chatName(t))}${t.kind === 'g' ? ` <i class="gtag">${svg('users', 'xs')}</i>` : ''}</b><span>${last(t)}</span></div><small>${ago(t.last_at)}</small>${t.unread ? '<i class="udot"></i>' : ''}</button>`).join('')
+        : `<div class="dmempty">${svg('send', 'big')}<b>Your messages</b><p>Send a private message, photo or video to a neighbor, a friend or family. Only the people in the chat can see it.</p><button class="btn primary" data-new>Start a conversation</button></div>`}</div>`;
     v.querySelector('[data-x]').onclick = closeMessages;
     v.querySelectorAll('[data-new]').forEach(b => b.onclick = newMessage);
     v.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openThread(b.dataset.t));
   }
-  function newMessage() { // find someone by name or handle
-    sheet(`<h4>New message</h4><label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" placeholder="Search people by name or @handle" autocomplete="off" aria-label="Search people"></label><div class="dmfound"></div>`, s => {
+  async function findPeopleIn(q) { // name or handle, any word
+    q = q.trim().replace(/^@/, '').replace(/[%,()*\\]/g, ''); if (q.length < 2) return null;
+    const { data } = await Cloud.sb.from('profiles').select('id,handle,name,avatar_url').or(`handle.ilike.%${q}%,name.ilike.%${q}%`).neq('id', Cloud.user.id).limit(12);
+    return data || [];
+  }
+  function newMessage() { // find someone by name or handle, or start a group chat
+    sheet(`<h4>New message</h4>${Inbox.gOff ? '' : `<button class="gnew" data-group>${svg('users')}<div><b>New group chat</b><small>Family, friends or neighbors, all in one chat</small></div></button>`}<label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" placeholder="Search people by name or @handle" autocomplete="off" aria-label="Search people"></label><div class="dmfound"></div>`, s => {
       const inp = s.querySelector('input'), out = s.querySelector('.dmfound'); let tm = 0;
+      const gb = s.querySelector('[data-group]'); if (gb) gb.onclick = () => { closeSheet(); setTimeout(newGroupChat, 280); };
       setTimeout(() => inp.focus(), 250);
       inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
-        const q = inp.value.trim().replace(/^@/, '').replace(/[%,()*\\]/g, ''); if (q.length < 2) { out.innerHTML = ''; return; }
-        const { data } = await Cloud.sb.from('profiles').select('id,handle,name,avatar_url').or(`handle.ilike.%${q}%,name.ilike.%${q}%`).neq('id', Cloud.user.id).limit(12);
-        out.innerHTML = (data || []).length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div></button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
+        const data = await findPeopleIn(inp.value); if (!data) { out.innerHTML = ''; return; }
+        out.innerHTML = data.length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div></button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
         out.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { closeSheet(); messageUser(b.dataset.u); });
       }, 220); };
+    });
+  }
+  function newGroupChat() { // a name, then tap the people to add
+    const picked = new Map(); // id -> profile
+    sheet(`<h4>New group chat</h4><input class="gname" maxlength="40" placeholder="Name it, like Harker Family" autocapitalize="words" aria-label="Group name"><div class="gpicked"></div><label class="pk-search dmfind">${svg('search', 'sm')}<input type="search" class="gq" placeholder="Add people by name or @handle" autocomplete="off" aria-label="Add people"></label><div class="dmfound"></div><button class="btn primary xl" data-go disabled>Start group chat</button><p class="fine">Only the people you add can read this chat. They can leave any time.</p>`, s => {
+      const nm = s.querySelector('.gname'), inp = s.querySelector('.gq'), out = s.querySelector('.dmfound'), chips = s.querySelector('.gpicked'), go = s.querySelector('[data-go]'); let tm = 0;
+      const sync = () => { go.disabled = !nm.value.trim() || !picked.size; chips.innerHTML = [...picked.values()].map(p => `<button data-rm="${p.id}">${avatar(authorOf(p), 26)}${esc((p.name || p.handle).split(' ')[0])} ${svg('close', 'xs')}</button>`).join(''); chips.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { picked.delete(b.dataset.rm); sync(); }); };
+      nm.oninput = sync; setTimeout(() => nm.focus(), 250);
+      inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => {
+        const data = await findPeopleIn(inp.value); if (!data) { out.innerHTML = ''; return; }
+        out.innerHTML = data.length ? data.map(p => `<button data-u="${p.id}">${avatar(authorOf(p), 40)}<div><b>${esc(p.name || p.handle)}</b><small>@${esc(p.handle)}</small></div>${picked.has(p.id) ? svg('check', 'sm') : ''}</button>`).join('') : '<p class="fine">Nobody by that name yet.</p>';
+        out.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = data.find(x => x.id === b.dataset.u); if (picked.has(p.id)) picked.delete(p.id); else picked.set(p.id, p); inp.value = ''; out.innerHTML = ''; sync(); inp.focus(); });
+      }, 220); };
+      go.onclick = async () => {
+        go.disabled = true; go.textContent = 'Starting…';
+        const { data: g, error } = await Cloud.sb.rpc('create_group', { gname: nm.value.trim(), gemoji: '💬', gcolor: '#2f7a8f' });
+        if (error || !g) { go.disabled = false; go.textContent = 'Start group chat'; return showToast('Could not start it: ' + String(error && error.message || '').slice(0, 60)); }
+        const { error: e2 } = await Cloud.sb.rpc('add_group_people', { gid: g.id, people: [...picked.keys()] });
+        if (e2) showToast('Started, but some people could not be added');
+        closeSheet(); await Cloud.loadGroups(); await Inbox.load(); openThread('g:' + g.id);
+      };
     });
   }
   async function messageUser(uid) {
@@ -4675,48 +4825,260 @@ const Social = (() => {
     if (error) return showToast(/function|schema|exist/i.test(error.message) ? 'Messages are not switched on yet' : error.message);
     await Inbox.load(); openMessages(data);
   }
+  const chatTable = t => t.kind === 'g' ? 'group_messages' : 'dm_messages';
   async function openThread(tid) {
-    let t = Inbox.threads.find(x => x.id === tid);
-    if (!t) { await Inbox.load(); t = Inbox.threads.find(x => x.id === tid); if (!t) { drawInbox(); return showToast('That conversation is not available'); } }
+    const isG = String(tid).startsWith('g:'), id = isG ? tid.slice(2) : tid, list = () => isG ? Inbox.gchats : Inbox.threads;
+    let t = list().find(x => x.id === id);
+    if (!t) { await Inbox.load(); t = list().find(x => x.id === id); if (!t) { drawInbox(); return showToast(isG && Inbox.gOff ? 'Group chats turn on after the latest update' : 'That conversation is not available'); } }
     Inbox.open = t; Inbox.msgs = []; drawChat();
-    const { data } = await Cloud.sb.from('dm_messages').select('*').eq('thread_id', tid).order('created_at', { ascending: false }).limit(200);
+    const { data } = await Cloud.sb.from(chatTable(t)).select('*').eq(isG ? 'group_id' : 'thread_id', id).order('created_at', { ascending: false }).limit(200);
     if (Inbox.open !== t) return;
-    Inbox.msgs = (data || []).reverse(); drawChat(true);
-    Cloud.sb.rpc('read_dm', { tid }).then(() => Inbox.load());
+    Inbox.msgs = (data || []).reverse(); await signChat(Inbox.msgs); if (Inbox.open !== t) return; drawChat(true);
+    markRead(t); sweepSnaps(t);
   }
-  const emptyChat = t => `<div class="dmempty">${avatar(authorOf(t.other), 72)}<b>${esc(t.other.name || t.other.handle || 'someone')}</b><p>Only the two of you can read this conversation.</p></div>`;
+  const emptyChat = t => t.kind === 'g' ? `<div class="dmempty">${chatAvatar(t, 72)}<b>${esc(t.name)}</b><p>Only the ${(S.members[t.id] || []).length || ''} people in this group can read this chat. Send a hello, a photo or a quick video.</p></div>` : `<div class="dmempty">${avatar(authorOf(t.other), 72)}<b>${esc(t.other.name || t.other.handle || 'someone')}</b><p>Only the two of you can read this conversation. Send a hello, a photo or a quick video.</p></div>`;
+
+  /* chat photos and videos: private files in the chat-media bucket, links that last a few hours */
+  async function signChat(msgs) {
+    const need = [...new Set(msgs.filter(m => m.media_path && !m.pending && !m.once).flatMap(m => [m.media_path, m.media_meta && m.media_meta.poster]).filter(p => p && !S.signed['cm:' + p]))];
+    if (!need.length) return;
+    const { data } = await Cloud.sb.storage.from('chat-media').createSignedUrls(need, 6 * 3600);
+    (data || []).forEach(d => { if (d.signedUrl) S.signed['cm:' + d.path] = d.signedUrl; });
+  }
+  const cm = p => p ? S.signed['cm:' + p] || '' : '';
+  async function sweepSnaps(t) { // opened snaps whose file is still around: tidy them up
+    const left = Inbox.msgs.filter(m => m.once && m.gone && m.media_path && !m.pending); if (!left.length) return;
+    for (const m of left) {
+      const files = [m.media_path, m.media_meta && m.media_meta.poster].filter(Boolean);
+      const { error } = await Cloud.sb.storage.from('chat-media').remove(files);
+      if (!error) { await Cloud.sb.rpc('snap_cleared', { chat: t.kind === 'g' ? 'group' : 'dm', mid: m.id }); m.media_path = null; }
+    }
+  }
+  function bubble(m, i, t) {
+    const me = Cloud.user.id, mine = m.sender === me, prev = Inbox.msgs[i - 1], next = Inbox.msgs[i + 1];
+    const gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 30 * 60e3, tail = !next || next.sender !== m.sender;
+    const who = t.kind === 'g' && !mine && (gap || !prev || prev.sender !== m.sender) ? `<div class="bwho">${esc(nameIn(t.id, m.sender))}</div>` : '';
+    const time = gap ? `<div class="dmtime">${new Date(m.created_at).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : '';
+    const cls = `${mine ? ' me' : ''}${m.pending ? ' pending' : ''}${tail ? ' tail' : ''}`;
+    let body = '';
+    if (m.media_kind && m.once) { // 👻 a snap: shows what it is, never what's in it
+      const vid = m.media_kind === 'video', seen = (m.seen_by || []).includes(me), others = (m.seen_by || []).length;
+      let state, open = false;
+      if (m.pending) state = `Sending… ${m.prog ? Math.round(m.prog * 100) + '%' : ''}`;
+      else if (mine) state = m.gone ? 'Opened' : t.kind === 'g' ? (others ? `Opened by ${others}` : 'Delivered') : 'Delivered';
+      else if (m.gone || seen || !m.media_path) state = 'Opened';
+      else { state = 'Tap to view'; open = true; }
+      body = `<button class="snapb${cls}${open ? ' new' : ''}${vid ? ' vid' : ''}" ${open ? `data-snap="${m.id}"` : 'disabled'}><i class="sq"></i><div><b>${vid ? 'Video' : 'Photo'}</b><small>${state}</small></div><span class="ghost">👻</span></button>`;
+    } else if (m.media_kind) {
+      const mm = m.media_meta || {}, vid = m.media_kind === 'video', pic = m.local || (vid ? cm(mm.poster) : cm(m.media_path)), clip = vid && !pic ? cm(m.media_path) : '';
+      const ar = mm.w && mm.h ? `${mm.w}/${mm.h}` : '3/4';
+      body = m.media_path || m.local ? `<button class="mbub${cls}" data-media="${m.id}" style="aspect-ratio:${ar}" aria-label="Open ${vid ? 'video' : 'photo'}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : clip ? `<video src="${esc(clip)}#t=0.3" muted playsinline preload="metadata"></video>` : ''}${vid ? `<span class="mplay">${svg('play')}</span>${mm.dur ? `<small class="mdur">${fmtDur(mm.dur)}</small>` : ''}` : ''}${m.pending ? `<span class="mprog"><i style="width:${Math.round((m.prog || 0.05) * 100)}%"></i></span>` : ''}</button>${m.saved_by ? `<small class="msaved${mine ? ' me' : ''}">Saved by ${m.saved_by === me ? 'you' : esc(t.kind === 'g' ? nameIn(t.id, m.saved_by) : (t.other.name || t.other.handle || 'them').split(' ')[0])}</small>` : ''}`
+        : `<div class="bub gone${cls}">${vid ? 'Video' : 'Photo'} removed</div>`;
+      if (m.body) body += `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+    } else body = `<div class="bub${cls}">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+    return time + who + body;
+  }
   function drawChat(onlyList) {
     const v = $('#dmView'), t = Inbox.open; if (!v || !t) return;
-    const me = Cloud.user.id;
-    const list = Inbox.msgs.map((m, i) => { const prev = Inbox.msgs[i - 1], gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 30 * 60e3, mine = m.sender === me, next = Inbox.msgs[i + 1];
-      return `${gap ? `<div class="dmtime">${new Date(m.created_at).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''}<div class="bub${mine ? ' me' : ''}${m.pending ? ' pending' : ''}${!next || next.sender !== m.sender ? ' tail' : ''}">${esc(m.body).replace(/\n/g, '<br>')}</div>`; }).join('');
+    const list = Inbox.msgs.map((m, i) => bubble(m, i, t)).join('');
     const box0 = v.querySelector('.dmmsgs');
-    if (onlyList && box0) { box0.innerHTML = list || emptyChat(t); box0.scrollTop = box0.scrollHeight; return; }
-    v.innerHTML = `<header class="dmtop"><button class="ib" data-back aria-label="Back">${svg('back')}</button>${avatar(authorOf(t.other), 32)}<b class="dmwho">${esc(t.other.name || t.other.handle || 'someone')}<small>@${esc(t.other.handle || '')}</small></b><button class="ib" data-more aria-label="More">${svg('more')}</button></header>
+    const wire = box => {
+      box.querySelectorAll('[data-snap]').forEach(b => b.onclick = () => viewMedia(Inbox.msgs.find(m => String(m.id) === b.dataset.snap), t));
+      box.querySelectorAll('[data-media]').forEach(b => b.onclick = () => viewMedia(Inbox.msgs.find(m => String(m.id) === b.dataset.media), t));
+      box.querySelectorAll('img').forEach(im => { if (!im.complete) im.onload = () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }; });
+    };
+    if (onlyList && box0) { box0.innerHTML = list || emptyChat(t); box0.scrollTop = box0.scrollHeight; wire(box0); return; }
+    const head = t.kind === 'g' ? `${chatAvatar(t, 32)}<b class="dmwho">${esc(t.name)}<small>${(S.members[t.id] || []).length ? (S.members[t.id] || []).length + ' people · ' : ''}private group</small></b>` : `${avatar(authorOf(t.other), 32)}<b class="dmwho">${esc(t.other.name || t.other.handle || 'someone')}<small>@${esc(t.other.handle || '')}</small></b>`;
+    v.innerHTML = `<header class="dmtop"><button class="ib" data-back aria-label="Back">${svg('back')}</button>${head}<button class="ib" data-more aria-label="More">${svg('more')}</button></header>
       <div class="dmmsgs">${list || emptyChat(t)}</div>
-      <form class="dmsend"><textarea rows="1" maxlength="2000" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea><button class="ib" aria-label="Send">${svg('send')}</button></form>`;
-    const box = v.querySelector('.dmmsgs'); box.scrollTop = box.scrollHeight;
+      <form class="dmsend"><button type="button" class="ib camb" data-cam aria-label="Send a photo or video">${svg('camera')}</button><textarea rows="1" maxlength="2000" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea><button type="button" class="ib" data-pick aria-label="Pick from your photos">${svg('grid')}</button><button class="ib sendb" aria-label="Send">${svg('send')}</button><input type="file" accept="image/*,video/*" hidden></form>`;
+    const box = v.querySelector('.dmmsgs'); box.scrollTop = box.scrollHeight; wire(box);
     v.querySelector('[data-back]').onclick = () => { Inbox.open = null; drawInbox(); };
-    v.querySelector('[data-more]').onclick = () => sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
-    const f = v.querySelector('form'), ta = f.querySelector('textarea');
-    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
+    v.querySelector('[data-more]').onclick = () => t.kind === 'g'
+      ? sheet(`<div class="menu"><button data-m="wall">See the photo wall</button><button data-m="members">Members</button><button data-m="invite">Invite people</button><button data-x>Cancel</button></div>`, s => s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeSheet(); const g = groupOf(t.id), m = b.dataset.m; if (m === 'wall') { closeMessages(); setView('feed'); setScope(t.id); } if (m === 'members') openMembers(g); if (m === 'invite') showInvite(g); }))
+      : sheet(`<div class="menu"><button data-m="block" class="danger">Block @${esc(t.other.handle || 'this person')}</button><button data-x>Cancel</button></div>`, s => { s.querySelector('[data-m]').onclick = async () => { closeSheet(); const { error } = await Cloud.sb.from('blocks').insert({ blocked: t.other.id }); showToast(error && !/duplicate/i.test(error.message) ? 'Could not block' : 'Blocked. They can\'t message you now.'); }; });
+    const f = v.querySelector('form'), ta = f.querySelector('textarea'), fi = f.querySelector('input[type=file]');
+    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; f.classList.toggle('typing', !!ta.value.trim()); };
     ta.oninput = fit;
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); f.requestSubmit(); } };
+    f.querySelector('[data-cam]').onclick = () => Snap.camera(t);
+    f.querySelector('[data-pick]').onclick = () => { fi.value = ''; fi.click(); };
+    fi.onchange = () => { const file = fi.files && fi.files[0]; if (file) Snap.fromFile(file, t); };
     f.onsubmit = async e => {
       e.preventDefault(); const body = ta.value.trim(); if (!body) return; ta.value = ''; fit(); ta.focus();
-      const tmp = { id: 'tmp' + Date.now(), sender: me, body, created_at: new Date().toISOString(), pending: true }; Inbox.msgs.push(tmp); drawChat(true);
-      const { data, error } = await Cloud.sb.from('dm_messages').insert({ thread_id: t.id, body }).select().single();
+      const me = Cloud.user.id, tmp = { id: 'tmp' + Date.now(), sender: me, body, created_at: new Date().toISOString(), pending: true }; Inbox.msgs.push(tmp); drawChat(true);
+      const row = t.kind === 'g' ? { group_id: t.id, body } : { thread_id: t.id, body };
+      const { data, error } = await Cloud.sb.from(chatTable(t)).insert(row).select().single();
       Inbox.msgs = Inbox.msgs.filter(x => x !== tmp);
       if (error) { showToast(/row-level/.test(error.message) ? 'You can\'t message this person' : /slow down/i.test(error.message) ? 'Slow down a little' : 'Could not send'); ta.value = body; fit(); }
       else if (!Inbox.msgs.some(x => x.id === data.id)) Inbox.msgs.push(data);
       drawChat(true);
     };
   }
+  async function sendMedia(t, snap) { // snap: { blob, kind, poster (blob), w, h, dur, caption, once, local }
+    const me = Cloud.user.id, id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const base = `${t.kind === 'g' ? 'g' : 'dm'}/${t.id}/${id}`, vid = snap.kind === 'video';
+    const ext = vid ? (/webm/.test(snap.blob.type) ? 'webm' : /quicktime/.test(snap.blob.type) ? 'mov' : 'mp4') : 'jpg';
+    const path = `${base}.${ext}`, poster = vid && snap.poster ? `${base}.p.jpg` : null;
+    const meta = { w: snap.w, h: snap.h }; if (vid) { meta.dur = Math.round((snap.dur || 0) * 10) / 10; if (poster) meta.poster = poster; }
+    const tmp = { id: 'tmp' + id, sender: me, body: snap.caption || '', media_kind: snap.kind, media_meta: meta, media_path: path, once: snap.once, local: vid && snap.poster ? URL.createObjectURL(snap.poster) : snap.local, created_at: new Date().toISOString(), pending: true, prog: 0.05 };
+    if (Inbox.open === t) { Inbox.msgs.push(tmp); drawChat(true); }
+    const st = Cloud.sb.storage.from('chat-media');
+    const tick = p => { tmp.prog = p; if (Inbox.open === t) { const el = $('#dmView .dmmsgs'); if (el) { const pb = [...el.querySelectorAll('.pending .mprog i, .snapb.pending small')].pop(); if (pb && pb.tagName === 'I') pb.style.width = Math.round(p * 100) + '%'; else if (pb) pb.textContent = `Sending… ${Math.round(p * 100)}%`; } } };
+    try {
+      if (poster) { const { error } = await st.upload(poster, snap.poster, { contentType: 'image/jpeg' }); if (error) throw error; }
+      tick(0.3);
+      const { error } = await st.upload(path, snap.blob, { contentType: snap.blob.type || (vid ? 'video/mp4' : 'image/jpeg') }); if (error) { if (poster) st.remove([poster]); throw error; }
+      tick(0.9);
+      const row = { body: (snap.caption || '').slice(0, 2000), media_path: path, media_kind: snap.kind, media_meta: meta, once: !!snap.once, ...(t.kind === 'g' ? { group_id: t.id } : { thread_id: t.id }) };
+      const { data, error: e2 } = await Cloud.sb.from(chatTable(t)).insert(row).select().single();
+      if (e2) { st.remove([path, poster].filter(Boolean)); throw e2; }
+      if (!snap.once) { S.signed['cm:' + path] = snap.local; if (poster) S.signed['cm:' + poster] = tmp.local; }
+      Inbox.msgs = Inbox.msgs.filter(x => x !== tmp && x.id !== data.id); if (Inbox.open === t) { Inbox.msgs.push(data); drawChat(true); }
+      if (navigator.vibrate) navigator.vibrate(12);
+    } catch (e) {
+      Inbox.msgs = Inbox.msgs.filter(x => x !== tmp); if (Inbox.open === t) drawChat(true);
+      const m = String(e && e.message || e);
+      showToast(/bucket|not found|media_path|column|policy|row-level/i.test(m) ? 'Photos in messages turn on after the latest update' : /slow down/i.test(m) ? 'Slow down a little' : /exceeded|too large|size/i.test(m) ? 'That one is too big to send' : 'Could not send: ' + m.slice(0, 50));
+    }
+  }
+  async function viewMedia(m, t) { // full screen; a snap is gone when you close it, unless you save it
+    if (!m) return;
+    const me = Cloud.user.id, vid = m.media_kind === 'video', snap = m.once && !m.pending && m.sender !== me, chat = t.kind === 'g' ? 'group' : 'dm';
+    let src = m.local || cm(m.media_path), saved = false, files = [];
+    if (!src && m.media_path) { const { data } = await Cloud.sb.storage.from('chat-media').createSignedUrl(m.media_path, 600); src = data && data.signedUrl; }
+    if (!src) { m.gone = true; drawChat(true); return showToast('That one has already disappeared'); }
+    let v = $('#snapView'); if (!v) { v = document.createElement('div'); v.id = 'snapView'; document.body.appendChild(v); }
+    const from = m.sender === me ? 'You' : t.kind === 'g' ? nameIn(t.id, m.sender) : (t.other.name || t.other.handle || '');
+    v.hidden = false; v.classList.remove('out');
+    v.innerHTML = `<div class="sv-media">${vid ? `<video src="${esc(src)}" playsinline autoplay ${snap ? '' : 'controls'}></video>` : `<img src="${esc(src)}" alt="">`}</div>
+      <header><b>${esc(from)}</b><small>${ago(m.created_at)}${snap ? ' · 👻 disappears when you close it' : ''}</small><button class="ib" data-x aria-label="Close">${svg('close')}</button></header>
+      ${m.body ? `<p class="sv-cap">${esc(m.body)}</p>` : ''}
+      ${snap ? `<button class="btn sv-save" data-save>💾 Save in chat</button>` : ''}`;
+    if (snap) Cloud.sb.rpc('saw_snap', { chat, mid: m.id }).then(({ data, error }) => { if (!error) { files = data || []; m.seen_by = [...(m.seen_by || []), me]; } });
+    const close = async () => {
+      const vv = v.querySelector('video'); if (vv) vv.pause();
+      v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
+      if (snap && !saved) {
+        if (files.length) { const { error } = await Cloud.sb.storage.from('chat-media').remove(files); if (!error) { await Cloud.sb.rpc('snap_cleared', { chat, mid: m.id }); m.media_path = null; } m.gone = true; }
+      }
+      if (snap) drawChat(true);
+    };
+    v.querySelector('[data-x]').onclick = e => { e.stopPropagation(); close(); };
+    v.querySelector('.sv-media').onclick = () => { if (!vid) close(); };
+    const sb = v.querySelector('[data-save]');
+    if (sb) sb.onclick = async e => {
+      e.stopPropagation(); sb.disabled = true;
+      const { data, error } = await Cloud.sb.rpc('save_snap', { chat, mid: m.id });
+      if (error || !data) { sb.disabled = false; return showToast('Could not save it'); }
+      saved = true; m.once = false; m.gone = false; m.saved_by = me; S.signed['cm:' + m.media_path] = src; signChat([m]);
+      sb.textContent = '✓ Saved in chat'; sb.classList.add('done'); v.querySelector('header small').textContent = ago(m.created_at) + ' · saved in chat';
+      if (navigator.vibrate) navigator.vibrate(12);
+    };
+    history.pushState({ snap: 1 }, ''); const pop = () => { window.removeEventListener('popstate', pop); if (!v.hidden) close(); }; window.addEventListener('popstate', pop);
+  }
+
+  /* the Snapchat-style camera: tap for a photo, hold for a video, then send */
+  const SNAPMAX = 30; // seconds a held video can run
+  const Snap = {
+    stream: null, facing: 'environment', rec: null, t: null,
+    async camera(t) {
+      this.t = t; this.src = 'cam'; let v = $('#snapCam'); if (!v) { v = document.createElement('div'); v.id = 'snapCam'; document.body.appendChild(v); }
+      v.hidden = false; v.classList.remove('out'); primeAudio();
+      v.innerHTML = `<video class="sc-live" playsinline muted autoplay></video>
+        <header><button class="ib" data-x aria-label="Close">${svg('close')}</button><b>${esc(chatName(t))}</b><button class="ib" data-flip aria-label="Flip camera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button></header>
+        <div class="sc-bar"><button class="ib sc-gal" data-gal aria-label="Pick from your photos">${svg('grid')}</button><button class="sc-shut" aria-label="Tap for a photo, hold for a video"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button><span class="sc-sp"></span></div>
+        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" hidden>`;
+      const [fCap, fGal] = v.querySelectorAll('input[type=file]');
+      v.querySelector('[data-x]').onclick = () => this.close();
+      v.querySelector('[data-gal]').onclick = () => { fGal.value = ''; fGal.click(); };
+      fGal.onchange = fCap.onchange = e => { const file = e.target.files && e.target.files[0]; if (file) { this.stop(); this.fromFile(file, t, 'cam'); } };
+      v.querySelector('[data-flip]').onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.start(); };
+      const ok = await this.start();
+      if (!ok) { fCap.value = ''; fCap.click(); v.querySelector('.sc-hint').textContent = 'Camera not allowed here. Tap the round button to use your phone camera.'; v.querySelector('.sc-shut').onclick = () => { fCap.value = ''; fCap.click(); }; return; }
+      this.wireShutter(v);
+    },
+    async start() {
+      const v = $('#snapCam'); if (!v) return false; this.stop(true);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      const want = { facingMode: this.facing, width: { ideal: 1280 }, height: { ideal: 720 } };
+      try { this.stream = await navigator.mediaDevices.getUserMedia({ video: want, audio: true }); }
+      catch (e) { try { this.stream = await navigator.mediaDevices.getUserMedia({ video: want }); } catch (e2) { return false; } }
+      if (v.hidden) { this.stop(); return false; }
+      const lv = v.querySelector('.sc-live'); lv.srcObject = this.stream; lv.classList.toggle('mirror', this.facing === 'user'); lv.play().catch(() => {});
+      return true;
+    },
+    stop(keepView) { if (this.stream) this.stream.getTracks().forEach(tr => tr.stop()); this.stream = null; if (!keepView) { const lv = $('#snapCam .sc-live'); if (lv) lv.srcObject = null; } },
+    close() { this.stop(); clearTimeout(this.holdT); if (this.rec && this.rec.state !== 'inactive') { this.cancelRec = true; this.rec.stop(); } const v = $('#snapCam'); if (!v) return; v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240); },
+    wireShutter(v) {
+      const b = v.querySelector('.sc-shut'); let held = false;
+      b.onpointerdown = e => { e.preventDefault(); held = false; clearTimeout(this.holdT); this.holdT = setTimeout(() => { held = true; this.record(v); }, 260); };
+      const up = e => { e.preventDefault(); clearTimeout(this.holdT); if (held) { if (this.rec && this.rec.state === 'recording') this.rec.stop(); } else if (this.stream) this.photo(v); held = false; };
+      b.onpointerup = up; b.onpointercancel = () => { clearTimeout(this.holdT); if (held && this.rec && this.rec.state === 'recording') this.rec.stop(); };
+      b.oncontextmenu = e => e.preventDefault();
+    },
+    frame(lv, max) { const k = Math.min(1, max / Math.max(lv.videoWidth, lv.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(lv.videoWidth * k); c.height = Math.round(lv.videoHeight * k); const g = c.getContext('2d'); if (this.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(lv, 0, 0, c.width, c.height); return c; },
+    async photo(v) {
+      const lv = v.querySelector('.sc-live'); if (!lv.videoWidth) return;
+      v.classList.add('flash'); setTimeout(() => v.classList.remove('flash'), 220); if (navigator.vibrate) navigator.vibrate(8);
+      const c = this.frame(lv, 1080), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.84));
+      this.stop(); this.preview({ blob, kind: 'photo', w: c.width, h: c.height, local: URL.createObjectURL(blob) });
+    },
+    record(v) {
+      if (!this.stream || !window.MediaRecorder) return this.photo(v);
+      const mime = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+      let rec; try { rec = new MediaRecorder(this.stream, mime ? { mimeType: mime, videoBitsPerSecond: 1800000, audioBitsPerSecond: 96000 } : undefined); } catch (e) { return this.photo(v); }
+      const lv = v.querySelector('.sc-live'), parts = [], t0 = Date.now(), poster = this.frame(lv, 720); this.rec = rec; this.cancelRec = false;
+      v.classList.add('rec'); v.querySelector('.sc-hint').textContent = 'Recording… let go to stop';
+      const ring = v.querySelector('.sc-shut circle'); ring.style.animationDuration = SNAPMAX + 's';
+      const cap = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, SNAPMAX * 1000);
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = async () => {
+        clearTimeout(cap); v.classList.remove('rec'); this.rec = null; if (this.cancelRec) return;
+        const dur = (Date.now() - t0) / 1000; if (dur < 0.6) return this.photo(v);
+        const blob = new Blob(parts, { type: (rec.mimeType || mime || 'video/webm').split(';')[0] }), pb = await new Promise(r => poster.toBlob(r, 'image/jpeg', 0.8));
+        const w = lv.videoWidth, h = lv.videoHeight; this.stop();
+        this.preview({ blob, kind: 'video', poster: pb, w, h, dur: Math.min(dur, SNAPMAX), local: URL.createObjectURL(blob), mirror: this.facing === 'user' });
+      };
+      rec.start(1000); if (navigator.vibrate) navigator.vibrate(15);
+    },
+    async fromFile(file, t, src) { // from the phone's photos (or its own camera app)
+      this.t = t; this.src = src || 'file'; let v = $('#snapCam'); if (!v) { v = document.createElement('div'); v.id = 'snapCam'; document.body.appendChild(v); }
+      v.hidden = false; v.classList.remove('out', 'rec'); primeAudio();
+      if (/^video\//.test(file.type) || /\.(mp4|mov|webm|m4v)$/i.test(file.name || '')) {
+        v.innerHTML = `<div class="sc-prep"><b>Getting your video ready…</b><div class="sc-pbar"><i></i></div><button class="btn" data-x>Cancel</button></div>`;
+        const ctl = { stop: false }; v.querySelector('[data-x]').onclick = () => { ctl.stop = true; this.close(); };
+        try {
+          const r = await prepVideo(file, p => { const i = v.querySelector('.sc-pbar i'); if (i) i.style.width = Math.round(p * 100) + '%'; }, ctl);
+          const pb = await (await fetch(r.poster)).blob();
+          if (r.trimmed) showToast('Only the first minute will be sent');
+          this.preview({ blob: r.blob, kind: 'video', poster: pb, w: r.w, h: r.h, dur: r.dur, local: r.url });
+        } catch (e) { if (!ctl.stop) { showToast(String(e.message || e).slice(0, 90)); this.close(); } }
+        return;
+      }
+      try { const d = await shrink(file), blob = await (await fetch(d)).blob(), im = new Image(); im.src = d; await im.decode().catch(() => {}); this.preview({ blob, kind: 'photo', w: im.naturalWidth, h: im.naturalHeight, local: URL.createObjectURL(blob) }); }
+      catch (e) { showToast('That photo could not be opened'); this.close(); }
+    },
+    preview(snap) { // look it over, add words, choose 👻 or keep, send
+      const v = $('#snapCam'), t = this.t; if (!v || !t) return;
+      snap.once = true; // Isaac's call: snaps disappear by default, with the option to keep
+      v.classList.remove('rec');
+      v.innerHTML = `<div class="sc-pv">${snap.kind === 'video' ? `<video src="${esc(snap.local)}" playsinline autoplay loop class="${snap.mirror ? 'mirror' : ''}"></video>` : `<img src="${esc(snap.local)}" alt="">`}</div>
+        <header><button class="ib" data-x aria-label="Retake">${svg('close')}</button><b>${esc(chatName(t))}</b><span class="sc-sp"></span></header>
+        <input class="sc-cap" maxlength="250" placeholder="Add a few words…" enterkeyhint="done" aria-label="Words to send with it">
+        <div class="sc-send"><button class="sc-once on" data-once aria-pressed="true"><span>👻</span><div><b>Disappears</b><small>after it's opened</small></div></button><button class="btn primary sc-go" data-go>Send ${svg('send', 'sm')}</button></div>`;
+      const ob = v.querySelector('[data-once]'), cap = v.querySelector('.sc-cap');
+      ob.onclick = () => { snap.once = !snap.once; ob.classList.toggle('on', snap.once); ob.setAttribute('aria-pressed', snap.once); ob.querySelector('span').textContent = snap.once ? '👻' : '💾'; ob.querySelector('b').textContent = snap.once ? 'Disappears' : 'Stays in chat'; ob.querySelector('small').textContent = snap.once ? 'after it\'s opened' : 'like a normal photo'; if (navigator.vibrate) navigator.vibrate(8); };
+      cap.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); cap.blur(); } };
+      v.querySelector('[data-x]').onclick = () => { URL.revokeObjectURL(snap.local); if (this.src === 'file') return this.close(); this.camera(t); };
+      v.querySelector('[data-go]').onclick = () => { snap.caption = cap.value.trim(); this.close(); sendMedia(t, snap); };
+    },
+  };
 
   /* ---------- activity and profile ---------- */
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
-    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
+    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.kind === 'group_msg' ? { tid: 'g:' + n.group_id } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
@@ -4731,7 +5093,7 @@ const Social = (() => {
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
     Inbox.badge();
-    if (Inbox.unread()) { Cloud.sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).neq('kind', 'dm').then(() => Inbox.notes.forEach(n => { if (n.kind !== 'dm') n.read_at = n.read_at || new Date().toISOString(); })); }
+    if (Inbox.unread()) { Cloud.sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).not('kind', 'in', '(dm,group_msg)').then(() => Inbox.notes.forEach(n => { if (n.kind !== 'dm' && n.kind !== 'group_msg') n.read_at = n.read_at || new Date().toISOString(); })); }
     S.seen = Date.now(); persist('seen'); $('#tabbar .dot').hidden = true;
   }
   function renderProfile() {

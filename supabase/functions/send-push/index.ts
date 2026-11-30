@@ -125,6 +125,7 @@ const LINES: Record<string, (who: string, n: number, t: string) => [string, stri
   group_post: (w, _n, t) => [`${w} posted in your group`, t],
   group_join: w => [`${w} joined your group`, ''],
   tag: (w, _n, t) => [`${w} tagged you in a group photo`, t],
+  group_msg: (w, n, t) => [n > 1 ? `${w} and others in your group chat` : `${w} in your group chat`, t],
 };
 async function forNotification(id: number) {
   const { data: n } = await db.from('notifications').update({ pushed_at: new Date().toISOString() }).eq('id', id).is('pushed_at', null).select('id,user_id,actor,kind,n,text,post_id,thread_id,group_id').maybeSingle();
@@ -132,8 +133,8 @@ async function forNotification(id: number) {
   const { data: a } = n.actor ? await db.from('profiles').select('name,handle').eq('id', n.actor).maybeSingle() : { data: null };
   const who = a?.name || a?.handle || 'Someone';
   const [title, body] = (LINES[n.kind] ?? (() => ['Smokies Live', n.text ?? '']))(who, n.n ?? 1, n.text ?? '');
-  const url = n.kind === 'dm' ? `#dm=${n.thread_id}` : n.post_id ? `#post=s${n.post_id}` : '#activity';
-  return { title, body, url, tag: n.kind === 'dm' ? `dm${n.thread_id}` : `n${n.id}`, user_ids: [n.user_id], topic: n.kind };
+  const url = n.kind === 'dm' ? `#dm=${n.thread_id}` : n.kind === 'group_msg' ? `#dm=g:${n.group_id}` : n.post_id ? `#post=s${n.post_id}` : '#activity';
+  return { title, body, url, tag: n.kind === 'dm' ? `dm${n.thread_id}` : n.kind === 'group_msg' ? `gm${n.group_id}` : `n${n.id}`, user_ids: [n.user_id], topic: n.kind };
 }
 
 // Weather warnings worth waking someone for. Watches and advisories stay in the app (no panic).
