@@ -3938,7 +3938,7 @@ const Social = (() => {
     return mixed.slice(0, 120);
   }
   const vAR = m => m && m.w && m.h ? ` style="aspect-ratio:${Math.max(0.8, Math.min(1.91, m.w / m.h)).toFixed(3)}"` : ''; // tall clips show 4:5 in the feed, full height in stories and reels
-  const pic = p => p.vid ? `<video class="fv"${vAR(p.vm)} data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" muted playsinline loop preload="none" disablepictureinpicture></video><button class="vplay" data-act="vplay" aria-label="Play video">${svg('play')}</button><button class="snd" data-act="sound" aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>`
+  const pic = p => p.vid ? `<video class="fv"${vAR(p.vm)} data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" muted playsinline loop preload="none" disablepictureinpicture></video><button class="vplay" data-act="vplay" aria-label="Play video">${svg('play')}</button><button class="snd" data-act="sound" aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>${p.ref && p.ref.remote && !p.group ? `<button class="vfull" data-act="reels" aria-label="Watch in Smoky Reels">${svg('play', 'xs')} Reels</button>` : ''}`
     : `<img loading="lazy" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('broken')">`;
   function card(p, j) {
     if (p.kind === 'news') return newsCard(p, j);
@@ -4305,7 +4305,7 @@ const Social = (() => {
     $('#feed').addEventListener('click', onFeedClick);
     v.querySelector('[data-report]').onclick = () => openCreate('report');
     $('#scopes').onclick = e => { const b = e.target.closest('[data-scope]'); if (b) { bump(b); setScope(b.dataset.scope); } };
-    $('#fchips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'near' && !S.here && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { S.here = { lng: p.coords.longitude, lat: p.coords.latitude }; renderFeed(); }, () => {}, { timeout: 8000, maximumAge: 300000 }); S.filter = f; renderFeed(); $('#socialView').scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('#fchips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'reels') { if (window.Reels) Reels.open(); return; } if (f === 'near' && !S.here && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { S.here = { lng: p.coords.longitude, lat: p.coords.latitude }; renderFeed(); }, () => {}, { timeout: 8000, maximumAge: 300000 }); S.filter = f; renderFeed(); $('#socialView').scrollTo({ top: 0, behavior: 'smooth' }); };
     pullToRefresh(v);
     $('#feed').addEventListener('dblclick', e => { const m = e.target.closest('.media'); if (m && !e.target.closest('.snd,.vplay')) { const id = m.closest('.post').dataset.id; if (S.likes[id] || S.serverLikes[id]) { const h = m.querySelector('.burst'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } else like(id, true, m); } });
     let lastTap = 0; $('#feed').addEventListener('touchend', e => { const m = e.target.closest('.media'); if (!m || e.target.closest('.snd,.vplay')) return; const n = Date.now(); if (n - lastTap < 300) { const id = m.closest('.post').dataset.id; if (!(S.likes[id] || S.serverLikes[id])) like(id, true, m); else { const h = m.querySelector('.burst'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } e.preventDefault(); } lastTap = n; });
@@ -4338,7 +4338,7 @@ const Social = (() => {
     if ($('#lcard')) $('#lcard').hidden = true;
   }
   let feedCache = [];
-  const FILTERS = [['all', 'For you'], ['friends', 'Friends'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
+  const FILTERS = [['all', 'For you'], ['reels', 'Reels'], ['friends', 'Friends'], ['report', 'Happening now'], ['near', 'Near me'], ['news', 'News'], ['event', 'Events'], ['cam', 'Cameras'], ['user', 'People'], ['road', 'Roads']];
   function filtered(all) {
     const f = S.filter; if (f === 'all') return all;
     if (f === 'friends') { const F = Friends.ids(); return all.filter(x => x.ref && x.ref.uid && F.has(x.ref.uid) && !x.group); }
@@ -4347,7 +4347,7 @@ const Social = (() => {
   }
   function renderChips(all) {
     const n = all.filter(x => x.kind === 'report').length;
-    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
+    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : k === 'reels' ? svg('play', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
@@ -4426,7 +4426,7 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { drawFeed(); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
   function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
     if (S.filter === 'news') return renderNewsroom(f);
@@ -4487,6 +4487,7 @@ const Social = (() => {
     if (act === 'more') openMore(p);
     if (act === 'read') { if (e.target.closest('a')) return; openArticle(p, b); }
     if (act === 'sound') Vid.toggle();
+    if (act === 'reels' && window.Reels) Reels.open(p.ref.sid);
     if (act === 'vplay') { const v = b.parentNode.querySelector('video'); if (v) { v.dataset.go = 1; v.paused ? Vid.play(v) : v.pause(); } }
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -5522,7 +5523,8 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp };
+  return { init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
+    kit: { S, Cloud, remoteItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady } };
 })();
 /* SOCIAL-END */
 window.Social = Social;
@@ -5535,6 +5537,8 @@ bootFeed();
 <script src="webpush.js?v=1" defer></script>
 <link rel="stylesheet" href="mapme.css?v=3">
 <script src="mapme.js?v=5" defer></script>
+<link rel="stylesheet" href="reels.css?v=1">
+<script src="reels.js?v=1" defer></script>
 <link rel="stylesheet" href="events.css?v=1">
 <script src="events.js?v=1" defer></script>
 <script>

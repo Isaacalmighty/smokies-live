@@ -1,0 +1,127 @@
+/* SMOKY REELS: full-screen swipe-up videos (reels.js) */
+#reelsView{--rl-ember:#f2a65a;--rl-ink:#f4eedf;--rl-spring:cubic-bezier(.22,1.3,.36,1);--rl-io:cubic-bezier(.65,0,.35,1);
+  position:fixed;inset:0;z-index:29;background:#000;color:var(--rl-ink);font-family:var(--font-ui,system-ui,-apple-system,Roboto,sans-serif);
+  animation:rl-in .42s var(--rl-spring) both;overscroll-behavior:contain;touch-action:pan-y}
+#reelsView.out{animation:rl-out .3s var(--rl-io) forwards}
+@keyframes rl-in{from{opacity:0;transform:translateY(6%) scale(.96);border-radius:24px}}
+@keyframes rl-out{to{opacity:0;transform:translateY(8%) scale(.95)}}
+@media (min-width:761px){#reelsView{left:50%;width:min(460px,100vw);top:14px;bottom:14px;transform:translateX(-50%);border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.84)}
+  @keyframes rl-in{from{opacity:0;transform:translateX(-50%) scale(.93)}}@keyframes rl-out{to{opacity:0;transform:translateX(-50%) scale(.94) translateY(30px)}}}
+body.reels-on #tabbar{visibility:hidden}
+
+.rl-ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.rl-ic.sm{width:16px;height:16px}
+
+/* top bar */
+.rl-top{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;pointer-events:none}
+.rl-top>*{pointer-events:auto}
+.rl-top h2{margin:0 auto 0 4px;font:400 23px/1 "The Last Trunks",var(--font-brand,system-ui);letter-spacing:.03em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.rl-top h2 em{font-style:normal;color:var(--rl-ember)}
+.rl-x{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;cursor:pointer;transition:transform .35s var(--rl-spring)}
+.rl-x:active{transform:scale(.86)}
+
+/* the swipe track: one clip per screen, snapping */
+.rl-track{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rl-track::-webkit-scrollbar{display:none}
+.rl-item{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#05080a;contain:strict}
+.rl-bg{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(26px) brightness(.45) saturate(1.2)}
+.rl-item.tall .rl-bg{display:none}
+.rl-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.rl-item.tall .rl-v{object-fit:cover}
+.rl-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 18%,transparent 55%,rgba(0,0,0,.72))}
+.rl-item.broken .rl-v{opacity:.25}
+.rl-item.broken::after{content:"This video can't play right now";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);padding:10px 16px;border-radius:999px;font-size:14px}
+/* a soft spinner while the next clip warms up */
+.rl-item:not(.rl-end):not(.broken):is(.wait,:not(.ready))::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;z-index:1;opacity:0;animation:rl-spin .9s linear infinite,rl-fadein .2s .35s forwards}
+@keyframes rl-spin{to{transform:rotate(1turn)}}@keyframes rl-fadein{to{opacity:1}}
+
+/* play / pause flash, double-tap heart */
+.rl-pp{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:rgba(0,0,0,.42);display:grid;place-items:center;opacity:0;pointer-events:none;z-index:2}
+.rl-pp .rl-ic{width:40px;height:40px;fill:#fff;stroke:#fff}
+.rl-pp.go{animation:rl-pp .7s var(--rl-spring)}
+@keyframes rl-pp{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.05)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+.rl-heart{position:absolute;z-index:3;width:110px;height:110px;margin:-55px;pointer-events:none;color:#ff4d5e;animation:rl-heart .9s var(--rl-spring) forwards}
+.rl-heart .rl-ic{width:100%;height:100%;fill:currentColor;stroke:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+@keyframes rl-heart{0%{opacity:0;transform:scale(.2) rotate(var(--tilt))}18%{opacity:1;transform:scale(1.18) rotate(var(--tilt))}32%{transform:scale(.94) rotate(var(--tilt))}46%{transform:scale(1) rotate(var(--tilt))}75%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(.8) rotate(var(--tilt))}}
+
+/* right-hand buttons */
+.rl-side{position:absolute;z-index:3;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;flex-direction:column;gap:14px;align-items:center}
+.rl-b{display:flex;flex-direction:column;align-items:center;gap:3px;width:58px;border:0;background:none;color:#fff;cursor:pointer;padding:4px 0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.rl-b .rl-ic{width:32px;height:32px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5));transition:transform .4s var(--rl-spring)}
+.rl-b:active .rl-ic{transform:scale(.8)}
+.rl-b b{font-size:13px;font-weight:700}
+.rl-like.on .rl-ic{fill:#ff4d5e;stroke:#ff4d5e}
+.rl-bump .rl-ic,.rl-x.rl-bump{animation:rl-bump .5s var(--rl-spring)}
+@keyframes rl-bump{0%{transform:scale(1)}30%{transform:scale(.7)}65%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* who, caption, place */
+.rl-info{position:absolute;z-index:3;left:14px;right:78px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-shadow:0 1px 6px rgba(0,0,0,.65)}
+.rl-who{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px}
+.rl-who .av{box-shadow:0 0 0 2px #fff}
+.rl-who span{opacity:.75;font-size:14px}
+.rl-cap{margin:8px 0 0;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-line}
+.rl-cap.open{-webkit-line-clamp:12}
+.rl-place{margin-top:9px;display:inline-flex;align-items:center;gap:5px;max-width:100%;border:0;border-radius:999px;padding:6px 12px 6px 9px;background:rgba(255,255,255,.17);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* how far through the clip */
+.rl-bar{position:absolute;z-index:3;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:3px;background:rgba(255,255,255,.18)}
+.rl-bar i{display:block;height:100%;background:var(--rl-ember);transform-origin:0 50%;transform:scaleX(0);transition:transform .26s linear}
+
+/* entrance: the words and buttons settle in after the clip appears (follow-through) */
+.rl-item .rl-side,.rl-item .rl-info{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .55s var(--rl-spring)}
+.rl-item.ready .rl-side,.rl-item.ready .rl-info{opacity:1;transform:none}
+.rl-item.ready .rl-side{transition-delay:.08s}
+
+/* swipe hint, first time only */
+.rl-hint{position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none;animation:rl-hint 1.6s var(--rl-io) .9s 3 both}
+.rl-hint .rl-ic{width:34px;height:34px;stroke-width:2.4}
+.rl-hint.gone{animation:none;opacity:0;transition:opacity .3s}
+@keyframes rl-hint{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}55%{transform:translate(-50%,-26px)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+
+/* empty and end cards */
+.rl-end{display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 0%,#24402f,#070b09 70%)}
+.rl-msg{max-width:330px;padding:0 24px;text-align:center;animation:rl-rise .7s var(--rl-spring) both}
+@keyframes rl-rise{from{opacity:0;transform:translateY(24px)}}
+.rl-art{width:150px;height:auto;margin-bottom:14px}
+.rl-art circle{animation:rl-sun 5s ease-in-out infinite alternate}
+@keyframes rl-sun{to{transform:translateY(5px)}}
+.rl-msg h3{margin:0 0 8px;font:400 30px/1.1 "The Last Trunks",var(--font-brand,system-ui);letter-spacing:.02em}
+.rl-msg p{margin:0 0 20px;font-size:16px;line-height:1.5;opacity:.85}
+.rl-msg small{display:block;margin-top:12px;opacity:.6;font-size:13px}
+.rl-cta,.rl-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;font-family:inherit;font-weight:700;font-size:17px;cursor:pointer;transition:transform .35s var(--rl-spring)}
+.rl-cta{background:var(--rl-ember);color:#1b130b}
+.rl-ghost{margin-top:10px;background:rgba(255,255,255,.1);color:#fff}
+.rl-cta:active,.rl-ghost:active{transform:scale(.95)}
+.rl-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.rl-load i{width:10px;height:10px;border-radius:50%;background:var(--rl-ember);animation:rl-dot 1s var(--rl-io) infinite alternate}
+.rl-load i:nth-child(2){animation-delay:.15s}.rl-load i:nth-child(3){animation-delay:.3s}
+@keyframes rl-dot{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:translateY(-6px)}}
+
+/* the Smoky Reels row in the For you feed (covers only, nothing plays) */
+.rl-rail{margin:6px 0 18px;padding:12px 0 4px;border-block:1px solid rgba(255,255,255,.07)}
+.rl-rh{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px}
+.rl-rh b{display:flex;align-items:center;gap:8px;font:400 20px/1 "The Last Trunks",var(--font-brand,system-ui);letter-spacing:.03em}
+.rl-rh b em{font-style:normal;color:var(--ember,#f2a65a)}
+.rl-rh b .rl-ic{width:22px;height:22px;color:var(--ember,#f2a65a)}
+.rl-rh button{border:0;background:none;color:var(--ember,#f2a65a);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px 0 8px 12px}
+.rl-row{display:flex;gap:10px;overflow-x:auto;padding:0 14px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.rl-row::-webkit-scrollbar{display:none}
+.rl-card{position:relative;flex:0 0 auto;width:118px;aspect-ratio:9/16;border:0;padding:0;border-radius:14px;overflow:hidden;background:#1a2420;color:#fff;cursor:pointer;scroll-snap-align:start;box-shadow:0 0 0 2px var(--ember,#f2a65a);transition:transform .4s var(--rl-spring,cubic-bezier(.22,1.3,.36,1))}
+.rl-card.seen{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.rl-card:active{transform:scale(.94)}
+.rl-card img{width:100%;height:100%;object-fit:cover;display:block}
+.rl-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 60%,rgba(0,0,0,.7))}
+.rl-cd{position:absolute;z-index:1;top:7px;left:7px;display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700}
+.rl-cd .rl-ic{fill:#fff;stroke:#fff}
+.rl-ch{position:absolute;z-index:1;left:7px;right:7px;bottom:8px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the full-screen button on feed videos */
+.media.vid .vfull{position:absolute;z-index:2;left:10px;bottom:10px;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:6px 11px 6px 8px;background:rgba(0,0,0,.5);color:#fff;font:700 13px system-ui,-apple-system,Roboto,sans-serif;cursor:pointer}
+.media.vid .vfull .ic{fill:#fff}
+
+/* Bigger words: bigger buttons and text */
+html.easy #reelsView .rl-b b,html.easy .rl-cap,html.easy .rl-who{font-size:17px}
+html.easy #reelsView .rl-b .rl-ic{width:38px;height:38px}
+html.easy .rl-card{width:140px}
+
+@media (prefers-reduced-motion:reduce){#reelsView,#reelsView *,.rl-rail *{animation:none!important;transition:none!important}.rl-item .rl-side,.rl-item .rl-info{opacity:1;transform:none}}
