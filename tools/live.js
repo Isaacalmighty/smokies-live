@@ -231,6 +231,7 @@ const Live = (() => {
     const where = o.place ? `<span class="pin-chip">${esc(o.place.name)}</span>` : '';
     const link = o.link || o.page || (kind === 'gauge' ? `https://waterdata.usgs.gov/monitoring-location/${o.id}/` : null);
     c.innerHTML = `<button class="close" aria-label="Close">✕</button><div class="eyebrow c-${kind}">${label}${o.source ? ' · ' + esc(o.source) : ''}</div><h3>${esc(title)}</h3>${body}${text ? `<p>${esc(String(text).slice(0, 600))}</p>` : ''}<div class="mt">${where}${o.published ? `<span>${ago(o.published)}</span>` : ''}</div>
+      ${kind === 'event' && window.Events ? Events.cardBits(o) : ''}
       ${kind === 'fire' ? '<button class="btn hzgo" id="lcHz">🧭 Wind and possible spread</button>' : kind === 'alert' && window.Hazards && Hazards.isFlood(o) ? '<button class="btn hzgo" id="lcHz">🌊 What this means near you</button>' : ''}
       <div class="acts">${ll ? '<button class="btn" id="lcFly">Fly here</button>' : ''}${link ? `<a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">${kind === 'news' ? 'Read story' : kind === 'cam' && o.live ? 'Watch live' : 'Open source'}</a>` : ''}</div>
       ${o.place && o.place.kind !== 'nps' ? '<div class="mt" style="margin-top:8px">Location matched from place names in the story, so it can be approximate.</div>' : ''}`;
