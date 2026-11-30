@@ -29,3 +29,9 @@ Website notifications (update 8): the encryption and signing in send-push are ch
     NODE_PATH=<that folder>/node_modules node webpush_test.mjs
 
 Expected: 7 checks passed. The SQL (08_web_push.sql) runs after the same setup as update 5 plus 03_push.sql.
+
+Check-ins (update 12), after supabase_stub.sql and setup.sql:
+
+    psql -d t -f ../12_checkins.sql -f checkins_test.sql
+
+Expected: you see only your own check-ins, nobody can add, change or delete one for someone else, anon can't read any, visits can't be in the future, and a check-in photo must be in your own folder.
