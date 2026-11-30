@@ -2089,6 +2089,27 @@ function stopOrbit() { orbitToken++; clearInterval(spinWatch); if (spinning && m
    Jumping every frame told the rest of the app "the map just stopped" 60 times a second
    (rain, labels and pin tidying all redid their work each time), which made spins stutter on phones.
    The speed curve is baked into the easing: slow in, steady, slow out (Disney: slow in and slow out). */
+/* Ground height. MapLibre's smooth camera moves keep the height of the spot they started from
+   (5.x copies it over at every frame), so after a long glide the camera can be aimed at a point
+   hundreds of meters up in the air above where it should be: your dot ends up off the bottom of the screen.
+   groundAt() reads the real height, and settleGround() eases the camera down onto it. */
+function groundAt(ll) { try { const e = map.terrain && map.queryTerrainElevation(ll); return e == null || isNaN(e) ? null : e; } catch (e) { return null; } }
+function groundShiftPx(e) { // roughly how far the picture moves on screen if the height changes by e meters
+  const c = map.getCenter(), mpp = 156543.03 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+  return Math.abs(e) / mpp * Math.sin(map.getPitch() * Math.PI / 180);
+}
+function settleGround(tok, done) {
+  const g = groundAt(map.getCenter()), e0 = map.transform && map.transform.elevation;
+  if (g == null || e0 == null || Math.abs(g - e0) < 0.5) return done();
+  const px = groundShiftPx(g - e0), dur = Math.min(1100, Math.max(250, px * 2.2)), t0 = performance.now();
+  const step = now => {
+    if (tok !== orbitToken) return;
+    const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 3); // eases out: lands softly
+    map.jumpTo({ elevation: e0 + (g - e0) * k });
+    if (t < 1) requestAnimationFrame(step); else done();
+  };
+  requestAnimationFrame(step);
+}
 function spinCurve(dur, rampIn, rampOut) {
   const N = 240, v = [], P = [0]; let sum = 0;
   const smooth = t => t * t * (3 - 2 * t);
@@ -2102,9 +2123,10 @@ function spin({ speed, dur, rampIn = 2500, rampOut = 4000, zoomBy = 0, target = 
   stopOrbit(); const tok = orbitToken;
   const curve = spinCurve(dur, rampIn, rampOut);
   const turn = Math.max(-175, Math.min(175, speed * curve.area)); // one animation can turn up to half a lap
-  const b0 = map.getBearing(), z0 = map.getZoom(), t0 = performance.now();
+  let b0, z0, t0;
   let seg = 0, aim = null;
   const run = (from, center) => { // from: how far along (0..1) the whole spin already is
+    if (b0 == null) { b0 = map.getBearing(); z0 = map.getZoom(); t0 = performance.now(); }
     const my = ++seg, p0 = curve.ease(from), left = 1 - p0;
     if (left <= 0.002) { spinning = false; return; }
     const opt = {
@@ -2116,7 +2138,9 @@ function spin({ speed, dur, rampIn = 2500, rampOut = 4000, zoomBy = 0, target = 
     map.once('moveend', () => { if (tok === orbitToken && my === seg) { spinning = false; clearInterval(spinWatch); } });
   };
   const at = () => { const ll = typeof target === 'function' ? target() : target; return ll ? [ll.lng ?? ll[0], ll.lat ?? ll[1]] : null; };
-  aim = at(); run(0, aim);
+  // first ease the camera onto the real ground height (see groundAt), so the spin circles the right spot
+  spinning = true; map.triggerRepaint();
+  requestAnimationFrame(() => { if (tok === orbitToken) settleGround(tok, () => { if (tok === orbitToken) { aim = at(); run(0, aim); } }); });
   if (typeof target === 'function') spinWatch = setInterval(() => { // you moved (walking, driving): bend the spin to keep you in the middle
     if (tok !== orbitToken || !spinning) return clearInterval(spinWatch);
     const ll = at(); if (!ll || !aim) return;
@@ -2167,6 +2191,9 @@ new MutationObserver(() => { if (document.body.dataset.view !== 'map') stopOrbit
 function cinematic(dest, duration = 4200, after) {
   stopOrbit();
   const cur = { zoom: map.getZoom(), pitch: map.getPitch() };
+  // aim the glide at the destination's real ground height up front, when the change is too small to notice from here
+  const g = groundAt(dest.center), e0 = map.transform && map.transform.elevation;
+  if (g != null && e0 != null && groundShiftPx(g - e0) < 14) map.jumpTo({ elevation: g });
   // anticipation: a small pull-back before the move
   map.easeTo({ zoom: cur.zoom - 0.25, pitch: Math.max(0, cur.pitch - 6), duration: 420, easing: t => t * (2 - t) });
   setTimeout(() => {
