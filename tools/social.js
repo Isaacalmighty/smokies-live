@@ -225,6 +225,27 @@ const Social = (() => {
   const nkey = t => String(t || '').toLowerCase().replace(/\W+/g, '').slice(0, 60);
   const OUTLET_RX = [[/mountain press/i, 'The Mountain Press'], [/wbir/i, 'WBIR 10News'], [/wate/i, 'WATE 6 On Your Side'], [/wvlt/i, 'WVLT'], [/knox ?news|news sentinel/i, 'Knox News'], [/daily times/i, 'The Daily Times'], [/smoky mountain news/i, 'Smoky Mountain News'], [/wlos/i, 'WLOS'], [/citizen[- ]times/i, 'Citizen Times'], [/national park service|nps\.gov/i, 'National Park Service'], [/city of sevierville/i, 'City of Sevierville']];
   const outletName = s => { for (const [rx, n] of OUTLET_RX) if (rx.test(s || '')) return n; return s || 'Local news'; };
+  // only alerts that cover where you are, and news from your town and close by (Live decides, see "where you are")
+  const alertHere = a => !Live.alertHere || Live.alertHere(a), newsHere = n => !Live.newsHere || Live.newsHere(n);
+  function areaBar() { // says whose news this is, and lets you widen it
+    if (!Live.here || S.scope !== 'public' || !['all', 'news'].includes(S.filter)) return '';
+    const h = Live.here(), all = Live.area() === 'all';
+    return `<div class="areabar${all ? ' wide' : ''}">${svg(all ? 'globe' : 'pin', 'sm')}<span><b>${all ? 'Whole Smokies area' : 'News and alerts for ' + esc(h.n)}</b><small>${all ? 'Showing every town' : h.live ? 'Using where you are right now' : 'Your town. Turn on location to follow you.'}</small></span><button data-area>Change</button></div>`;
+  }
+  function areaMenu(btn) {
+    const bar = btn.closest('.areabar'); let m = bar.nextElementSibling;
+    if (m && m.classList.contains('areamenu')) { m.remove(); return; }
+    const h = Live.here(), all = Live.area() === 'all';
+    bar.insertAdjacentHTML('afterend', `<div class="areamenu"><button data-am="near" aria-pressed="${!all}">${svg('pin', 'sm')}<span><b>Just around me</b><small>Alerts for my spot, news from ${esc(h.n)} and close by</small></span></button>${h.live ? '' : `<button data-am="gps">${svg('locate', 'sm')}<span><b>Use where I am right now</b><small>Follows you as you drive</small></span></button>`}${window.UX && UX.askHome ? `<button data-am="town">${svg('home', 'sm')}<span><b>Pick my town</b><small>Now: ${esc((Live.home() || {}).n || h.n)}</small></span></button>` : ''}<button data-am="all" aria-pressed="${all}">${svg('globe', 'sm')}<span><b>Whole Smokies area</b><small>Every town's news and alerts</small></span></button></div>`);
+    bar.nextElementSibling.onclick = async e => {
+      const b = e.target.closest('[data-am]'); if (!b) return; const k = b.dataset.am;
+      if (k === 'all' || k === 'near') { Live.setArea(k); return; }
+      if (k === 'town') { Live.setArea('near'); UX.askHome(false); return; }
+      b.querySelector('b').textContent = 'Finding you…';
+      Live.setArea('near'); if (!(await Live.askLocation())) { showToast('Location is off. Turn it on in your phone settings, or pick your town.'); renderFeed(); }
+    };
+  }
+  window.addEventListener('smokies:here', () => { fiAt = 0; if (S.view === 'feed' && S.scope === 'public') renderFeed(); });
   function allNews() { // stories from the 5-minute collector, plus the backup feed, one post per story
     const out = new Map();
     (S.news || []).forEach(n => out.set(nkey(n.title), { ...n, source: outletName(n.source) }));
@@ -267,9 +288,9 @@ const Social = (() => {
     S.posts.forEach(p => out.push({ id: 'u' + p.id, kind: 'user', a: meAcct(), t: p.t, img: p.img, text: p.caption, place: p.place, tag: p.tag, mine: true, local: true, ref: p }));
     out.forEach(x => { if (x.kind === 'user' && isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === 'report' && out[i].rs.gone) out.splice(i, 1);
-    L.alerts.forEach((a, i) => out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: (a.description || a.headline || '').replace(/\s*\*\s*/g, ' ').slice(0, 400), place: null, refK: 'alert', refI: i }));
+    L.alerts.forEach((a, i) => alertHere(a) && out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: (a.description || a.headline || '').replace(/\s*\*\s*/g, ' ').slice(0, 400), place: null, refK: 'alert', refI: i }));
     L.traffic.cameras.forEach((c, i) => out.push({ id: 'cam' + c.id, kind: 'cam', a: acct(c.source), t: new Date().toISOString(), img: c.img ? (c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img) : null, card: c.img ? null : 'cam', title: c.name, spot: c.spot, live: c.still || c.live, text: c.img ? c.name + (c.still ? ' · new image every few minutes' : '') : '', link: c.img ? null : c.page, place: c.lng != null ? { name: (c.spot || c.name).replace(/ Webcam$/, ''), lng: c.lng, lat: c.lat } : null, refK: 'cam', refI: i }));
-    allNews().forEach(n => out.push({ id: 'n' + n.id, kind: 'news', fresh: S.freshNews.has(n.id), a: acct(n.source), t: n.published, img: n.img, card: n.img ? null : 'headline', title: n.title, text: n.summary && n.summary !== n.title ? n.summary : '', cat: ncat(n), author: n.author || null, place: n.place, link: n.link, ...(n.li != null ? { refK: 'news', refI: n.li } : {}) }));
+    allNews().filter(newsHere).forEach(n => out.push({ id: 'n' + n.id, kind: 'news', fresh: S.freshNews.has(n.id), a: acct(n.source), t: n.published, img: n.img, card: n.img ? null : 'headline', title: n.title, text: n.summary && n.summary !== n.title ? n.summary : '', cat: ncat(n), author: n.author || null, place: n.place, link: n.link, ...(n.li != null ? { refK: 'news', refI: n.li } : {}) }));
     L.events.forEach((n, i) => out.push({ id: 'e' + n.id, kind: 'event', a: acct(n.source), t: n.published || n.start, img: n.img, card: n.img ? null : 'event', title: n.title, text: n.summary, start: n.start, place: n.place, link: n.link, refK: 'event', refI: i }));
     L.traffic.incidents.forEach((n, i) => out.push({ id: 'r' + n.id, kind: 'road', a: acct(n.source), t: n.start, card: 'road', title: n.title, text: n.desc, place: n.place || (n.lng != null ? { name: n.road || 'Road', lng: n.lng, lat: n.lat } : null), link: n.link, refK: 'traffic', refI: i }));
     // mix it like a real feed: your posts and alerts first, then news with webcams and events woven in
@@ -385,10 +406,10 @@ const Social = (() => {
     const counts = {}; all.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
     const outlets = [...new Set(all.map(p => p.a.name))].map(n => ({ n, a: all.find(p => p.a.name === n).a, k: all.filter(p => p.a.name === n).length })).sort((a, b) => b.k - a.k);
     const today = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
-    let h = `<div class="nroom"><header class="nmast"><small>${esc(today)}</small><h2>Local News</h2><span>${all.length} stories from ${outlets.length} newsrooms in the last 3 days</span></header>
+    let h = `<div class="nroom"><header class="nmast"><small>${esc(today)}</small><h2>Local News</h2><span>${all.length} stories from ${outlets.length} newsrooms in the last 3 days${Live.area && Live.area() === 'near' && Live.here ? ' around ' + esc(Live.here().n) : ''}</span></header>
       <div class="nsecs chips" role="tablist">${[['all', 'Top'], ...NSEC_ORDER.filter(c => counts[c]).map(c => [c, c])].map(([k, l]) => `<button data-nsec="${esc(k)}" aria-selected="${sec === k && !src}" style="--k:${NSEC[k] || 'var(--ink)'}">${esc(l)}${k !== 'all' ? ` <small>${counts[k]}</small>` : ''}</button>`).join('')}</div>
       <div class="nouts">${outlets.map(o => `<button data-nsrc="${esc(o.n)}" aria-pressed="${src === o.n}">${avatar(o.a, 40)}<span>${esc(o.n.replace(/ On Your Side$/, ''))}</span></button>`).join('')}</div>`;
-    if (!all.length) h += `<div class="empty">${svg('search', 'big')}<b>No stories yet</b><span>Local newsrooms will show up here as they publish.</span></div>`;
+    if (!all.length) h += `<div class="empty">${svg('search', 'big')}<b>No stories yet</b><span>${Live.area && Live.area() === 'near' && Live.here ? `Nothing from ${esc(Live.here().n)} or close by in the last 3 days. Tap Change above to see the whole Smokies area.` : 'Local newsrooms will show up here as they publish.'}</span></div>`;
     else if (sec === 'all' && !src) {
       const ranked = [...all].sort((a, b) => newsScore(b) - newsScore(a)); const used = new Set();
       const hero = ranked[0]; used.add(hero.id);
@@ -461,7 +482,8 @@ const Social = (() => {
     const isMe = rs => !!(Cloud.user && rs[0].user_id === Cloud.user.id);
     [...byU.values()].sort((a, b) => isMe(b) - isMe(a) || b.some(r => r.video_url) - a.some(r => r.video_url)).slice(0, 12).forEach(rs => st.push({ a: authorOf(rs[0]), label: isMe(rs) ? 'Your story' : rs[0].handle || 'someone', slides: rs.slice(0, 10).reverse().map(r => ({ img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, text: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null, t: r.created_at })) }));
     if (L.wx) { const c = L.wx.current; st.push({ a: acct('Weather'), label: 'Weather', slides: [{ wx: true, title: `${Math.round(c.temperature_2m)}° in Gatlinburg`, text: `Feels like ${Math.round(c.apparent_temperature)}°. Wind ${Math.round(c.wind_speed_10m)} mph, gusts ${Math.round(c.wind_gusts_10m)}. ${Math.round(c.cloud_cover)}% cloud cover.${L.grid && L.grid.summit ? ` Le Conte summit ${Math.round(L.grid.summit.temperature_2m)}°.` : ''}`, fly: { center: [-83.47, 35.64], zoom: 11.2, pitch: 74, bearing: 200 } }] }); }
-    if (L.alerts.length) st.push({ a: acct('Weather'), label: 'Alerts', hot: true, slides: L.alerts.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220) })) });
+    const myAl = L.alerts.filter(alertHere);
+    if (myAl.length) st.push({ a: acct('Weather'), label: 'Alerts', hot: true, slides: myAl.map(a => ({ alert: true, title: a.event, text: (a.headline || '').slice(0, 220) })) });
     L.traffic.cameras.filter(c => c.img && (c.still || c.live)).forEach(c => st.push({ a: { ...acct(c.source), photo: c.img }, label: c.name.replace(/ Webcam$/, ''), slides: [{ img: c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img, title: c.name, live: true, place: { name: c.name, lng: c.lng, lat: c.lat } }] }));
     const today = L.events.filter(e => e.place).slice(0, 8);
     if (today.length) st.push({ a: acct('Gatlinburg'), label: 'Events', slides: today.map(e => ({ img: e.img, title: e.title, text: e.place.name, place: e.place })) });
@@ -635,7 +657,8 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
+  function renderFeed() { drawFeed(); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
     if (S.filter === 'news') return renderNewsroom(f);
     feedCache = filtered(all);
@@ -671,7 +694,7 @@ const Social = (() => {
     const L = Live.st; const el = $('#sv-side'); if (!el) return;
     const me = meAcct();
     el.innerHTML = `<div class="meRow">${avatar(me, 44)}<div><b>${esc(me.h)}</b><span>${esc(me.name)}</span></div><button class="link" data-p>${S.me ? 'Edit' : 'Set up'}</button></div>
-      ${L.wx ? `<div class="sideCard"><small>Right now</small><b>${Math.round(L.wx.current.temperature_2m)}° · ${esc(document.getElementById('wxDesc') ? document.getElementById('wxDesc').querySelector('b')?.textContent || '' : '')}</b><span>${L.alerts.length ? esc(L.alerts[0].event) : 'No weather alerts'}</span></div>` : ''}
+      ${L.wx ? `<div class="sideCard"><small>Right now</small><b>${Math.round(L.wx.current.temperature_2m)}° · ${esc(document.getElementById('wxDesc') ? document.getElementById('wxDesc').querySelector('b')?.textContent || '' : '')}</b><span>${L.alerts.filter(alertHere).length ? esc(L.alerts.filter(alertHere)[0].event) : 'No weather alerts for ' + esc(Live.here ? Live.here().n : 'you')}</span></div>` : ''}
       <button class="btn primary sideRep" data-rep>${svg('alert', 'sm')} Report something</button>
       ${Cloud.on && !Cloud.groupsOff ? `<div class="sideHead">Private groups</div>${S.groups.map(g => `<button class="meRow sm grow" data-scope="${g.id}"><span class="gdot" style="--c:${esc(g.color)}">${esc(g.emoji)}</span><div><b>${esc(g.name)}</b><span>${g.role === 'owner' ? 'You run this group' : 'Member'}</span></div></button>`).join('')}<button class="meRow sm grow" data-scope="new"><span class="gdot">+</span><div><b>Create or join a group</b><span>A private feed for your family</span></div></button>` : ''}
       <div class="sideHead">Accounts in your feed</div>${[...new Set([...L.news.map(n => n.source), ...L.events.map(e => e.source)])].slice(0, 6).map(s => { const a = acct(s); return `<div class="meRow sm">${avatar(a, 32)}<div><b>${esc(a.h)}</b><span>${esc(s)}</span></div></div>`; }).join('')}
@@ -1216,7 +1239,7 @@ const Social = (() => {
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
     Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
-    L.alerts.forEach((a, i) => rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
+    L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
     L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `posted <b>${esc(n.title)}</b>`, k: 'news', i, img: n.img }));
@@ -1511,7 +1534,7 @@ const Social = (() => {
     // the place index is big; fetch it once, after the map has settled
     setTimeout(() => placesReady().then(j => { window.__placeIndex = j.filter(p => p[4] === 1 || p[4] === 0 || /park|trail|waterfall|historic|campground|attraction|amusement/.test(p[3])); }), 8000);
     // new activity dot once feeds arrive
-    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && !document.querySelector('#feed .post')) renderFeed(); }, 5000);
+    setInterval(() => { const L = Live.st; const latest = Math.max(0, ...L.news.map(n => +new Date(n.published || 0)), ...L.alerts.filter(alertHere).map(a => +new Date(a.sent || 0))); $('#tabbar .dot').hidden = !(latest > (S.seen || 0) || Inbox.unread()) || S.view === 'feed'; if (S.view === 'feed' && !document.querySelector('#feed .post')) renderFeed(); }, 5000);
     const h = decodeURIComponent(location.hash || '');
     if (h.startsWith('#post=')) setTimeout(() => openPost(decodeURIComponent(h.slice(6))), 4000);
     if (h === '#feed') setView('feed');

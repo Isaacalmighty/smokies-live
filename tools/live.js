@@ -537,11 +537,57 @@ const Live = (() => {
   function hideRadar() { clearTimeout(radarTimer); for (let i = 0; i < 16; i++) { if (map.getLayer('radar' + i)) map.removeLayer('radar' + i); if (map.getSource('radar' + i)) map.removeSource('radar' + i); } }
   let quietT = 0; function showToastQuiet(msg) { const el = $('#radarStamp'); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(quietT); quietT = setTimeout(() => el.hidden = true, 3000); }
 
+  /* ---------- where you are: your phone's location when you allow it, else the town you picked ----------
+     The feed only shows weather alerts that cover this spot, and news from this town and close by. */
+  const TOWNS_CO = [['Sevierville', 35.868, -83.562, 'Sevier'], ['Pigeon Forge', 35.788, -83.554, 'Sevier'], ['Gatlinburg', 35.714, -83.510, 'Sevier'], ['Wears Valley', 35.702, -83.665, 'Sevier'], ['Kodak', 35.971, -83.618, 'Sevier'], ['Seymour', 35.886, -83.775, 'Sevier'], ['Strawberry Plains', 36.063, -83.686, 'Jefferson'], ['Dandridge', 36.015, -83.415, 'Jefferson'], ['Jefferson City', 36.122, -83.492, 'Jefferson'], ['New Market', 36.104, -83.553, 'Jefferson'], ['Morristown', 36.214, -83.295, 'Hamblen'], ['Townsend', 35.675, -83.756, 'Blount'], ['Maryville', 35.757, -83.971, 'Blount'], ['Cosby', 35.789, -83.210, 'Cocke'], ['Newport', 35.967, -83.188, 'Cocke'], ['Knoxville', 35.961, -83.921, 'Knox'], ['Cherokee', 35.484, -83.315, 'Swain'], ['Bryson City', 35.431, -83.450, 'Swain'], ['Maggie Valley', 35.518, -83.098, 'Haywood'], ['Waynesville', 35.489, -82.989, 'Haywood']];
+  const kmTo = (a, b) => Math.hypot((a.lng - b.lng) * 90.3, (a.lat - b.lat) * 111.2);
+  const inArea = p => p && p.lat > 35.25 && p.lat < 36.4 && p.lng > -84.3 && p.lng < -82.7;
+  const nearTown = p => TOWNS_CO.reduce((b, t) => { const d = kmTo(p, { lat: t[1], lng: t[2] }); return d < b.d ? { t, d } : b; }, { t: TOWNS_CO[2], d: 1e9 }).t;
+  const NEWS_KM = 12; // about 7.5 miles: Sevierville gets Pigeon Forge and Kodak, not Gatlinburg
+  let gps = null, area = (() => { try { return localStorage.getItem('sl-area') === 'all' ? 'all' : 'near'; } catch (e) { return 'near'; } })();
+  function here() {
+    const m = window.MapMe && MapMe.Me && MapMe.Me.pos;
+    const fix = [m, gps].filter(x => x && Date.now() - x.t < 45 * 60e3 && inArea(x)).sort((a, b) => b.t - a.t)[0];
+    if (fix) { const t = nearTown(fix); return { lat: fix.lat, lng: fix.lng, n: t[0], county: t[3], live: true }; }
+    const t = TOWNS_CO.find(x => x[0] === home.n) || nearTown(home);
+    return { lat: home.lat, lng: home.lng, n: home.n, county: t[3], live: false };
+  }
+  let alertsAt = null, hereT = 0;
+  function hereMoved() { // a new spot: fetch the alerts for it and redraw the feed
+    clearTimeout(hereT); hereT = setTimeout(() => {
+      const h = here(), tell = () => window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() }));
+      tell(); if (!alertsAt || kmTo(alertsAt, h) > 3) safe(loadAlerts, 'alerts').then(() => { render(); tell(); });
+    }, 400);
+  }
+  function setFix(c) { gps = { lat: c.latitude, lng: c.longitude, t: Date.now() }; hereMoved(); }
+  function peekLocation() { // only when the person already said yes to location, so this never pops a question
+    if (!navigator.permissions || !navigator.geolocation) return;
+    navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') navigator.geolocation.getCurrentPosition(p => setFix(p.coords), () => { }, { maximumAge: 300e3, timeout: 15e3 }); }).catch(() => { });
+  }
+  function askLocation() {
+    return new Promise(res => { if (!navigator.geolocation) return res(false); navigator.geolocation.getCurrentPosition(p => { setFix(p.coords); res(true); }, () => res(false), { maximumAge: 120e3, timeout: 12e3 }); });
+  }
+  function newsHere(n) { // is this story about where you are?
+    if (area === 'all') return true;
+    const p = n && n.place; if (!p || p.lat == null) return false;
+    const h = here(), co = /^(.+) County$/.exec(p.name || '');
+    if (co) { // county-wide stories count for everyone in that county, unless the headline is really about a town that is not near you
+      if (co[1] !== h.county) return false;
+      const named = TOWNS_CO.filter(t => new RegExp('\\b' + t[0] + '\\b', 'i').test(n.title || ''));
+      return !named.length || named.some(t => t[0] === h.n || kmTo(h, { lat: t[1], lng: t[2] }) <= NEWS_KM);
+    }
+    return kmTo(h, p) <= NEWS_KM;
+  }
+  const alertHere = a => area === 'all' || !!a.here;
+  function setArea(a) { area = a === 'all' ? 'all' : 'near'; try { localStorage.setItem('sl-area', area); } catch (e) { } alertBar(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() })); }
+
   /* ---------- NWS alerts, drawn as glowing outlines ---------- */
   const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686]];
   const zoneCache = {};
   async function loadAlerts() {
-    const res = await Promise.allSettled(ALERT_POINTS.map(p => jget(`https://api.weather.gov/alerts/active?point=${p[0]},${p[1]}`)));
+    const me = here(); // the weather service tells us exactly which alerts cover your spot
+    const res = await Promise.allSettled([...ALERT_POINTS, [me.lat, me.lng]].map(p => jget(`https://api.weather.gov/alerts/active?point=${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)}`)));
+    const mine = res[res.length - 1], mineKeys = mine.status === 'fulfilled' ? new Set((mine.value.features || []).map(f => f.properties.event + '|' + (f.properties.ends || f.properties.expires))) : null;
     const seen = new Map();
     res.forEach(r => r.status === 'fulfilled' && (r.value.features || []).forEach(f => seen.set(f.id, f)));
     if (res.every(r => r.status === 'rejected')) throw res[0].reason;
@@ -556,6 +602,8 @@ const Live = (() => {
       feats.push({ type: 'Feature', geometry: geom, properties: { event: f.properties.event, severity: f.properties.severity } });
     }
     const uniq = new Map(); [...seen.values()].forEach(f => { const p = f.properties; const k = p.event + '|' + (p.ends || p.expires); if (!uniq.has(k)) uniq.set(k, p); });
+    uniq.forEach((p, k) => { p.here = mineKeys ? mineKeys.has(k) : true; }); // if we could not check your spot, show everything rather than hide a warning
+    alertsAt = me;
     st.alerts = [...uniq.values()].sort((a, b) => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4) - ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[b.severity] ?? 4));
     const src = map.getSource('alerts'); const fc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
     if (src) src.setData(fc);
@@ -564,8 +612,11 @@ const Live = (() => {
       map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff3b30', '#ff9f0a'], 'fill-opacity': 0.08 } }, 'park-glow');
       map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts', paint: { 'line-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff5a4f', '#ffb340'], 'line-width': 2.2, 'line-blur': 1.5, 'line-opacity': 0.9 } }, 'park-glow');
     }
-    const bar = $('#alertBar');
-    if (st.alerts.length) { const a = st.alerts[0]; bar.innerHTML = `<b>${esc(a.event)}</b>until ${esc(fmtWhen(a.ends || a.expires))}${a.senderName ? ' · ' + esc(a.senderName.replace(/^NWS /, 'NWS ')) : ''}${st.alerts.length > 1 ? ` · +${st.alerts.length - 1} more` : ''}`; bar.classList.add('on'); }
+    alertBar();
+  }
+  function alertBar() { // the strip on the map: only the alerts for where you are
+    const bar = $('#alertBar'); if (!bar) return; const mine = st.alerts.filter(alertHere);
+    if (mine.length) { const a = mine[0]; bar.innerHTML = `<b>${esc(a.event)}</b>until ${esc(fmtWhen(a.ends || a.expires))}${a.senderName ? ' · ' + esc(a.senderName.replace(/^NWS /, 'NWS ')) : ''}${mine.length > 1 ? ` · +${mine.length - 1} more` : ''}`; bar.classList.add('on'); }
     else bar.classList.remove('on');
   }
 
@@ -681,7 +732,9 @@ const Live = (() => {
       const feedOk = await safe(loadFeeds, 'feeds');
       if (!feedOk) { st.blocked = true; $('#wxDesc').innerHTML = '<b>Live data is off in this preview.</b> Tap for the full site.'; render(); return; }
     }
+    peekLocation();
     await Promise.all([safe(loadFeeds, 'feeds'), refreshFast()]);
+    setInterval(() => { const h = here(); if (alertsAt && kmTo(alertsAt, h) > 3) hereMoved(); }, 60e3); // you drove somewhere new
     counts(); drawPins(); render();
     setInterval(refreshFast, 3 * 60e3);
     setInterval(refreshSlow, 10 * 60e3);
@@ -696,5 +749,5 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } return loadWeather(); }, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
+  return { init, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, ttKey: () => TOMTOM };
 })();

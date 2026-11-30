@@ -148,7 +148,7 @@ const MapMe = (() => {
     const inc = (window.Live && Live.st.traffic.incidents) || [];
     return inc.filter(n => /clos/i.test(n.title + ' ' + (n.desc || ''))).map(n => ({ ...n, d: n.lat ? km(o.ll, n) : 99 })).sort((a, b) => a.d - b.d);
   }
-  function alerts() { return ((window.Live && Live.st.alerts) || []).filter(a => a.event); }
+  function alerts() { return ((window.Live && Live.st.alerts) || []).filter(a => a.event && (!Live.alertHere || Live.alertHere(a))); }
   function clockNow() { const c = window.Locals && Locals.S.flow && Locals.S.flow.clock; return c && c.sg && c.sg[0] ? c : null; }
   function chipText() {
     const o = origin(), sl = slowdowns(o), cl = closures(o), al = alerts(), c = clockNow();
