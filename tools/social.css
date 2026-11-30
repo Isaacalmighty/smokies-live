@@ -370,8 +370,10 @@ body.ingroup #stories,body.ingroup #fchips{display:none}
 .ghead .gbig{font-size:40px;width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .ghead h2{margin:0;font-family:var(--font-display);font-size:24px;line-height:1.1}
 .ghead span{font-size:12.5px;color:var(--ink-dim)}
-.gacts{grid-column:1/-1;display:flex;gap:8px;margin-top:12px}
-.gacts .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:13.5px}
+.gacts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.gacts .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:13.5px}
+.gacts .btn.big{min-height:52px;padding:10px 8px;font:700 16px var(--font-body);letter-spacing:0;white-space:nowrap}
+.gacts .btn.big .ic{width:20px;height:20px}
 .gtag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 8px 1px 6px;border-radius:999px;border:0;background:color-mix(in srgb,var(--c) 30%,transparent);color:#e9f1ea;font-size:11.5px;font-weight:600;cursor:pointer;vertical-align:1px}
 .shareto{margin:4px 0 10px}
 .shareto small{display:block;color:var(--ink-faint);font-size:12px;margin-bottom:6px}
@@ -537,6 +539,20 @@ body.ingroup #stories,body.ingroup #fchips{display:none}
 .pol.note p{margin:0 0 8px;font-size:21px;font-weight:600;line-height:1.05;color:#2b2722;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .pol.note .d{font-size:17px;color:#5b4a1c;margin-top:auto}
 .pol.note .by .av{box-shadow:0 0 0 2px #f6dc6b}
+.pol.note.big p{font-size:27px;line-height:1}
+.pol.note.long p{font-size:18px;-webkit-line-clamp:8}
+.pol.note .ct{top:auto;bottom:34px;right:6px;background:rgba(60,45,10,.55)}
+/* a group note in the list and when lifted off the wall: the words, big, on a sticky note */
+.media.say{position:relative;display:flex;align-items:center;min-height:150px;padding:26px 22px 30px;background:linear-gradient(180deg,#fbe98b,#f6dc6b);color:#2b2722;box-shadow:inset 0 -18px 30px -24px rgba(90,60,0,.5)}
+.media.say p{margin:0;font-size:25px;font-weight:600;line-height:1.12;white-space:pre-wrap;overflow-wrap:anywhere}
+.media.say.big p{font-size:36px;line-height:1.02}
+.media.say.long p{font-size:21px;line-height:1.2}
+html.easy .media.say p{font-size:28px}html.easy .media.say.big p{font-size:40px}
+/* writing a note: a big box first, the photo is optional */
+.fields.wfirst{padding-bottom:4px}
+.fields textarea.say{min-height:150px;padding:14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:19px;line-height:1.35}
+.fields textarea.say:focus{border-color:rgba(242,166,90,.6)}
+html.easy .fields textarea.say{font-size:22px}
 .empty-wall{display:flex;flex-direction:column;align-items:center;padding:34px 16px 40px}
 .empty-wall p{max-width:280px;margin:22px 0 0;text-align:center;font-size:22px;line-height:1.1;color:#f3e6cf}
 .pol.ghost{width:180px;opacity:1;animation:polIn .8s cubic-bezier(.2,.9,.25,1.25) both,sway 5s 1s ease-in-out infinite alternate;cursor:default}
@@ -851,8 +867,8 @@ html.easy-swap :is(#socialView .col,#tabbar,#sheetView .sheet,#famView .fw-card)
 html.easy .wall{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:22px 14px;padding:22px 12px 30px}
 html.easy #sv-feed .top .logo{white-space:nowrap;font-size:21px}
 html.easy body.ingroup #sv-feed .top .rbtn{display:none}
-html.easy .gacts{display:grid;grid-template-columns:1fr 1fr}
-html.easy .gacts [data-g="post"]{grid-column:1/-1;min-height:56px;font-size:17px}
+html.easy .gacts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.easy .gacts .btn.big{grid-column:1/-1;min-height:60px;font-size:19px}
 .fw-sub svg{width:16px;height:16px}
 #famView input{box-sizing:border-box}
 html.easy .cform input{min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:12px}
