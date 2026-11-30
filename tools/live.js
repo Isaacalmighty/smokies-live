@@ -734,11 +734,12 @@ const Live = (() => {
     }
     peekLocation();
     await Promise.all([safe(loadFeeds, 'feeds'), refreshFast()]);
-    setInterval(() => { const h = here(); if (alertsAt && kmTo(alertsAt, h) > 3) hereMoved(); }, 60e3); // you drove somewhere new
+    let peekN = 0; // every 5 minutes, a light (wifi/cell tower) location check keeps "where you are" fresh without running the GPS
+    setInterval(() => { if (!document.hidden && ++peekN % 5 === 0) peekLocation(); const h = here(); if (alertsAt && kmTo(alertsAt, h) > 3) hereMoved(); }, 60e3); // you drove somewhere new
     counts(); drawPins(); render();
     setInterval(refreshFast, 3 * 60e3);
     setInterval(refreshSlow, 10 * 60e3);
-    setInterval(() => { if (sky.sun && sky.sun.alt < -6 && !document.hidden) safe(loadISS, 'iss').then(drawSkyCanvas); }, 5000);
+    setInterval(() => { if (sky.sun && sky.sun.alt < -6 && mapOnScreen()) safe(loadISS, 'iss').then(drawSkyCanvas); }, 5000); // the space station only matters while the night map is showing
     setInterval(flowColor, 60e3);
     setInterval(() => { if (st.tab === 'cams' && $('#live').classList.contains('open')) document.querySelectorAll('#lview .li[data-k="cam"]').forEach(el => { const c = st.traffic.cameras[+el.dataset.i]; const im = el.querySelector('img'); if (c && c.still && im) im.src = camSrc(c); }); }, 300e3);
   }

@@ -54,6 +54,8 @@ ${ring ? `<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#2f4a46
     const mo = new MutationObserver(() => {
       if (!L.classList.contains('done')) return;
       mo.disconnect(); clearInterval(tick); bar.style.transform = 'scaleX(1)';
+      // once it has faded out, take it off the page: its fog and contour loops kept the phone redrawing an invisible screen forever
+      setTimeout(() => { L.style.display = 'none'; }, 1300);
       flyHome(inner.querySelector('.slintro svg'));
       document.body.classList.add('sl-revealed');
     });
@@ -127,7 +129,8 @@ ${ring ? `<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#2f4a46
       // text turns soft below 1.5x on phone screens; labels are drawn larger on phones to match
       // phones: sharp text matters (labels drawn at 1.6x on a 2.6x screen looked soft). The lighter terrain mesh and still clouds pay for it;
       // the governor starts at 2x, climbs to the screen's own sharpness when frames are quick, and never drops below 1.75x
-      const cap = Math.min(dpr, phone ? 3 : 2.5), floor = Math.min(dpr, phone ? 1.75 : 1);
+      // phones top out at 2.25x: past that the extra sharpness can't be seen, but the GPU works ~35% harder and the phone heats up
+      const cap = Math.min(dpr, phone ? 2.25 : 2.5), floor = Math.min(dpr, phone ? 1.75 : 1);
       let pr = phone ? Math.min(dpr, 2) : Math.min(map.getPixelRatio(), cap); map.setPixelRatio(pr);
       let last = 0, frames = [], moving = false, calm = 0, want = pr;
       map.on('movestart', () => { moving = true; });
@@ -142,6 +145,16 @@ ${ring ? `<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#2f4a46
         if (!moving && want !== pr) { pr = want; map.setPixelRatio(pr); }
       });
       window.__smokies.quality = () => ({ pixelRatio: pr, cap });
+      // 120 Hz phone screens (Pixel, Galaxy, iPhone Pro) would draw the 3D map 120 times a second while it moves.
+      // A steady 60 looks the same for a gliding camera and halves the GPU work, which is what was heating the phone.
+      if (phone && map._render) {
+        const draw = map._render; let lastDraw = 0;
+        map._render = function (ts) {
+          const now = performance.now();
+          if (now - lastDraw < 12) { this.triggerRepaint(); return this; } // too soon: skip this screen refresh, draw on the next
+          lastDraw = now; return draw.call(this, ts);
+        };
+      }
       // body.sl-moving pauses decorative loops during gestures
       map.on('movestart', () => document.body.classList.add('sl-moving'));
       map.on('moveend', () => document.body.classList.remove('sl-moving'));
