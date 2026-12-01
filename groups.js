@@ -4,7 +4,7 @@
    - Family groups are untouched: private, invite only. They show here
      under "Your groups" but never in Discover.
    - New and renamed public groups wait for a moderator's OK
-     (supabase/46_public_groups_*.sql enforces it). No group chat in
+     (supabase/47_public_groups_*.sql enforces it). No group chat in
      public groups, and posting doesn't ping every member.
    - Once you've joined, the group lives in the Feed's group tabs like a
      family group does (social.js draws it).

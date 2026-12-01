@@ -94,9 +94,9 @@ Photo check (update 33), after every update above:
 Expected: every line starts with "ok" (the permission and policy errors it prints are the checks working). People can't read or feed the checker; a blocked file comes back to be deleted, its post is hidden, profile photo cleared and chat photo taken out; moderators get one note per person with the count; files swapped after their check are checked again; 3 catches in 30 days pause that person's uploads until a moderator presses Dismiss; the phone check tells moderators at the 3rd stop in a day; the database only starts GitHub when something new is waiting, at most every 90 seconds.
 The server script itself: `python3 scripts/photo_check.py --local photo.jpg clip.mp4` prints what it thinks of local files (needs `pip install nudenet==3.4.2` and ffmpeg).
 
-Marketplace and public groups (updates 45 and 46), after every update up to 33:
+Marketplace and public groups (updates 46 and 47), after every update up to 33:
 
-    psql -d t -f ../45_market_1.sql -f ../45_market_2.sql -f ../46_public_groups_1.sql -f ../46_public_groups_2.sql
+    psql -d t -f ../46_market_1.sql -f ../46_market_2.sql -f ../47_public_groups_1.sql -f ../47_public_groups_2.sql
     cd supabase/tests && psql -d t -f market_groups_test.sql
 
 Expected: ALL PASSED. Listings follow their post (blocked, reported and taken-down ones disappear), no links, no price games, renew stops at 30 days, new accounts get 3 a day; family groups can never turn public or be read by outsiders; public groups wait for a moderator, only members post, comment or like, there's no chat, nobody gets pinged for every post, removed people stay out, and a take-down stops posting.

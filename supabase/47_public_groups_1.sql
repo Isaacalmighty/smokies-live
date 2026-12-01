@@ -1,4 +1,4 @@
--- Smokies Live update 46, part 1 of 3: public groups (hiking, fishing, yard sales...).
+-- Smokies Live update 47, part 1 of 3: public groups (hiking, fishing, yard sales...).
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Then parts 2 and 3.
 -- Safe to run again. Run it after update 30 (safety locks).
 -- If Supabase shows "Potential issues detected", press "Run without RLS".

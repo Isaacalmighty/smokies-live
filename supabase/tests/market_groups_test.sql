@@ -1,5 +1,5 @@
--- Marketplace (update 45) and public groups (update 46).
--- Run after every update up to 33 (see README.md), then ../45_market_1.sql, _2, ../46_public_groups_1.sql, _2, _3, then this.
+-- Marketplace (update 46) and public groups (update 47).
+-- Run after every update up to 33 (see README.md), then ../46_market_1.sql, _2, ../47_public_groups_1.sql, _2, _3, then this.
 -- Every line should start with "ok"; the run stops at the first FAILED.
 \set ON_ERROR_STOP on
 insert into auth.users (id, email) values
@@ -148,7 +148,7 @@ reset role;
 select pg_temp.ok((select count(*) >= 1 from public.notifications where group_id = :'fam' and kind in ('group_post', 'tag') and user_id = 'cccccccc-0000-0000-0000-00000000000c'), 'family posts still notify the family');
 
 -- starter groups
-\i ../46_public_groups_3.sql
-\i ../46_public_groups_3.sql
+\i ../47_public_groups_3.sql
+\i ../47_public_groups_3.sql
 select pg_temp.ok((select count(*) = 8 from public.groups where visibility = 'public' and status = 'live'), '8 starter groups, made once');
 select 'ALL PASSED' as result;

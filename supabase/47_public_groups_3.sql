@@ -1,4 +1,4 @@
--- Smokies Live update 46, part 3 of 3: starter public groups.
+-- Smokies Live update 47, part 3 of 3: starter public groups.
 -- Run parts 1 and 2 first. Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 --
 -- Makes 8 public groups so the Groups page isn't empty on day one. They belong to the first

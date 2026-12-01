@@ -3,7 +3,7 @@
    - A listing is a normal post (tag S:sell / S:free / S:wanted) plus a
      row in `listings` with price, town and status, so Report, Block,
      take-downs, the photo check and posting limits all apply
-     (supabase/45_market_*.sql).
+     (supabase/46_market_*.sql).
    - No payments in the app. "Message seller" opens a normal private
      message with a friendly first line ready to send.
    - Listings end after 30 days unless renewed; sold ones show "Sold"

@@ -1,4 +1,4 @@
--- Smokies Live update 45, part 1 of 2: the Marketplace (buy, sell, give away, looking for).
+-- Smokies Live update 46, part 1 of 2: the Marketplace (buy, sell, give away, looking for).
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Then part 2.
 -- Safe to run again. Run it after update 30 (safety locks).
 -- If Supabase shows "Potential issues detected", press "Run without RLS".

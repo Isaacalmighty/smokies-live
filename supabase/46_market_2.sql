@@ -1,4 +1,4 @@
--- Smokies Live update 45, part 2 of 2: Marketplace helpers and tidy-up.
+-- Smokies Live update 46, part 2 of 2: Marketplace helpers and tidy-up.
 -- Run part 1 first. Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- If Supabase shows "Potential issues detected", press "Run without RLS".
 
