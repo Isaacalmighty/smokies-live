@@ -1,12 +1,12 @@
-Supabase check 2026-12-01T14:25:16.812Z
+Supabase check 2026-12-01T16:04:25.781Z
 ON   posts table   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68"}]]
 ON   report votes (02)   [200 []]
-ON   groups (03)   [200 []]
+ON   groups (03)   [200 [{"id":"184ea1c5-d239-442e-889b-5db47b29da95"}]]
 ON   group posts column (03)   [200 [{"group_id":null}]]
 ON   push devices (03_push)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
-ON   news table (04)   [200 [{"id":"ihavesuchvividmemoriesformergovhaslamreflectson2016wildfires","source":"WBIR 10News","published":"2026-11-30T15:18:22+00:00","seen_a]
-     news rows: 88, last collected: 2026-12-01T14:25:14.183+00:00 (0 min ago)
-     per outlet: {"WBIR 10News":28,"WVLT":18,"WATE 6 On Your Side":9,"Smoky Mountain Times":1,"The Daily Times":4,"City of Sevierville, TN":3,"Citizen Times":2,"Knox News":11,"The Mountain Press":10,"Kingsport Times News":1,"Smoky Mountain News":1}
+ON   news table (04)   [200 [{"id":"gatlinburgseviercountyrememberliveslost10yearsafter2016wildf","source":"WBIR 10News","published":"2026-11-28T22:43:12+00:00","seen_a]
+     news rows: 90, last collected: 2026-12-01T16:00:12.469+00:00 (4 min ago)
+     per outlet: {"WBIR 10News":28,"WATE 6 On Your Side":10,"WVLT":18,"City of Sevierville, TN":3,"The Daily Times":4,"Citizen Times":2,"The Mountain Press":9,"Knox News":13,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
 ON   video columns (05)   [200 [{"video_url":null,"video_meta":null}]]
 ON   messages (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_messages TO anon;",]
 ON   conversations (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_threads TO anon;","]
@@ -14,7 +14,10 @@ ON   notifications (05)   [401 {"code":"42501","details":null,"hint":"Grant the 
 ON   start_dm function (05)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function start_dm"}]
 ON   tags column (06)   [200 [{"tagged":[]}]]
 ON   family locations (07)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.member_locations TO an]
-ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.197,"why":"new"}]]
+ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.192,"why":"new"}]]
+ON   one search for everything (44)   [200 {"tags": [], "posts": [], "people": []}]
+OFF  invite links + badges (45 part 1)   [404 {"code":"PGRST202","details":"Searched for the function public.invite_lookup with parameter c or with a single unnamed json/jsonb parameter,]
+OFF  QR scan counts + founding numbers (45 part 2)   [404 {"code":"PGRST202","details":"Searched for the function public.member_number with parameter who or with a single unnamed json/jsonb paramete]
 ON   events going (16)   [200 []]
 ON   website notifications (08)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad subscription"}]
 ON   send-push function has website notifications (redeployed after 08)   [200 {"key":"…"}]
