@@ -1,11 +1,11 @@
-// Checks the website-notification code in send-push/index.ts against independent implementations:
+// Checks the website-notification code in send-push/webpush.ts against independent implementations:
 // decrypts with http_ece (the library web-push uses) and verifies the VAPID signature with jose.
 // Run: npm i http_ece@1.2.0 jose@5.9.6 typescript@5.6.3 (anywhere), then
 //      NODE_PATH=<that>/node_modules node supabase/tests/webpush_test.mjs
 import fs from 'node:fs'; import { createRequire } from 'node:module'; import crypto from 'node:crypto';
 const require = createRequire(process.env.NODE_PATH + '/');
 const ts = require('typescript'), ece = require('http_ece'), jose = require('jose');
-const src = fs.readFileSync(new URL('../functions/send-push/index.ts', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('../functions/send-push/webpush.ts', import.meta.url), 'utf8');
 const part = src.slice(src.indexOf('// WEBPUSH-BEGIN'), src.indexOf('// WEBPUSH-END'));
 const js = ts.transpileModule(part + '\nexport { newVapidJwk, vapidFromJwk, webPushRequest, b64u };', { compilerOptions: { target: 'es2022', module: 'es2022' } }).outputText;
 const M = await import('data:text/javascript,' + encodeURIComponent(js));
