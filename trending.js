@@ -28,10 +28,10 @@ const Buzz = (() => {
   function repost(p, btn) {
     const k = K(); if (!k.signedIn()) return k.needSignIn('Sign in to repost.');
     const target = p.rp || p.ref.sid, done = k.S.myRp.has(target), orig = p.quote || p;
-    k.sheet(`<div class="bz-rp"><h4>${done ? 'You reposted this' : 'Repost'}</h4>
-      <button class="bz-big" data-r="plain">${svg('repost')}<span><b>${done ? 'Undo repost' : 'Repost'}</b><small>${done ? 'Take it back off your profile and the feed' : 'Share it on the Smokies feed and your profile'}</small></span></button>
-      ${done ? '' : `<button class="bz-big" data-r="quote">${svg('pen')}<span><b>Repost with your words</b><small>Add what you think, then share</small></span></button>`}
-      <button class="bz-cancel" data-x>Cancel</button></div>`, sh => {
+    k.sheet(`<div class="tr-rp"><h4>${done ? 'You reposted this' : 'Repost'}</h4>
+      <button class="tr-big" data-r="plain">${svg('repost')}<span><b>${done ? 'Undo repost' : 'Repost'}</b><small>${done ? 'Take it back off your profile and the feed' : 'Share it on the Smokies feed and your profile'}</small></span></button>
+      ${done ? '' : `<button class="tr-big" data-r="quote">${svg('pen')}<span><b>Repost with your words</b><small>Add what you think, then share</small></span></button>`}
+      <button class="tr-cancel" data-x>Cancel</button></div>`, sh => {
       sh.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { k.closeSheet(); if (b.dataset.r === 'quote') return setTimeout(() => quote(orig, target), 280); plain(target, !done, btn); });
     });
   }
@@ -57,12 +57,12 @@ const Buzz = (() => {
   const sameTarget = (el, target) => el.dataset.id === 's' + target;
   function quote(orig, target) {
     const k = K();
-    k.sheet(`<div class="bz-q"><h4>Repost with your words</h4>
+    k.sheet(`<div class="tr-q"><h4>Repost with your words</h4>
       <textarea maxlength="280" rows="3" placeholder="What do you think? Add #hashtags or @mention someone" aria-label="Your words"></textarea>
-      <div class="bz-qmeta"><span class="bz-left">280</span></div>
+      <div class="tr-qmeta"><span class="tr-left">280</span></div>
       ${k.quoteBox(orig)}
       <button class="btn primary xl" data-qgo disabled>${svg('repost', 'sm')} Repost</button></div>`, sh => {
-      const t = sh.querySelector('textarea'), go = sh.querySelector('[data-qgo]'), left = sh.querySelector('.bz-left');
+      const t = sh.querySelector('textarea'), go = sh.querySelector('[data-qgo]'), left = sh.querySelector('.tr-left');
       sh.querySelector('.qbox') && sh.querySelector('.qbox').setAttribute('tabindex', '-1');
       t.oninput = () => { const n = 280 - t.value.length; left.textContent = n; left.classList.toggle('low', n < 30); go.disabled = !t.value.trim(); };
       suggest(t); setTimeout(() => t.focus(), 320);
@@ -92,8 +92,8 @@ const Buzz = (() => {
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !v.hidden && $('#sheetView').hidden) close(); });
     }
     v.hidden = false; v.classList.remove('out');
-    v.innerHTML = `<header class="dmtop bz-top"><button class="ib" data-bx aria-label="Back">${svg('back')}</button><div class="bz-h"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></header><div class="bz-body"><p class="fine bz-wait"><span class="skel"><i></i><i></i><i></i></span></p></div>`;
-    return v.querySelector('.bz-body');
+    v.innerHTML = `<header class="dmtop tr-top"><button class="ib" data-bx aria-label="Back">${svg('back')}</button><div class="tr-h"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div></header><div class="tr-body"><p class="fine tr-wait"><span class="skel"><i></i><i></i><i></i></span></p></div>`;
+    return v.querySelector('.tr-body');
   }
   function close() { const v = $('#buzzView'); if (!v || v.hidden) return; if (window.Social && Social.Vid) Social.Vid.stop(); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; v.classList.remove('out'); }, 260); }
   const cards = list => { items = list; return list.map((x, j) => K().card(x, j)).join(''); };
@@ -108,9 +108,9 @@ const Buzz = (() => {
     if (!$('#buzzView') || !body.isConnected) return;
     if (error) { body.innerHTML = empty('hash', 'Hashtags are almost here', off(error) ? 'They turn on after the next database update.' : 'Could not load posts. Try again in a moment.'); return; }
     const list = await rowsToItems((data || []).filter(r => !isStory(r.tag) && !r.repost_of || (r.repost_of && r.caption)));
-    const people = new Set((data || []).map(r => r.user_id)).size, sub = $('#buzzView .bz-h small');
+    const people = new Set((data || []).map(r => r.user_id)).size, sub = $('#buzzView .tr-h small');
     if (sub) sub.textContent = list.length ? `${list.length} post${list.length === 1 ? '' : 's'} · ${people} ${people === 1 ? 'person' : 'people'}` : 'No posts yet';
-    const write = k.signedIn() ? `<button class="btn primary big bz-write" data-bwrite="#${esc(tag)} ">${svg('pen', 'sm')} Post with #${esc(tag)}</button>` : '';
+    const write = k.signedIn() ? `<button class="btn primary big tr-write" data-bwrite="#${esc(tag)} ">${svg('pen', 'sm')} Post with #${esc(tag)}</button>` : '';
     body.innerHTML = list.length ? write + cards(list) : empty('hash', `Nobody has used #${esc(tag)} yet`, 'Be the first. Put it in your next post and others can tap it to find yours.') + write;
   }
   async function openPost(id) {
@@ -121,14 +121,14 @@ const Buzz = (() => {
     if (!data) { body.innerHTML = empty('lock', 'This post isn\'t available', 'The person may have deleted it or made it private.'); return; }
     body.innerHTML = cards(await rowsToItems([data]));
   }
-  const empty = (ic, b, p) => `<div class="dmempty bz-empty">${svg(ic, 'big')}<b>${b}</b><p>${p}</p></div>`;
+  const empty = (ic, b, p) => `<div class="dmempty tr-empty">${svg(ic, 'big')}<b>${b}</b><p>${p}</p></div>`;
 
   /* ---------- @names ---------- */
   async function openMention(h) {
     const k = K(); if (!k.Cloud.on) return;
     const { data } = await sb().from('profiles').select('id').eq('handle', String(h).toLowerCase()).maybeSingle();
     if (!data) return toast(`Nobody here goes by @${h}`);
-    k.openUser(data.id);
+    close(); k.openUser(data.id);
   }
   // typing "@li" in a caption or comment shows people to pick: family in this group first, then friends, then anyone
   function suggest(input, gid) {
@@ -146,7 +146,7 @@ const Buzz = (() => {
     };
     const draw = list => {
       if (!list.length) return hide();
-      if (!box) { box = document.createElement('div'); box.className = 'bz-sug'; box.setAttribute('role', 'listbox'); const at = input.closest('form') || input; at.parentNode.insertBefore(box, input.closest('form') ? at : at.nextSibling); }
+      if (!box) { box = document.createElement('div'); box.className = 'tr-sug'; box.setAttribute('role', 'listbox'); const at = input.closest('form') || input; at.parentNode.insertBefore(box, input.closest('form') ? at : at.nextSibling); }
       box.innerHTML = list.slice(0, 8).map(p => `<button type="button" role="option" data-h="${esc(p.handle)}">${K().avatar(K().authorOf(p), 26)}<span><b>${esc(p.name)}</b><small>@${esc(p.handle)}</small></span></button>`).join('');
       box.querySelectorAll('[data-h]').forEach(b => b.onpointerdown = e => { e.preventDefault(); pick(b.dataset.h); });
     };
@@ -158,7 +158,7 @@ const Buzz = (() => {
     input.addEventListener('input', () => {
       const q = word(); clearTimeout(timer); if (q == null) return hide();
       const l = local(q.toLowerCase()); draw(l);
-      if (q.length >= 2 && l.length < 5) { const n = ++ask; timer = setTimeout(async () => { const found = await K().findPeople(q); if (n !== ask || word() == null) return; const ids = new Set(l.map(x => x.id)); draw([...l, ...found.filter(p => !ids.has(p.id))]); }, 250); }
+      if (q.length >= 2 && l.length < 5 && !gid) { /* in a family group, only its members are suggested */ const n = ++ask; timer = setTimeout(async () => { const found = await K().findPeople(q); if (n !== ask || word() == null) return; const ids = new Set(l.map(x => x.id)); draw([...l, ...found.filter(p => !ids.has(p.id))]); }, 250); }
     });
     input.addEventListener('blur', () => setTimeout(hide, 150));
   }
@@ -181,17 +181,17 @@ const Buzz = (() => {
   // a small card in the For you feed; fills itself in once trending has loaded
   function rail() {
     if (!K() || !K().Cloud.on || T.off) return '';
-    if (!T.tags) { load().then(fillRail); return '<div class="bz-rail" data-bzrail hidden></div>'; }
+    if (!T.tags) { load().then(fillRail); return '<div class="tr-rail" data-trrail hidden></div>'; }
     if (!T.tags.length && !(T.posts || []).length) return '';
-    return `<div class="bz-rail" data-bzrail>${railInner()}</div>`;
+    return `<div class="tr-rail" data-trrail>${railInner()}</div>`;
   }
   function railInner() {
     const tags = (T.tags || []).slice(0, 5);
-    return `<button class="bz-rhead" data-bzall><span class="bz-flame">${svg('hash', 'sm')}</span><b>Trending in the Smokies</b><span class="bz-see">See all ›</span></button>
-      ${tags.length ? `<div class="bz-chips">${tags.map((t, i) => `<button data-tag="${esc(t.tag)}" style="--i:${i}"><b>#${esc(t.tag)}</b><small>${t.people} people</small></button>`).join('')}</div>`
-        : `<p class="bz-quiet">Popular posts today are in See all. Add a #hashtag to your post to start a trend.</p>`}`;
+    return `<button class="tr-rhead" data-trall><span class="tr-flame">${svg('hash', 'sm')}</span><b>Trending in the Smokies</b><span class="tr-see">See all ›</span></button>
+      ${tags.length ? `<div class="tr-chips">${tags.map((t, i) => `<button data-tag="${esc(t.tag)}" style="--i:${i}"><b>#${esc(t.tag)}</b><small>${t.people} people</small></button>`).join('')}</div>`
+        : `<p class="tr-quiet">Popular posts today are in See all. Add a #hashtag to your post to start a trend.</p>`}`;
   }
-  function fillRail() { document.querySelectorAll('[data-bzrail]').forEach(el => { if (!T.tags || (!T.tags.length && !(T.posts || []).length)) return el.remove(); el.innerHTML = railInner(); el.hidden = false; }); }
+  function fillRail() { document.querySelectorAll('[data-trrail]').forEach(el => { if (!T.tags || (!T.tags.length && !(T.posts || []).length)) return el.remove(); el.innerHTML = railInner(); el.hidden = false; }); }
 
   async function open() {
     const body = shell('Trending in the Smokies', 'What people around here are posting about');
@@ -200,9 +200,9 @@ const Buzz = (() => {
     if (T.off) { body.innerHTML = empty('hash', 'Trending is almost here', 'It turns on after the next database update.'); return; }
     if (T.mod == null) { const { data } = await sb().rpc('is_moderator'); T.mod = !!data; }
     const tags = T.tags || [], posts = T.posts || [];
-    const list = tags.length ? `<ol class="bz-list">${tags.map((t, i) => `<li style="--i:${i}"><button class="bz-row" data-trow="${esc(t.tag)}"><span class="bz-n">${i + 1}</span><span class="bz-t"><b>#${esc(t.tag)}</b><small>${t.people} people · ${t.posts} post${t.posts === 1 ? '' : 's'}</small></span><span class="bz-go">›</span></button>${T.mod ? `<button class="bz-hide" data-hide="${esc(t.tag)}">Hide from trending</button>` : ''}</li>`).join('')}</ol>`
-      : `<div class="bz-none">${svg('hash', 'big')}<b>Nothing is trending yet</b><p>Put a #hashtag in your post, like <button class="htag" data-tag="sunrise">#sunrise</button> or <button class="htag" data-tag="wildlife">#wildlife</button>. When a few people use the same one, it shows up here.</p></div>`;
-    body.innerHTML = `<h3 class="bz-sec">Hashtags today</h3>${list}${posts.length ? `<h3 class="bz-sec">Popular posts</h3>${cards(posts)}` : ''}<p class="fine bz-how">Only posts shared with everyone count. Family group and friends-only posts never show up here.</p>`;
+    const list = tags.length ? `<ol class="tr-list">${tags.map((t, i) => `<li style="--i:${i}"><button class="tr-row" data-trow="${esc(t.tag)}"><span class="tr-n">${i + 1}</span><span class="tr-t"><b>#${esc(t.tag)}</b><small>${t.people} people · ${t.posts} post${t.posts === 1 ? '' : 's'}</small></span><span class="tr-go">›</span></button>${T.mod ? `<button class="tr-hide" data-hide="${esc(t.tag)}">Hide from trending</button>` : ''}</li>`).join('')}</ol>`
+      : `<div class="tr-none">${svg('hash', 'big')}<b>Nothing is trending yet</b><p>Put a #hashtag in your post, like <button class="htag" data-tag="sunrise">#sunrise</button> or <button class="htag" data-tag="wildlife">#wildlife</button>. When a few people use the same one, it shows up here.</p></div>`;
+    body.innerHTML = `<h3 class="tr-sec">Hashtags today</h3>${list}${posts.length ? `<h3 class="tr-sec">Popular posts</h3>${cards(posts)}` : ''}<p class="fine tr-how">Only posts shared with everyone count. Family group and friends-only posts never show up here.</p>`;
   }
   async function hideTag(tag) {
     const { error } = await sb().rpc('mod_hide_tag', { t: tag, hide: true });
@@ -212,9 +212,9 @@ const Buzz = (() => {
 
   // #tags, @names and the trending card work anywhere they appear
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tag]'); if (t && t.closest('.post, .cm, .bz-rail, .bz-none, #buzzView, #sheetView')) { e.preventDefault(); e.stopPropagation(); if (t.closest('#sheetView') && K()) K().closeSheet(); return openTag(t.dataset.tag); }
+    const t = e.target.closest('[data-tag]'); if (t && t.closest('.post, .cm, .tr-rail, .tr-none, #buzzView, #sheetView')) { e.preventDefault(); e.stopPropagation(); if (t.closest('#sheetView') && K()) K().closeSheet(); return openTag(t.dataset.tag); }
     const m = e.target.closest('[data-men]'); if (m) { e.preventDefault(); e.stopPropagation(); if (m.closest('#sheetView') && K()) K().closeSheet(); return openMention(m.dataset.men); }
-    if (e.target.closest('[data-bzall]')) { e.preventDefault(); return open(); }
+    if (e.target.closest('[data-trall]')) { e.preventDefault(); return open(); }
   }, true);
 
   return { repost, openTag, openMention, openPost, suggest, rail, open, load, close };

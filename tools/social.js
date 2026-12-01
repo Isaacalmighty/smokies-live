@@ -1915,7 +1915,7 @@ const Social = (() => {
   }
   function renderProfile() {
     const me = meAcct();
-    const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id).map(r => ({ id: 's' + r.id, img: imgOf(r.image_url), vid: !!r.video_url, caption: r.caption, place: r.lng != null ? { name: r.place_name, lng: r.lng, lat: r.lat } : null })).concat(S.posts) : S.posts;
+    const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id && (!r.repost_of || r.caption || S.orig[r.repost_of])).map(r => { const o = r.repost_of && !r.caption ? S.orig[r.repost_of] : null, x = o || r; return { id: 's' + x.id, rp: !!r.repost_of, img: imgOf(x.image_url), vid: !!x.video_url, caption: x.caption, place: x.lng != null ? { name: x.place_name, lng: x.lng, lat: x.lat } : null }; }).concat(S.posts) : S.posts;
     $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
       <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}</div>
@@ -1924,7 +1924,7 @@ const Social = (() => {
       ${settingsRows()}
       ${installRow()}
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>
-      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${p.img}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
+      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.rp ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${p.img}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
     const v = $('#sv-profile');
     const q = k => v.querySelector(k);
     if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; q('[data-new]').onclick = openCreate;
