@@ -16,4 +16,4 @@ jobs:
       - run: python3 tools/fetch_osm_places.py osm_places.json
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
-          mkdir -p tmp && mv osm_places.json tmp/ && git add -f tmp/osm_places.json && git commit -qm "OSM places sample (temporary)" && git push -q origin HEAD:${{ github.ref_name }}
+          mv osm_places.json tools/osm_sample.json && git add -f tools/osm_sample.json && git commit -qm "OSM places sample (temporary)" && git push -q origin HEAD:${{ github.ref_name }}
