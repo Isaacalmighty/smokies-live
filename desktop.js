@@ -55,16 +55,23 @@ const Desk = (() => {
     const day = s => new Date(s + 'T12:00:00');
     return `<div class="dk-card dk-list" style="--i:4;cursor:default"><div class="dk-h">Coming up<i data-dk="events" style="cursor:pointer">Calendar ›</i></div>${list.map(e => { const d = day(e.a); return `<button class="dk-row" data-dkev="${esc(e.id)}"><span class="cal"><small>${d.toLocaleDateString('en-US', { weekday: 'short' })}</small><b>${d.getDate()}</b></span><span class="t"><b>${esc(e.title)}</b><small>${esc([e.time, e.place && e.place.name, !e.place && e.src].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>`;
   }
+  // two groups of cards: weather and alerts near the top, then (after your groups) the map, trending and events
+  const partA = () => weatherCard() + headsUp(), partB = () => mapCard() + trending() + comingUp();
   function side(el) {
     if (!el || !WIDE.matches) return;
     const old = el.querySelector('.sideCard'); if (old) old.remove(); // the small "Right now" line: the weather card below replaces it
-    const box = document.createElement('div'); box.className = 'dk-side';
-    box.innerHTML = weatherCard() + headsUp() + mapCard() + trending() + comingUp();
-    const rep = el.querySelector('[data-rep]'); if (rep) rep.after(box); else el.prepend(box);
+    const a = document.createElement('div'); a.className = 'dk-side dk-a'; a.innerHTML = partA();
+    const b = document.createElement('div'); b.className = 'dk-side dk-b'; b.innerHTML = partB();
+    const rep = el.querySelector('[data-rep]'); if (rep) rep.after(a); else el.prepend(a);
+    const acc = [...el.querySelectorAll('.sideHead')].find(h => /^Accounts/.test(h.textContent)); if (acc) acc.before(b); else a.after(b);
     const fine = el.querySelector('p.fine'); if (fine) fine.insertAdjacentHTML('afterend', `<span class="dk-keys">Tip: press <kbd>?</kbd> for <button data-dk="keys">keyboard shortcuts</button></span>`);
     if (window.Trending && Trending.tags && !Trending.tags().length && Trending.load && !side.asked) { side.asked = true; Promise.resolve(Trending.load()).then(() => { if (Trending.tags().length && view() === 'feed') refreshSide(); }).catch(() => { }); }
   }
-  function refreshSide() { const el = $('#sv-side'); if (!el || !WIDE.matches) return; const b = el.querySelector('.dk-side'); if (!b) { if (el.childElementCount) side(el); return; } { b.innerHTML = weatherCard() + headsUp() + mapCard() + trending() + comingUp(); b.querySelectorAll('.dk-card').forEach(c => c.style.animation = 'none'); } }
+  function refreshSide() {
+    const el = $('#sv-side'); if (!el || !WIDE.matches) return;
+    const a = el.querySelector('.dk-a'), b = el.querySelector('.dk-b'); if (!a || !b) { if (el.childElementCount) side(el); return; }
+    a.innerHTML = partA(); b.innerHTML = partB(); el.querySelectorAll('.dk-card').forEach(c => c.style.animation = 'none');
+  }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-dk],[data-dktag],[data-dkev]'); if (!t || !t.closest('#sv-side,#dkFeed')) return;
     const d = t.dataset;
@@ -75,6 +82,61 @@ const Desk = (() => {
     else if (d.dk === 'events' && window.Events) Events.open();
     else if (d.dk === 'keys') help(true);
   });
+
+
+  /* ---------- rows that slide sideways (groups, stories, filters) get arrows, like Instagram ---------- */
+  const ROWS = ['#scopes', '#stories', '#fchips'];
+  const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5'}"/></svg>`;
+  function arrows() {
+    ROWS.forEach(sel => {
+      const row = $(sel); if (!row || row.dkArr) return; row.dkArr = true;
+      const host = row.parentElement; host.classList.add('dk-arrhost');
+      const mk = d => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-arr ' + (d < 0 ? 'l' : 'r'); b.hidden = true; b.tabIndex = -1;
+        b.setAttribute('aria-label', d < 0 ? 'Scroll back' : 'See more'); b.innerHTML = chev(d);
+        b.onclick = e => { e.stopPropagation(); row.scrollBy({ left: d * Math.max(180, row.clientWidth * 0.75), behavior: 'smooth' }); };
+        host.appendChild(b); return b;
+      };
+      const L = mk(-1), R = mk(1);
+      const sync = () => {
+        const on = BIG.matches && !row.hidden && row.offsetParent !== null && row.offsetHeight > 0, max = row.scrollWidth - row.clientWidth;
+        const showL = on && row.scrollLeft > 4, showR = on && row.scrollLeft < max - 4;
+        row.classList.toggle('dk-fl', showL); row.classList.toggle('dk-fr', showR);
+        L.hidden = !showL; R.hidden = !showR; if (!on) return;
+        const c = [...row.children].find(x => x.offsetHeight), av = c && (c.querySelector('.av') || c);
+        const mid = av ? row.offsetTop + (av === c ? c.offsetTop - row.offsetTop + c.offsetHeight / 2 : c.offsetTop - row.offsetTop + av.offsetTop + av.offsetHeight / 2) : row.offsetTop + row.offsetHeight / 2;
+        const y = Math.round(mid - 15) + 'px';
+        L.style.top = R.style.top = y; L.style.left = row.offsetLeft + 6 + 'px'; R.style.left = row.offsetLeft + row.clientWidth - 36 + 'px';
+      };
+      row.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+      new MutationObserver(() => requestAnimationFrame(sync)).observe(row, { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+      if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(sync)).observe(host);
+      addEventListener('resize', sync); row.dkSync = sync; sync();
+      row.addEventListener('load', sync, true); // story pictures change the row's width as they arrive
+    });
+  }
+  const syncRows = () => ROWS.forEach(s => { const r = $(s); if (r && r.dkSync) r.dkSync(); });
+
+  /* ---------- Messages button at the bottom right, and the things the phone header holds, in the left menu ---------- */
+  const SVG = {
+    send: '<svg class="ic" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+    search: '<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    heart: '<svg class="ic" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    users: '<svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>'
+  };
+  function chrome() {
+    const nav = $('#tabbar'); if (!nav || nav.querySelector('.dk-only')) return;
+    const prof = nav.querySelector('[data-v="profile"]');
+    const item = (attrs, ic, label, cnt) => { const b = document.createElement('button'); b.className = 'dk-only'; b.setAttribute('aria-label', label); Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v)); b.innerHTML = `${ic}<span>${label}</span>${cnt ? '<i class="cnt" hidden></i>' : ''}`; nav.insertBefore(b, prof); return b; };
+    item({ 'data-dksearch': '' }, SVG.search, 'Search').onclick = () => { if (window.Search) Search.open(); };
+    item({ 'data-dm': '' }, SVG.send, 'Messages', true);
+    item({ 'data-v': 'activity' }, SVG.heart, 'Activity').onclick = () => Social.setView('activity');
+    item({ 'data-friends': '' }, SVG.users, 'Friends', true);
+    const m = document.createElement('button'); m.id = 'dkMsg'; m.setAttribute('data-dm', ''); m.setAttribute('aria-label', 'Messages');
+    m.innerHTML = `<span class="ic">${SVG.send}<i class="cnt" hidden></i></span><b>Messages</b>`;
+    document.body.appendChild(m);
+    try { if (Social.Inbox && Social.Inbox.badge) Social.Inbox.badge(); if (Social.Friends && Social.Friends.badge) Social.Friends.badge(); } catch (e) { }
+  }
 
   /* ---------- the feed beside the map ---------- */
   const P = { on: false, items: [], n: 12, f: 'all', pin: null };
@@ -203,6 +265,7 @@ const Desk = (() => {
   /* ---------- follow the app as you move between tabs ---------- */
   function onView() {
     const v = view();
+    if (v === 'feed') requestAnimationFrame(syncRows);
     if (v !== 'feed') { cur = -1; document.querySelectorAll('#feed .post.dk-on').forEach(p => p.classList.remove('dk-on')); }
     if (v === 'map' && WIDE.matches) {
       button(); place();
@@ -214,6 +277,7 @@ const Desk = (() => {
   function waitMap() { let n = 0; const t = setInterval(() => { const m = map(); if (m || ++n > 120) { clearInterval(t); if (m) { m.once('idle', () => {}); pad(); if (view() === 'map' && !typing(document.activeElement)) m.getCanvas().focus({ preventScroll: true }); } } }, 250); }
   function init() {
     if (!window.Social || !document.getElementById('tabbar')) return setTimeout(init, 300);
+    chrome(); arrows();
     P.on = store.get('feed', innerWidth >= 1280);
     document.body.classList.toggle('dk-feed', P.on && WIDE.matches);
     new MutationObserver(onView).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
