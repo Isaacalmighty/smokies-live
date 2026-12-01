@@ -40,7 +40,7 @@ begin
   if who is null then return false; end if;
   if actor is null then return true; end if;  -- the app itself (event reminders)
   if actor = who then return false; end if;
-  if public.blocked_between(who, actor) then return false; end if;
+  if exists (select 1 from public.blocks where (blocker = who and blocked = actor) or (blocker = actor and blocked = who)) then return false; end if;
   if exists (select 1 from public.bans where user_id = actor) then return false; end if;
   return true;
 end $$;
