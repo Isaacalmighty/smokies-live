@@ -135,19 +135,22 @@ const ForYou = (() => {
   }
 
   /* ---------- "What are you into?" ---------- */
-  const pickChips = sel => {
+  const pickChips = (sel, few) => {
     const extra = ((window.Buzz && Buzz.tags && Buzz.tags()) || []).map(t => t.tag || t).filter(t => t && !PICKS.some(p => p[0] === t)).slice(0, 4).map(t => [t, '#', '#' + t]);
-    return [...PICKS, ...extra].map(([t, e, l]) => `<button class="fy-chip" data-pick="${esc(t)}" aria-pressed="${sel.includes(t)}"><span>${esc(e)}</span>${esc(l)}</button>`).join('');
+    const all = [...PICKS, ...extra];
+    return all.map(([t, e, l], i) => `<button class="fy-chip${few && i >= few ? ' later' : ''}" data-pick="${esc(t)}" aria-pressed="${sel.includes(t)}"><span>${esc(e)}</span>${esc(l)}</button>`).join('')
+      + (few && all.length > few ? `<button class="fy-chip fy-more" data-fymore>More ${svg('more', 'xs')}</button>` : '');
   };
   function card() { // a one-time card near the top of For You
     const k = K(); if (!k || get('done', false) || k.S.filter !== 'all' || k.S.scope !== 'public') return '';
     return `<section class="fy-card" id="fyCard"><div class="fy-ch"><span class="fy-orb">${svg('spark')}</span><div><b>What are you into?</b><small>Tap a few. Your feed starts picking posts for you right away.</small></div></div>
-      <div class="fy-chips">${pickChips(F.picks)}</div><div class="fy-cf"><button class="fy-skip" data-fyc="skip">Not now</button><button class="fy-go" data-fyc="go" disabled>Show me</button></div></section>`;
+      <div class="fy-chips">${pickChips(F.picks, 8)}</div><div class="fy-cf"><button class="fy-skip" data-fyc="skip">Not now</button><button class="fy-go" data-fyc="go" disabled>Show me</button></div></section>`;
   }
   function wireCard(root) {
     const c = root.querySelector('#fyCard'); if (!c || c.dataset.w) return; c.dataset.w = 1;
     const sel = new Set(F.picks), go = c.querySelector('[data-fyc="go"]'); go.disabled = !sel.size;
     c.addEventListener('click', e => {
+      if (e.target.closest('[data-fymore]')) { c.classList.add('open'); e.target.closest('[data-fymore]').remove(); return; }
       const b = e.target.closest('[data-pick]');
       if (b) { const t = b.dataset.pick, on = !sel.has(t); on ? sel.add(t) : sel.delete(t); b.setAttribute('aria-pressed', on); pop(b); go.disabled = !sel.size; return; }
       const a = e.target.closest('[data-fyc]'); if (!a) return;

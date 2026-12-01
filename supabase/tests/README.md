@@ -80,3 +80,9 @@ Safety locks (update 30), after every update above (the stub's accounts are 30 d
     psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql
 
 Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.
+
+For You feed (update 31), after the update 22 setup (with 21 and 30 in too):
+
+    psql -d t -f ../31_for_you_1.sql -f ../31_for_you_2.sql -f for_you_test.sql
+
+Expected: every line marked "(want ...)" shows that value (one ERROR line is expected: someone trying to write another person's signal). Friends-only and family posts only reach people who can already see them; blocked people disappear both ways; stories, reports and hidden posts are never ranked; a liked hashtag lifts new posts with it; stuffing 10 hashtags counts less; 5 throwaway accounts made today add almost nothing; one person posting 310 times gets at most 3 of the top 10; "show me less" hides a post; nobody can read anyone else's signals; signed out works with public posts only; at most 300 signals a day.
