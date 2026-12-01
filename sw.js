@@ -3,7 +3,7 @@
    Live data, map tile packs and accounts always go to the network. */
 importScripts('sw-push.js'); // notifications
 const V = 'smokies-v3'; // a new name clears every phone's old saved copy the moment this file updates
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'native.js', 'locals.css?v=2'];
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'native.js', 'locals.css?v=3'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())));
 // on activate: drop older saved copies; a page that opened from one of them reloads once, so the fix reaches phones that had no update note yet
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => {
