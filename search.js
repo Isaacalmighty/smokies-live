@@ -202,6 +202,27 @@ const Search = (() => {
     },
   });
 
+  addKind({ // Marketplace (market.js): the listings it already loaded, so sold-long-ago and expired ones are left out
+    key: 'market', label: 'Marketplace', icon: '🏷️', order: 45,
+    async find(q, ws) {
+      const M = window.Market && Market.M; if (!M) return [];
+      if (!M.loaded) { try { await Market.load(); } catch (e) { } }
+      const price = l => l.kind === 'free' ? 'Free' : l.kind === 'wanted' ? 'Wanted' : '$' + (+l.price || 0).toLocaleString();
+      return (M.list || []).map(l => ({ l, s: score(l.title, q, ws) ?? (score([l.category, l.town, l.posts && l.posts.caption].join(' '), q, ws) != null ? 3.5 : null) })).filter(x => x.s != null).slice(0, 20)
+        .map(({ l, s }) => ({ id: l.post_id, title: l.title, sub: [price(l), l.town, l.status === 'sold' ? 'Sold' : l.status === 'pending' ? 'On hold' : ''].filter(Boolean).join(' · '), img: (l.posts && l.posts.image_url) || null, icon: '🏷️', score: s, open: () => Market.open({ p: 'item', id: l.post_id }) }));
+    },
+  });
+
+  addKind({ // public interest groups (groups.js); family groups are private and never listed here
+    key: 'groups', label: 'Groups', icon: '🥾', order: 48,
+    async find(q, ws) {
+      const G = window.Groups && Groups.G; if (!G) return [];
+      if (!G.loaded) { try { await Groups.load(); } catch (e) { } }
+      return (G.list || []).filter(g => g.status === 'live').map(g => ({ g, s: score(g.name, q, ws) ?? (score([g.topic, g.town, g.about].join(' '), q, ws) != null ? 3.5 : null) })).filter(x => x.s != null).slice(0, 20)
+        .map(({ g, s }) => ({ id: g.id, title: g.name, sub: [g.members === 1 ? '1 member' : (g.members || 0) + ' members', g.town].filter(Boolean).join(' · '), icon: g.emoji || '🥾', badge: g.joined ? 'Joined' : '', score: s, open: () => Groups.open({ p: 'group', id: g.id }) }));
+    },
+  });
+
   /* ---------- going to a place on the map ---------- */
   let pin = null;
   function goPlace(p) {
@@ -249,7 +270,7 @@ const Search = (() => {
       inp.addEventListener('input', () => { S.q = inp.value; v.querySelector('[data-srclear]').hidden = !S.q; clearTimeout(tm); if (S.q.trim().length < 2) { S.kind = 'all'; return draw(); } S.busy = true; draw(); tm = setTimeout(run, 230); });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); remember(S.q); const first = v.querySelector('.srrow'); if (first && S.kind !== 'all') first.focus(); } else if (e.key === 'Escape') close(); });
       v.addEventListener('click', onClick);
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.open && document.activeElement !== inp && !document.querySelector('#pplView:not([hidden]), #buzzView:not([hidden]), #evSheet .evcard, #bizView:not([hidden]), #newsView:not([hidden])')) close(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.open && document.activeElement !== inp && !document.querySelector('#pplView:not([hidden]), #buzzView:not([hidden]), #evSheet .evcard, #bizView:not([hidden]), #newsView:not([hidden]), #mktView:not([hidden]), #grpView:not([hidden]), #evView:not([hidden])')) close(); });
     }
     return v;
   }
@@ -326,7 +347,7 @@ const Search = (() => {
       ${R.length ? `<section class="srsec"><h3><span>🕘</span>Recent<button class="srwipe" data-srwipe>Clear</button></h3><div class="srrecent">${R.map(r => `<span class="srrc"><button data-srq="${esc(r)}">${esc(r)}</button><button class="srrx" data-srforget="${esc(r)}" aria-label="Remove ${esc(r)}">✕</button></span>`).join('')}</div></section>` : ''}
       ${T.length ? `<section class="srsec"><h3><span>🔥</span>Trending in the Smokies</h3><div class="srtry">${T.map(t => `<button data-srq="#${esc(t.tag)}">#${esc(t.tag)}</button>`).join('')}</div></section>` : ''}
       <section class="srsec"><h3><span>✨</span>Try searching</h3><div class="srtry">${tries.map(t => `<button data-srq="${esc(t)}">${esc(t)}</button>`).join('')}</div></section>
-      <p class="srhint">One search finds <b>people</b>, <b>posts</b>, <b>places</b> on the map, <b>events</b>, <b>local businesses</b>, <b>deals</b>, <b>news</b> and <b>#hashtags</b>.</p></div>`;
+      <p class="srhint">One search finds <b>people</b>, <b>posts</b>, <b>places</b> on the map, <b>events</b>, <b>local businesses</b>, <b>deals</b>, <b>Marketplace</b> items, <b>groups</b>, <b>news</b> and <b>#hashtags</b>.</p></div>`;
   }
 
   function onClick(e) {

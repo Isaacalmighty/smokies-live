@@ -94,6 +94,28 @@ Photo check (update 33), after every update above:
 Expected: every line starts with "ok" (the permission and policy errors it prints are the checks working). People can't read or feed the checker; a blocked file comes back to be deleted, its post is hidden, profile photo cleared and chat photo taken out; moderators get one note per person with the count; files swapped after their check are checked again; 3 catches in 30 days pause that person's uploads until a moderator presses Dismiss; the phone check tells moderators at the 3rd stop in a day; the database only starts GitHub when something new is waiting, at most every 90 seconds.
 The server script itself: `python3 scripts/photo_check.py --local photo.jpg clip.mp4` prints what it thinks of local files (needs `pip install nudenet==3.4.2` and ffmpeg).
 
+Invite links, badges and business QR scans (update 45), after the update 30 setup:
+
+    psql -d t -f ../45_grow_1.sql -f ../45_grow_2.sql -f grow_test.sql
+
+Expected: every line marked "(want ...)" shows that value (the "permission denied" errors are the checks working). A code is 6 letters and stays the same; a link shows only the inviter's first name; only a brand-new account (14 days) can be counted, once, never by yourself or across a block, at most 30 a day per inviter; joining makes you friends and tells the inviter; nobody can write invites or scan counts directly; scans count only for approved pages and only the owner sees them.
+Sponsored posts (update 34), after the update 32 setup:
+
+    psql -d t -f ../34_ads_1.sql -f ../34_ads_2.sql -f ../34_ads_3.sql -f ads_test.sql
+
+Expected: 34 "ok" lines and ALL AD TESTS PASSED. Only a live business page can boost, only its owner, and only posts shared with everyone (never friends-only or family group posts); ads wait for a moderator and owners can't approve, mark paid or read the table beyond their own; distance, visitor/local and interest targeting work; a post made private later stops showing as an ad at once; blocks hide ads both ways; views and taps count once per person per day, never the owner's own, and nobody can read who saw an ad; 5 ads at a time per business; stopped ads disappear.
+
+Owner dashboard and clean-up (update 50), after the same setup as update 5 plus 02, 03_push, 04, 17_chat_snaps and 20_report_block_1..4:
+
+    psql -d t -f owner_test.sql
+
+Expected: 23 "ok" lines (the permission errors it prints are the checks working). Opens are counted once a day per account, made-up towns can't flood the list, only moderators can read the page and it holds only counts, videos over a minute are refused, stories go after 24 hours, news after 7 days, sightings, trail reports and pets after 14 days (with their photos), opened snap files are deleted but saved ones stay, and people's own posts, memories, board posts and group posts are never touched.
+Marketplace and public groups (updates 46 and 47), after every update up to 33:
+
+    psql -d t -f ../46_market_1.sql -f ../46_market_2.sql -f ../47_public_groups_1.sql -f ../47_public_groups_2.sql
+    cd supabase/tests && psql -d t -f market_groups_test.sql
+
+Expected: ALL PASSED. Listings follow their post (blocked, reported and taken-down ones disappear), no links, no price games, renew stops at 30 days, new accounts get 3 a day; family groups can never turn public or be read by outsiders; public groups wait for a moderator, only members post, comment or like, there's no chat, nobody gets pinged for every post, removed people stay out, and a take-down stops posting.
 One search for everything (update 44), after the update 30 setup above:
 
     psql -d t -f ../44_search.sql -f search_test.sql

@@ -29,6 +29,8 @@ say('tags column (06)', await get('posts?select=tagged&limit=1'));
 say('family locations (07)', await get('member_locations?select=*&limit=1'));
 say('For You feed (32)', await rpc('for_you', { lim: 1 }));
 say('one search for everything (44)', await rpc('search_everything', { q: 'smokies' }));
+say('invite links + badges (45 part 1)', await rpc('invite_lookup', { c: 'ZZZZZZ' }));
+say('QR scan counts + founding numbers (45 part 2)', await rpc('member_number', { who: '00000000-0000-0000-0000-000000000000' }));
 say('events going (16)', await rpc('event_people', { ids: ['check'] }));
 say('website notifications (08)', await rpc('register_web_push', { p_sub: {} }).then(r => ({ ...r, s: /bad subscription/.test(r.b) ? 200 : r.s })));
 { const r = await fetch(`${URL_}/functions/v1/send-push?vapid`).catch(e => ({ status: 0, text: async () => String(e) })); const b = (await r.text()).slice(0, 200);
