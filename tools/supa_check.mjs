@@ -29,7 +29,7 @@ say('tags column (06)', await get('posts?select=tagged&limit=1'));
 say('family locations (07)', await get('member_locations?select=*&limit=1'));
 say('For You feed (32)', await rpc('for_you', { lim: 1 }));
 say('sponsored posts (34)', await rpc('serve_ads', { lim: 1 }));
-say('ad view counting (34 part 2)', await rpc('ad_seen', { ids: [], what: 'view', device: 'check-0000' }));
+say('ad view counting (34 part 2)', await rpc('ad_seen', { ids: [], what: 'view', device: 'check-0000' }).then(r => ({ ...r, s: r.s === 204 ? 200 : r.s })));
 say('one search for everything (44)', await rpc('search_everything', { q: 'smokies' }));
 say('invite links + badges (45 part 1)', await rpc('invite_lookup', { c: 'ZZZZZZ' }));
 say('QR scan counts + founding numbers (45 part 2)', await rpc('member_number', { who: '00000000-0000-0000-0000-000000000000' }));
