@@ -64,3 +64,9 @@ Report and block (update 20), after the same setup as update 5 (with or without 
     psql -d t -f ../20_report_block_1.sql -f ../20_report_block_2.sql -f ../20_report_block_3.sql -f ../20_report_block_4.sql -f report_block_test.sql
 
 Expected: every line marked "(want N)" shows N. A block hides both people's profiles, posts, comments, likes, messages and notifications from each other and stops new messages; 3 reports hide a post; reports keep a copy of what was said; only moderators can list or act on reports, and nobody can make themselves one; a ban hides everything the person made and stops them posting; Undo brings it back; group posts stay members-only.
+
+Safety locks (update 30), after every update above (the stub's accounts are 30 days old unless a test says otherwise):
+
+    psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql
+
+Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.

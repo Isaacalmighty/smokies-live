@@ -8,7 +8,7 @@ select public.start_dm('11111111-1111-1111-1111-111111111111');  -- error: yours
 insert into public.dm_messages (thread_id, body) values (:'tid', 'hey mom');
 insert into public.dm_messages (thread_id, body) values (:'tid', 'dinner sunday?');
 insert into public.dm_messages (thread_id, sender, body) values (:'tid', '22222222-2222-2222-2222-222222222222', 'forged');  -- error
-insert into public.posts (caption, video_url, video_meta) values ('a clip', 'https://x/photos/a.mp4', '{"dur":12,"w":720,"h":1280}');
+insert into public.posts (caption, video_url, video_meta) values ('a clip', 'https://uamuqhkpbszogmdusfqr.supabase.co/storage/v1/object/public/photos/11111111-1111-1111-1111-111111111111/a.mp4', '{"dur":12,"w":720,"h":1280}');
 insert into public.posts (caption, video_url) values ('bad clip', 'javascript:alert(1)');  -- error
 select 'video in feed', caption, video_meta->>'h' from public.post_feed where video_url is not null;
 -- mom
