@@ -154,3 +154,36 @@
 @media (prefers-reduced-motion:reduce){
   #dkFeed,#dkFeedBtn,#tabbar,.dk-card,.dk-map img{transition:none!important;animation:none!important}
 }
+
+/* ---------- arrows on rows that slide sideways, the Messages button, and the extra menu items ---------- */
+#tabbar .dk-only,#dkMsg,.dk-arr{display:none}
+@media (min-width:761px){
+  #tabbar .dk-only{display:flex}
+  #tabbar .dk-only .cnt{position:absolute;top:7px;left:30px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e0452f;color:#fff;font:700 10.5px/17px var(--font-body);font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b100e}
+  #tabbar .dk-only .cnt[hidden]{display:none}
+  #tabbar{overflow-y:auto;scrollbar-width:none}
+  #tabbar::-webkit-scrollbar{display:none}
+  /* short screens (or zoomed in): the menu tightens up so everything fits */
+  @media (max-height:780px){#tabbar{gap:2px;padding-top:12px;padding-bottom:12px}#tabbar button{height:44px!important}#tabbar .logo{margin-bottom:10px!important}}
+  .dk-arrhost{position:relative}
+  .dk-arr{position:absolute;z-index:3;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:rgba(250,248,242,.94);color:#121614;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45);transition:transform .3s var(--ease-out,cubic-bezier(.2,.9,.3,1)),opacity .2s;animation:dkarr .3s var(--ease-out,ease-out)}
+  .dk-arr[hidden]{display:none}
+  .dk-arr:hover{transform:scale(1.12)}
+  .dk-arr:active{transform:scale(.9)}
+  .dk-arr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes dkarr{from{opacity:0;transform:scale(.6)}}
+  /* a soft fade at the edge that still has more to show */
+  .dk-fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+  .dk-fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+  .dk-fl.dk-fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+  /* Messages, always one click away at the bottom right */
+  #dkMsg{position:fixed;z-index:13;right:24px;bottom:24px;display:flex;align-items:center;gap:12px;height:56px;padding:0 26px 0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(24,31,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:700 16px var(--font-body);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .35s var(--ease-out,cubic-bezier(.2,.9,.3,1)),background .2s,opacity .25s;animation:dkin .5s var(--ease-out) .3s both}
+  #dkMsg:hover{background:rgba(34,43,39,.96);transform:translateY(-2px)}
+  #dkMsg:active{transform:scale(.96)}
+  #dkMsg .ic{position:relative;display:grid;place-items:center}
+  #dkMsg .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #dkMsg .cnt{position:absolute;top:-8px;right:-10px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e0452f;color:#fff;font:700 11px/19px var(--font-body);font-style:normal;text-align:center;box-shadow:0 0 0 2px #18201c}
+  #dkMsg .cnt[hidden]{display:none}
+  body[data-view="map"] #dkMsg,body.picking #dkMsg,body:has(#dmView:not([hidden])) #dkMsg,body:has(#storyView:not([hidden])) #dkMsg,body:has(#createView:not([hidden])) #dkMsg,body:has(#sheetView:not([hidden])) #dkMsg,body:has(#pplView:not([hidden])) #dkMsg{opacity:0;pointer-events:none;transform:translateY(12px)}
+}
+@media (min-width:761px) and (max-width:1279px){#dkMsg{width:56px;padding:0;justify-content:center}#dkMsg b{display:none}}
