@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: '17 9 24 * *'
   workflow_dispatch:
-  push:  # TEMP test run, removed before merge
-    branches: [claude/project-thread-22k6zs]
-    paths: [.github/workflows/places.yml]
 permissions:
   contents: write
 concurrency:
@@ -34,7 +31,6 @@ jobs:
           python3 tools/apply_places_fix.py
           cat /tmp/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
-        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
