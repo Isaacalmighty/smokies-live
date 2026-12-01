@@ -1,35 +1,48 @@
-desktop console error Failed to load resource: the server responded with a status of 404 ()
-desktop console error Failed to load resource: the server responded with a status of 404 ()
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-desktop console error Failed to load resource: the server responded with a status of 404 ()
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
+desktop console error Failed to load resource: the server responded with a status of 503 ()
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
-desktop console error Failed to load resource: the server responded with a status of 404 ()
-desktop state {"blocked":false,"wx":true,"puffs":1628,"alerts":[],"news":84,"events":32,"incidents":4,"cams":17,"gauges":0,"fires":3,"sky":"10:50 AM · Daylight","chip":"Overcast in Gatlinburg · wind 2 mph N"}
+desktop failed https://api.open-meteo.com/v1/forecast?latitude=35.714,35.788,35.868,35.675,35.597,35.714,35.971,36.063,36.015,35.484,35.431,35.6363,35.6329,35.7046,35.6295,35. net::ERR_ABORTED
+desktop console info [live] weather signal is aborted without reason
+desktop state {"blocked":false,"wx":false,"puffs":0,"alerts":[],"news":85,"events":32,"incidents":4,"cams":17,"gauges":0,"fires":3,"sky":"11:41 AM · Daylight","chip":"Connecting to live data…"}
 desktop tomtom {}
+desktop failed https://api.open-meteo.com/v1/forecast?latitude=35.330,35.330,35.330,35.330,35.330,35.330,35.330,35.498,35.498,35.498,35.498,35.498,35.498,35.498,35.666,35.666, net::ERR_TIMED_OUT
+desktop console error Failed to load resource: net::ERR_TIMED_OUT
+desktop failed https://api.open-meteo.com/v1/forecast?latitude=35.714&longitude=-83.512&current=temperature_2m,apparent_temperature,weather_code,is_day,cloud_cover,relative_hu net::ERR_ABORTED
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
+phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
+phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
 phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
 phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-phone console error Failed to load resource: the server responded with a status of 404 ()
-phone console error Failed to load resource: the server responded with a status of 404 ()
-phone console error Failed to load resource: the server responded with a status of 404 ()
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
 phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
 phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
-phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2024%2F07%2F17%2FPKNS%2F74442895007-recreation-20-mp-11731.JPG%3Fwid net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
-phone failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fpresto%2F2023%2F03%2F01%2FPKNS%2Fcb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg%3Fw net::ERR_BLOCKED_BY_ORB
-phone failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2024/07/17/PKNS/74442895007-recreation-20-mp-11731.JPG?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-phone failed https://www.knoxnews.com/gcdn/presto/2023/03/01/PKNS/cb09a402-8859-466b-b7d9-e62eb0514f09-ParkingGSMNP0301_0042.jpg?width=1200&disable=upscale&format=pjpg&auto= net::ERR_BLOCKED_BY_ORB
-phone console error Failed to load resource: the server responded with a status of 404 ()
-phone state {"blocked":false,"wx":true,"puffs":515,"alerts":[],"news":85,"events":32,"incidents":4,"cams":17,"gauges":14,"fires":3,"sky":"10:51 AM · Daylight","chip":"Overcast in Gatlinburg · wind 2 mph N"}
+phone state {"blocked":false,"wx":true,"puffs":299,"alerts":[],"news":85,"events":32,"incidents":4,"cams":17,"gauges":14,"fires":3,"sky":"11:43 AM · Daylight","chip":"Overcast in Gatlinburg · wind 3 mph N"}
 phone tomtom {}
