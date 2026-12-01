@@ -91,18 +91,18 @@ const Groups = (() => {
     const live = G.list.filter(g => g.status === 'live');
     const mine = live.filter(g => g.joined), fam = famGroups();
     const disc = live.filter(g => !g.joined && match(g)).sort((a, b) => (b.posts_week - a.posts_week) || (b.members - a.members) || a.name.localeCompare(b.name));
-    const pend = G.list.filter(g => g.status === 'pending' && (G.mod || g.created_by === me()));
-    const down = G.list.filter(g => g.status === 'hidden' && g.created_by === me());
+    const pend = G.list.filter(g => G.mod ? g.status !== 'live' : (g.status === 'pending' && g.created_by === me()));
+    const down = G.mod ? [] : G.list.filter(g => g.status === 'hidden' && g.created_by === me());
     const topics = [['all', '', 'All'], ...TOPICS.filter(t => live.some(g => g.topic === t[0]))];
     return head('Groups', right) + `<div class="bz-body">
       ${mine.length || fam.length ? `<div class="bz-sec first"><div class="bz-eye">Your groups</div><div class="gp-mine">${[...fam.map(g => ({ ...g, fam: 1 })), ...mine].map((g, i) => `<button data-a="go" data-id="${g.id}" style="animation-delay:${i * 40}ms">${tile(g, 'sm')}<b>${esc(g.name)}</b><small>${g.fam ? '🔒 Family' : n(g.members, 'member')}</small></button>`).join('')}</div></div>` : ''}
-      ${pend.length ? `<div class="bz-sec"><div class="bz-eye hot">${G.mod ? `Waiting for your OK · ${pend.length}` : 'Waiting for a moderator'}</div>${pend.map(g => `<div class="bz-rev">${card(g, 0)}${G.mod ? `<div class="acts"><button class="bz-btn go" data-a="review" data-id="${g.id}" data-s="live">Approve</button><button class="bz-btn" data-a="review" data-id="${g.id}" data-s="hidden">Turn down</button></div>` : '<p class="bz-fine">We check new groups, usually within a day. You can post in it meanwhile; only members see it until then.</p>'}</div>`).join('')}${G.mod ? '<p class="bz-fine">Approve groups with a clear, local purpose. Turn down anything selling followers, spam, hate, or pretending to be a business or office it isn\'t.</p>' : ''}</div>` : ''}
+      ${pend.length ? `<div class="bz-sec"><div class="bz-eye hot">${G.mod ? `Needs a look · ${pend.length}` : 'Waiting for a moderator'}</div>${pend.map(g => `<div class="bz-rev">${card(g, 0)}${G.mod ? `${g.status === 'hidden' ? `<p class="bz-fine">🚫 ${esc(g.note || 'Taken down')}</p>` : ''}<div class="acts"><button class="bz-btn go" data-a="review" data-id="${g.id}" data-s="live">${g.status === 'hidden' ? 'Bring it back' : 'Approve'}</button>${g.status === 'hidden' ? '' : `<button class="bz-btn" data-a="review" data-id="${g.id}" data-s="hidden">Take down</button>`}</div>` : '<p class="bz-fine">Only members see it for now.</p>'}</div>`).join('')}${G.mod ? '<p class="bz-fine">Groups hide themselves when 3 people report them. Check the Reports page for what they said, then bring back anything that\'s fine. Leave down anything selling followers, spam, hate, or pretending to be a business or office it isn\'t.</p>' : ''}</div>` : ''}
       ${down.map(g => `<div class="bz-note static"><span>🚫</span><span><b>${esc(g.name)} isn't public</b><small>${esc(g.note || 'A moderator turned it down.')}</small></span></div>`).join('')}
+      <button class="bz-own gp-start" data-a="make"><span>✨</span><span><b>Start a group for your community</b><small>A hobby, a church, a school, your road or your town. It goes up right away, and anyone can find it and join.</small></span><i>›</i></button>
       <div class="bz-sec"><div class="bz-eye">Discover</div>
       <label class="bz-search"><span>⌕</span><input type="search" data-in="q" placeholder="Search groups: hiking, fishing, Kodak…" value="${esc(G.q)}" enterkeyhint="search" aria-label="Search groups"></label>
       ${topics.length > 2 ? `<div class="bz-chips">${topics.map(([k, ic, l]) => `<button data-a="topic" data-k="${k}" aria-pressed="${G.topic === k}">${ic ? ic + ' ' : ''}${esc(l)}</button>`).join('')}</div>` : ''}
-      <div class="gp-list">${disc.length ? disc.map(card).join('') : live.length && (words.length || G.topic !== 'all') ? `<p class="bz-fine pad">No groups match. <button class="bz-lnk" data-a="make">Start one?</button></p>` : mine.length ? '<p class="bz-fine pad">You\'re in every group so far. Start one for something you love.</p>' : `<div class="bz-empty sm"><span>🌱</span><b>The first groups are on their way</b><p>Start one for your hobby, church, school or road.</p></div>`}</div></div>
-      <button class="bz-own" data-a="make"><span>✨</span><span><b>Start a public group</b><small>For a hobby, a church, a school, a road or a town. Anyone can find it and join. Want it private for family instead? Use a family group.</small></span><i>›</i></button>
+      <div class="gp-list">${disc.length ? disc.map(card).join('') : live.length && (words.length || G.topic !== 'all') ? `<p class="bz-fine pad">No groups match. <button class="bz-lnk" data-a="make">Start one?</button></p>` : `<div class="bz-empty sm"><span>🌱</span><b>${mine.length ? 'No other public groups yet' : 'No public groups yet'}</b><p>Be the first. Start one for your hobby, church, school or road, and your neighbors can join.</p><button class="bz-btn go" data-a="make">Start a group</button></div>`}</div></div>
       <p class="bz-fine pad">Public groups can be read by anyone. Family groups stay private and never show up here.</p></div>`;
   }
 
@@ -124,14 +124,14 @@ const Groups = (() => {
       <div class="bz-sec"><div class="bz-eye">Recent posts</div>
         ${ps === null ? '<div class="bz-load"><i></i><i></i><i></i></div>' : ps.length ? `<div class="gp-posts">${ps.map((p, i) => `<div class="gp-post" style="animation-delay:${Math.min(i, 8) * 40}ms"><div class="who">${face(p)}<b>${esc(p.name || p.handle)}</b><small>${ago(p.created_at)}</small></div>${p.caption ? `<p>${esc(p.caption)}</p>` : ''}${p.image_url && !p.image_url.startsWith('gp:') ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}<small class="cnt">${p.like_count ? '♥ ' + p.like_count : ''}${p.comment_count ? ' · 💬 ' + p.comment_count : ''}</small></div>`).join('')}</div>` : `<p class="bz-fine pad">No posts yet. ${g.joined ? '' : 'Join and be the first.'}</p>`}
       </div>
-      <p class="bz-fine pad">Started by ${esc(g.owner_name || 'a neighbor')}. <button class="bz-lnk" data-a="report" data-id="${g.id}">Report this group</button></p></div>`;
+      <p class="bz-fine pad">${g.created_by === me() ? 'You started this group. Share it so neighbors can find it.' : `Started by ${esc(g.owner_name || 'a neighbor')}. <button class="bz-lnk" data-a="report" data-id="${g.id}">Report this group</button>`}</p></div>`;
   }
 
   /* ---------- start a group ---------- */
   function makeHTML(top) {
     const d = top.d;
-    return head('New public group', `<button class="bz-add" data-a="save">${top.busy ? 'Sending…' : 'Send'}</button>`) + `<div class="bz-body bz-form">
-      <p class="bz-lead">A group anyone can find and join, for a hobby, a church, a school or your road. A moderator takes a quick look first, usually within a day.</p>
+    return head('New public group', `<button class="bz-add" data-a="save">${top.busy ? 'Starting…' : 'Start'}</button>`) + `<div class="bz-body bz-form">
+      <p class="bz-lead">A group anyone can find and join, for a hobby, a church, a school or your road. It shows up right away.</p>
       <div class="gp-prev" style="--c:${esc(d.color)}">${tile(d, 'big')}<b>${esc(d.name || 'Your group')}</b></div>
       <label class="bz-f">Group name<input data-in="name" maxlength="40" value="${esc(d.name)}" placeholder="Kodak Trail Runners" autocomplete="off"></label>
       <div class="bz-f">Picture<div class="gp-emo">${EMO.map(e => `<button data-a="emo" data-k="${e}" aria-pressed="${d.emoji === e}">${e}</button>`).join('')}</div>
@@ -139,8 +139,8 @@ const Groups = (() => {
       <label class="bz-f">What it's about<select data-in="topic">${TOPICS.map(([k, ic, l]) => `<option value="${k}"${d.topic === k ? ' selected' : ''}>${ic} ${l}</option>`).join('')}</select></label>
       <label class="bz-f">Say a little more<textarea data-in="about" maxlength="400" rows="3" placeholder="Who it's for and what to post here.">${esc(d.about)}</textarea></label>
       <label class="bz-f">Town (optional)<select data-in="town">${TOWNS.map(t => `<option value="${t}"${t === d.town ? ' selected' : ''}>${t || 'Anywhere around the Smokies'}</option>`).join('')}</select></label>
-      <button class="bz-btn go wide big" data-a="save">${top.busy ? 'Sending…' : 'Send for a quick look'}</button>
-      <p class="bz-fine">Everything posted is public. For family photos, use a private family group instead. You run the group: you can remove posts and people.</p></div>`;
+      <button class="bz-btn go wide big" data-a="save">${top.busy ? 'Starting…' : 'Start the group'}</button>
+      <p class="bz-fine">Everything posted is public. For family photos, use a private family group instead. You run the group: you can remove posts and people. Groups that break the rules get taken down.</p></div>`;
   }
   async function save(top) {
     const d = top.d, c = C(); if (top.busy) return;
@@ -149,8 +149,10 @@ const Groups = (() => {
     const r = await c.sb.rpc('create_public_group', { gname: d.name.trim(), gemoji: d.emoji, gcolor: d.color, gtopic: d.topic, gabout: d.about.trim(), gtown: d.town });
     top.busy = false;
     if (r.error) { render(false); return toast(r.error.message.slice(0, 90)); }
-    await Promise.all([load(true), c.loadGroups()]); G.stack = [{ p: 'dir' }]; render(true, true);
-    toast(r.data && r.data.status === 'live' ? 'Your group is live' : 'Sent. We\'ll take a look soon.');
+    await Promise.all([load(true), c.loadGroups()]);
+    const live = r.data && r.data.status === 'live';
+    G.stack = live && r.data.id ? [{ p: 'dir' }, { p: 'group', id: r.data.id }] : [{ p: 'dir' }]; render(true, true);
+    toast(live ? 'Your group is up. Share it so neighbors can join.' : 'Sent. We\'ll take a look soon.');
   }
 
   /* ---------- joining, sharing, about, reporting ---------- */
@@ -192,8 +194,14 @@ const Groups = (() => {
     so.sheet(`<div class="sf"><h4>Report ${esc(g.name)}</h4><p class="sf-sub">What's wrong with this group? Nobody is told who reported. To report one post, tap ⋯ on the post.</p>
       <div class="sf-reasons">${REASONS.map(([r, e], i) => `<button data-r="${i}"><span>${e}</span>${esc(r)}</button>`).join('')}</div></div>`, s => {
       s.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
-        const { error } = await c.sb.from('reports').insert({ kind: 'user', target_user: g.created_by, reason: `Group "${g.name}" (${g.id}): ${REASONS[+b.dataset.r][0]}` });
-        so.closeSheet(); toast(error ? (/a lot of reports/i.test(error.message) ? error.message : 'Could not send the report') : 'Thanks. A moderator will take a look.');
+        const why = REASONS[+b.dataset.r][0];
+        let { data, error } = await c.sb.rpc('report_group', { gid: g.id, why });
+        if (error && /report_group|function/i.test(error.message) && !/lot of reports|own group/i.test(error.message)) // before update 48
+          ({ error } = await c.sb.from('reports').insert({ kind: 'user', target_user: g.created_by, reason: `Group "${g.name}" (${g.id}): ${why}` }));
+        so.closeSheet();
+        if (error) return toast(/lot of reports|own group|isn't available/i.test(error.message) ? error.message : 'Could not send the report');
+        toast(data === 'already' ? 'You already reported this group. Thanks.' : 'Thanks. A moderator will take a look.');
+        if (data === 'hidden') { await load(true); G.stack = [{ p: 'dir' }]; render(true, true); }
       });
     });
   }
@@ -242,6 +250,7 @@ const Groups = (() => {
     const wait = setInterval(() => { const c = C(); if (c && c.on) { clearInterval(wait); load().then(route); } else if (++tries > 60) { clearInterval(wait); } }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  return { G, open, close, load, count, share, about };
+  function start() { open(); if (!me()) { close(); return So().openSignIn('Sign in to start a group.'); } push({ p: 'make', d: { name: '', emoji: EMO[0], color: COL[0], topic: 'outdoors', about: '', town: '' } }); }
+  return { G, open, start, close, load, count, share, about };
 })();
 window.Groups = Groups;

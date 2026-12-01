@@ -116,6 +116,12 @@ Marketplace and public groups (updates 46 and 47), after every update up to 33:
     cd supabase/tests && psql -d t -f market_groups_test.sql
 
 Expected: ALL PASSED. Listings follow their post (blocked, reported and taken-down ones disappear), no links, no price games, renew stops at 30 days, new accounts get 3 a day; family groups can never turn public or be read by outsiders; public groups wait for a moderator, only members post, comment or like, there's no chat, nobody gets pinged for every post, removed people stay out, and a take-down stops posting.
+
+Anyone can start a public group (update 48), on a fresh database after the update 46 and 47 files above (not after market_groups_test.sql):
+
+    cd supabase/tests && psql -d t -f groups_open_test.sql
+
+Expected: ALL PASSED. The 8 old starter groups and their posts go, groups that were waiting go live, family groups are untouched; a new public group is live right away but needs a day-old account, a real name nobody else uses, and at most 3 per person; renaming keeps it live and owners can't flip it private or undo a take-down; reports reach the moderator page, nobody can read who reported, and 3 different day-two-or-older accounts hide a group until a moderator brings it back.
 One search for everything (update 44), after the update 30 setup above:
 
     psql -d t -f ../44_search.sql -f search_test.sql

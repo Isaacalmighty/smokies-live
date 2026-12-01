@@ -147,8 +147,7 @@ insert into public.posts (caption, group_id) values ('Sunday dinner', :'fam');
 reset role;
 select pg_temp.ok((select count(*) >= 1 from public.notifications where group_id = :'fam' and kind in ('group_post', 'tag') and user_id = 'cccccccc-0000-0000-0000-00000000000c'), 'family posts still notify the family');
 
--- starter groups
+-- part 3 no longer makes starter groups
 \i ../47_public_groups_3.sql
-\i ../47_public_groups_3.sql
-select pg_temp.ok((select count(*) = 8 from public.groups where visibility = 'public' and status = 'live'), '8 starter groups, made once');
+select pg_temp.ok((select count(*) = 0 from public.groups where visibility = 'public'), 'no starter groups are made');
 select 'ALL PASSED' as result;
