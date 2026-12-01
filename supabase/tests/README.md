@@ -93,3 +93,9 @@ Photo check (update 33), after every update above:
 
 Expected: every line starts with "ok" (the permission and policy errors it prints are the checks working). People can't read or feed the checker; a blocked file comes back to be deleted, its post is hidden, profile photo cleared and chat photo taken out; moderators get one note per person with the count; files swapped after their check are checked again; 3 catches in 30 days pause that person's uploads until a moderator presses Dismiss; the phone check tells moderators at the 3rd stop in a day; the database only starts GitHub when something new is waiting, at most every 90 seconds.
 The server script itself: `python3 scripts/photo_check.py --local photo.jpg clip.mp4` prints what it thinks of local files (needs `pip install nudenet==3.4.2` and ffmpeg).
+
+Invite links, badges and business QR scans (update 45), after the update 30 setup:
+
+    psql -d t -f ../45_grow_1.sql -f ../45_grow_2.sql -f grow_test.sql
+
+Expected: every line marked "(want ...)" shows that value (the "permission denied" errors are the checks working). A code is 6 letters and stays the same; a link shows only the inviter's first name; only a brand-new account (14 days) can be counted, once, never by yourself or across a block, at most 30 a day per inviter; joining makes you friends and tells the inviter; nobody can write invites or scan counts directly; scans count only for approved pages and only the owner sees them.

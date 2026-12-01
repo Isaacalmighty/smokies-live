@@ -5127,7 +5127,7 @@ const Social = (() => {
     if (n.kind === 'group_msg') return `${w} in ${gn}${n.n > 1 ? ` (${n.n} new)` : ''}: ${e(n.text)}`;
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'friend_request') return `${w} wants to be friends`;
-    if (n.kind === 'friend_accept') return `${w} said yes. You're friends now`;
+    if (n.kind === 'friend_accept') return n.text === 'invite' ? `${w} joined Smokies Live from your invite. You're friends now` : `${w} said yes. You're friends now`;
     if (n.kind === 'friend_post') return `${w}${n.n > 1 ? ` and ${n.n - 1} other friend${n.n > 2 ? 's' : ''} posted` : ' shared a new post'}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'event_friends') return `${w}${n.n > 1 ? ` and ${n.n - 1} other friend${n.n > 2 ? 's are' : ' are'}` : ' is'} going to ${B(e(n.text || 'an event'))}`;
     if (n.kind === 'event_soon') return `Tomorrow: ${B(e(n.text || 'an event'))}. You said you're going`;
@@ -5599,7 +5599,7 @@ const Social = (() => {
     const tip = st === 'none' ? `When ${esc(first)} says yes, you'll see each other's friends-only posts.` : st === 'asked' ? `Waiting for ${esc(first)} to say yes.` : st === 'friends' ? `You and ${esc(first)} are friends. You see each other's friends-only posts.` : '';
     const grid = R.length ? `<div class="pgrid">${People.items.map(x => `<button data-id="${esc(x.id)}">${x.via || x.quote !== undefined ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${x.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${x.friends ? `<i class="gfr">${svg('users', 'xs')}</i>` : ''}${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : `<span>${esc((x.text || '').slice(0, 60))}</span>`}</button>`).join('')}</div>`
       : `<div class="dmempty">${svg('camera', 'big')}<b>No posts yet</b><p>${st === 'me' ? 'Share your first photo. It shows up here.' : st === 'friends' ? `${esc(first)} hasn't shared anything yet.` : `Nothing ${esc(first)} shares with everyone yet.${st !== 'me' ? ' Friends may see more.' : ''}`}</p></div>`;
-    v.querySelector('.ubody').innerHTML = `<div class="uprof">${avatar(authorOf(p), 96)}<h2>${esc(nm)}</h2><small>@${esc(p.handle)}</small>${p.bio ? `<p class="ubio">${esc(p.bio)}</p>` : ''}
+    v.querySelector('.ubody').innerHTML = `<div class="uprof">${avatar(authorOf(p), 96)}<h2>${esc(nm)}</h2><small>@${esc(p.handle)}</small><div class="grow-badges" data-grow-badges="${p.id}" hidden></div>${p.bio ? `<p class="ubio">${esc(p.bio)}</p>` : ''}
       <div class="unums"><div><b>${R.length}</b><span>post${R.length === 1 ? '' : 's'}</span></div>${People.n != null ? `<div><b>${People.n}</b><span>friend${People.n === 1 ? '' : 's'}</span></div>` : ''}</div>
       ${hint}<div class="uacts">${signedIn() ? friendBtns(p, true) : `<button class="btn primary big" data-fsign>Sign in to add ${esc(first)}</button>`}${st !== 'me' && signedIn() ? `<button class="btn big" data-fdm>${svg('send', 'sm')} Message</button>` : ''}</div>${tip ? `<p class="fine utip">${tip}</p>` : ''}</div>
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>${grid}<div class="ulist" hidden></div>`;
@@ -5647,7 +5647,7 @@ const Social = (() => {
     const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id && (!r.repost_of || r.caption || S.orig[r.repost_of])).map(r => { const o = r.repost_of && !r.caption ? S.orig[r.repost_of] : null, x = o || r; return { id: 's' + x.id, rp: !!r.repost_of, img: imgOf(x.image_url), vid: !!x.video_url, caption: x.caption, place: x.lng != null ? { name: x.place_name, lng: x.lng, lat: x.lat } : null }; }).concat(S.posts) : S.posts;
     $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
       <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
-      <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}</div>
+      <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}${signedIn() ? `<div class="grow-badges" data-grow-badges="${Cloud.user.id}" hidden></div>` : ''}</div>
       <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
       ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button></div></div>` : ''}
       ${settingsRows()}
@@ -5671,7 +5671,7 @@ const Social = (() => {
     const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || (!W && inApp() ? 'Get the newest app to turn these on' : 'Choose what you get told about');
     const row = (attr, ic, n, d, tail) => `<button class="uxitem uxeasy" ${attr}><span class="ic">${ic}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${tail}</button>`;
     const inc = Friends.list('incoming').length;
-    return `<div class="psettings">${Cloud.on ? row('data-friends', '🤝', 'Friends', inc ? `${inc} friend request${inc > 1 ? 's' : ''} waiting` : 'Find people and see their posts', `<i class="cnt"${inc ? '' : ' hidden'}>${inc}</i><i>›</i>`) : ''}${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
+    return `<div class="psettings">${Cloud.on ? row('data-friends', '🤝', 'Friends', inc ? `${inc} friend request${inc > 1 ? 's' : ''} waiting` : 'Find people and see their posts', `<i class="cnt"${inc ? '' : ' hidden'}>${inc}</i><i>›</i>`) : ''}${Cloud.on ? row('data-grow="invite"', '🥾', 'Invite friends', 'They become your friends here. Earn trail badges.', '<i>›</i>') : ''}${W || inApp() ? row('data-notify', '🔔', 'Notifications', nsub, '<i>›</i>') : ''}${row(`data-peasy role="switch" aria-checked="${Easy.on}"`, '🔎', 'Bigger words and buttons', Easy.on ? 'On: easier to read and tap' : 'Easier to read and tap', '<span class="uxsw" aria-hidden="true"><i></i></span>')}${row('data-v="more"', '☰', 'More', 'Settings, family groups, plans, help', '<i>›</i>')}</div>`;
   }
   function editProfile() {
     const m = S.me || {};
@@ -5990,11 +5990,13 @@ bootFeed();
 <link rel="stylesheet" href="events.css?v=1">
 <script src="events.js?v=1" defer></script>
 <link rel="stylesheet" href="biz.css?v=1">
-<script src="biz.js?v=1" defer></script>
+<script src="biz.js?v=2" defer></script>
 <link rel="stylesheet" href="trending.css?v=1">
 <script src="trending.js?v=2" defer></script>
 <link rel="stylesheet" href="foryou.css?v=1">
 <script src="foryou.js?v=1" defer></script>
+<link rel="stylesheet" href="grow.css?v=1">
+<script src="grow.js?v=1" defer></script>
 <script>
 /* UX-BEGIN */
 /* ---------- UX: one calm shell over the map ----------
@@ -6248,7 +6250,7 @@ const UX = (() => {
       explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
     }[w];
     el.innerHTML = `<header class="uxtop"><div><small>${esc(date)}</small><b>${greet()}${w === 'local' ? ', neighbor' : ''}.</b></div><div class="uxchipsr"><button class="uxwho" data-home aria-label="Change your town">📍 ${esc(home().n)} ▾</button><button class="uxwho" data-who aria-label="Change who this is for">${WHO.find(x => x[0] === w)[1]} ${esc(WHO.find(x => x[0] === w)[2])} ▾</button></div></header>
-      <div class="uxbody">${urgent()}${weather()}${parts.join('')}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Events from the town calendars.</p></div>`;
+      <div class="uxbody">${urgent()}${weather()}${parts.join('')}${window.Grow ? Grow.todayCard() : ''}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Events from the town calendars.</p></div>`;
     if (window.Locals && Locals.rings) Locals.rings(el);
   }
 
@@ -6263,7 +6265,7 @@ const UX = (() => {
     const wpSub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked in your browser: tap to see how to allow', install: 'Add the app to your Home Screen first', oldapp: 'Get the newest app to turn these on' }[wp];
     el.innerHTML = `<header class="uxtop uxtopback"><button class="uxback" data-v="feed" aria-label="Back to the feed">‹</button><div><b>More</b></div></header><div class="uxbody">
       <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-notify style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><i>›</i></button>` : ''}</div>
-      <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}${item('data-friends', '🤝', 'Friends', 'Find people, friend requests')}</div>
+      <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}${item('data-friends', '🤝', 'Friends', 'Find people, friend requests')}${item('data-grow="invite"', '🥾', 'Invite friends', 'Your own link. Earn trail badges.')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-biz=""', '🏪', 'Local businesses', 'Pages, deals, specials, live music')}${item('data-hub="events"', '🗓️', 'Events calendar', 'What\'s on, and who\'s going')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>
