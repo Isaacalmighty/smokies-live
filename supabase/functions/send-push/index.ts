@@ -2,7 +2,10 @@
 // Each device's topics hold its choices: 'alerts' = weather warnings on, 'no:like' etc. = that kind off.
 //
 // Three kinds of sender:
-//   POST { notification_id }        from the database for likes, comments, messages, group posts (05_videos_messages.sql)
+//   POST { notification_id }        from the database for likes, comments, messages, group posts, friend posts and events
+//                                   (05_videos_messages.sql, 21_notify_1..3.sql)
+//   POST { morning: true }          8 AM Eastern from the database (21_notify_1.sql): one "Good morning" note with the
+//                                   likes and friend news that came in overnight (they wait quietly 10 PM to 7 AM)
 //   POST { check_alerts: true }     every 5 minutes from the database (08_web_push.sql): new National Weather Service
 //                                   warnings go to everyone whose home is inside the warned area, once each
 //   POST { title, body, url?, lng?, lat?, radius_km?, topic? } with header x-push-secret: <PUSH_SECRET>   (manual alerts)
@@ -128,16 +131,70 @@ const LINES: Record<string, (who: string, n: number, t: string) => [string, stri
   group_msg: (w, n, t) => [n > 1 ? `${w} and others in your group chat` : `${w} in your group chat`, t],
   friend_request: w => [`${w} wants to be friends`, 'Tap to say yes'],
   friend_accept: w => [`${w} is now your friend`, 'Tap to see their posts'],
+  friend_post: (w, n, t) => [n > 1 ? `${w} and ${n - 1} other friend${n > 2 ? 's' : ''} posted` : `${w} shared a new post`, t],
+  event_friends: (w, n, t) => [n > 1 ? `${w} and ${n - 1} other friend${n > 2 ? 's are' : ' are'} going` : `${w} is going`, `${t}. Want to go too?`],
+  event_soon: (_w, _n, t) => [`Tomorrow: ${t}`, "You said you're going. Tap for the time and place."],
+  repost: (w, n, t) => [n > 1 ? `${w} and ${n - 1} other${n > 2 ? 's' : ''} reposted your post` : `${w} reposted your post`, t],
+  mention: (w, _n, t) => [`${w} mentioned you`, t],
+  reply: (w, _n, t) => [`${w} replied to your comment`, t],
 };
+// short versions for the morning roundup
+const SHORT: Record<string, (who: string, n: number, t: string) => string> = {
+  like: (w, n) => n > 1 ? `${w} and ${n - 1} more liked your post` : `${w} liked your post`,
+  friend_post: (w, n) => n > 1 ? `${w} and ${n - 1} more friends posted` : `${w} posted`,
+  event_friends: (w, n, t) => `${n > 1 ? `${n} friends are` : `${w} is`} going to ${t}`,
+  group_join: w => `${w} joined your group`,
+  repost: w => `${w} reposted your post`,
+};
+const QUIET = Object.keys(SHORT);
+const nyHour = () => Number(new Date().toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false })) % 24;
+const blocked = async (a: string, b: string) => {
+  const { data } = await db.from('blocks').select('blocker').or(`and(blocker.eq.${a},blocked.eq.${b}),and(blocker.eq.${b},blocked.eq.${a})`).limit(1);
+  return !!data?.length;
+};
+const urlFor = (n: any) => n.kind === 'dm' ? `#dm=${n.thread_id}` : n.kind === 'group_msg' ? `#dm=g:${n.group_id}` : n.kind === 'friend_request' ? '#friends'
+  : n.kind === 'friend_accept' ? `#u=${n.actor}` : (n.kind === 'event_friends' || n.kind === 'event_soon') && n.ref ? `#event=${encodeURIComponent(n.ref)}`
+  : n.post_id ? `#post=s${n.post_id}` : '#activity';
 async function forNotification(id: number) {
-  const { data: n } = await db.from('notifications').update({ pushed_at: new Date().toISOString() }).eq('id', id).is('pushed_at', null).select('id,user_id,actor,kind,n,text,post_id,thread_id,group_id').maybeSingle();
+  const { data: n } = await db.from('notifications').update({ pushed_at: new Date().toISOString() }).eq('id', id).is('pushed_at', null).is('read_at', null).select('id,user_id,actor,kind,n,text,post_id,thread_id,group_id,ref').maybeSingle();
   if (!n) return null;
+  if (n.actor && await blocked(n.user_id, n.actor).catch(() => false)) return null; // the database checks too; this is a second lock
   const { data: a } = n.actor ? await db.from('profiles').select('name,handle').eq('id', n.actor).maybeSingle() : { data: null };
   const who = a?.name || a?.handle || 'Someone';
-  const [title, body] = (LINES[n.kind] ?? (() => ['Smokies Live', n.text ?? '']))(who, n.n ?? 1, n.text ?? '');
-  const url = n.kind === 'dm' ? `#dm=${n.thread_id}` : n.kind === 'group_msg' ? `#dm=g:${n.group_id}` : n.kind === 'friend_request' ? '#friends' : n.kind === 'friend_accept' ? `#u=${n.actor}` : n.post_id ? `#post=s${n.post_id}` : '#activity';
-  // one Friends switch covers requests and "said yes"
-  return { title, body, url, tag: n.kind === 'dm' ? `dm${n.thread_id}` : n.kind === 'group_msg' ? `gm${n.group_id}` : `n${n.id}`, user_ids: [n.user_id], topic: n.kind === 'friend_accept' ? 'friend_request' : n.kind };
+  const [title, body] = (LINES[n.kind] ?? ((w: string, _n: number, t: string) => [`${w} on Smokies Live`, t]))(who, n.n ?? 1, n.text ?? '');
+  // one Friends switch covers requests and "said yes"; kinds this file doesn't know yet follow the Comments switch
+  const topic = n.kind === 'friend_accept' ? 'friend_request' : n.kind in LINES ? n.kind : 'comment';
+  return { title, body, url: urlFor(n), tag: n.kind === 'dm' ? `dm${n.thread_id}` : n.kind === 'group_msg' ? `gm${n.group_id}` : `n${n.id}`, user_ids: [n.user_id], topic };
+}
+
+// 8 AM: everything that waited overnight, one note per person ("Amy liked your post · Jo posted · and 3 more").
+// Anyone can knock on this, so it only works in the 8 o'clock hour and only sends what hasn't been sent.
+async function morning() {
+  const h = nyHour();
+  if (h < 8 || h > 10) return { skipped: 'not morning' };
+  const { data: rows } = await db.from('notifications').update({ pushed_at: new Date().toISOString() })
+    .is('pushed_at', null).is('read_at', null).in('kind', QUIET).gte('created_at', new Date(Date.now() - 14 * 3600e3).toISOString())
+    .select('id,user_id,actor,kind,n,text,post_id,ref');
+  if (!rows?.length) return { people: 0 };
+  const actors = [...new Set(rows.map(r => r.actor).filter(Boolean))];
+  const { data: ps } = actors.length ? await db.from('profiles').select('id,name,handle').in('id', actors) : { data: [] };
+  const name = new Map((ps ?? []).map(p => [p.id, p.name || p.handle || 'Someone']));
+  const byUser = new Map<string, any[]>();
+  for (const r of rows) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r]);
+  const { data: devs } = await db.from('devices').select('token,platform,sub,lng,lat,topics,user_id').in('user_id', [...byUser.keys()]);
+  let sent = 0;
+  for (const [uid, list] of byUser) {
+    for (const d of (devs ?? []).filter(d => d.user_id === uid)) {
+      const mine = list.filter(r => !(d.topics ?? []).includes('no:' + r.kind));
+      if (!mine.length) continue;
+      const lines = mine.slice(0, 3).map(r => SHORT[r.kind](name.get(r.actor) ?? 'Someone', r.n ?? 1, r.text ?? 'an event'));
+      const more = mine.length - lines.length;
+      const r = await deliver([d], { title: 'Good morning from Smokies Live', body: lines.join(' · ') + (more > 0 ? ` · and ${more} more` : ''),
+        url: mine.length === 1 ? urlFor(mine[0]) : '#activity', tag: 'morning' });
+      sent += r.sent;
+    }
+  }
+  return { people: byUser.size, sent };
 }
 
 // Weather warnings worth waking someone for. Watches and advisories stay in the app (no panic).
@@ -234,7 +291,8 @@ Deno.serve(async req => {
   const cols = 'token,platform,sub,lng,lat,topics';
 
   if (typeof m.test === 'string') { // "you're all set", only to a browser that is already registered
-    const { data: d } = await db.from('devices').select(cols).eq('token', m.test).eq('platform', 'web').maybeSingle();
+    // only a browser that registered in the last 10 minutes, so nobody can use this to pester a device
+    const { data: d } = await db.from('devices').select(cols).eq('token', m.test).eq('platform', 'web').gte('seen_at', new Date(Date.now() - 10 * 60e3).toISOString()).maybeSingle();
     if (!d) return json({ error: 'not registered' }, 404);
     return json(await deliver([d], { title: 'Notifications are on', body: "We'll let you know about family posts, messages and weather warnings near home.", url: '#feed', tag: 'hello' }));
   }
@@ -255,6 +313,8 @@ Deno.serve(async req => {
     }
     return json({ alerts: report });
   }
+
+  if (m.morning) return json(await morning());
 
   if (m.notification_id != null) { m = await forNotification(Number(m.notification_id)); if (!m) return json({ skipped: true }); }
   else if (!env('PUSH_SECRET') || req.headers.get('x-push-secret') !== env('PUSH_SECRET')) return new Response('no', { status: 401, headers: CORS });
