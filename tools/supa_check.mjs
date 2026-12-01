@@ -31,6 +31,10 @@ say('For You feed (32)', await rpc('for_you', { lim: 1 }));
 say('one search for everything (44)', await rpc('search_everything', { q: 'smokies' }));
 say('invite links + badges (45 part 1)', await rpc('invite_lookup', { c: 'ZZZZZZ' }));
 say('QR scan counts + founding numbers (45 part 2)', await rpc('member_number', { who: '00000000-0000-0000-0000-000000000000' }));
+say('owner dashboard counts (50 part 1)', await get('owner_daily?select=day&limit=1'));
+say('owner clean-up (50 part 2)', await rpc('owner_tidy'));
+say('owner dashboard page (50 part 3)', await rpc('owner_report'));
+say('owner job health (50 part 4)', await rpc('owner_health'));
 say('events going (16)', await rpc('event_people', { ids: ['check'] }));
 say('website notifications (08)', await rpc('register_web_push', { p_sub: {} }).then(r => ({ ...r, s: /bad subscription/.test(r.b) ? 200 : r.s })));
 { const r = await fetch(`${URL_}/functions/v1/send-push?vapid`).catch(e => ({ status: 0, text: async () => String(e) })); const b = (await r.text()).slice(0, 200);
@@ -51,7 +55,7 @@ const shut = (name, r, okIfRows = false) => log(`${rows(r) > 0 && !okIfRows ? 'O
 shut('friends-only posts', await get('posts?select=id&friends_only=eq.true&limit=3'));
 shut('hidden (taken down) posts', await get('posts?select=id&hidden=eq.true&limit=3'));
 shut('family group posts', await get('posts?select=id&group_id=not.is.null&limit=3'));
-for (const t of ['devices', 'push_config', 'pushed_alerts', 'moderators', 'bans', 'reports', 'friendships', 'event_going', 'checkins', 'blocks', 'group_members', 'group_messages', 'business_follows'])
+for (const t of ['devices', 'push_config', 'pushed_alerts', 'moderators', 'bans', 'reports', 'friendships', 'event_going', 'checkins', 'blocks', 'group_members', 'group_messages', 'business_follows', 'owner_daily', 'owner_active', 'owner_snapshots'])
   shut('table ' + t, await get(`${t}?select=*&limit=3`));
 shut('businesses not yet approved', await get('businesses?select=id&status=neq.live&limit=3'));
 for (const [fn, body] of [['tidy_alerts', {}], ['tidy_stories', {}], ['mod_reports', {}], ['mod_act', { p_kind: 'post', p_id: 'x', p_action: 'dismiss' }], ['knows_person', { x: '00000000-0000-0000-0000-000000000000', y: '00000000-0000-0000-0000-000000000001' }], ['join_group', { code: 'ZZZZZZZZ' }]]) {
