@@ -427,17 +427,14 @@ const UX = (() => {
     if (window.Locals) Locals.setLocalMode(who() === 'local', true);
     sync(); setInterval(sync, 4000);
     setInterval(() => { const v = document.body.dataset.view; if (!document.hidden && v === 'today') today($('#sv-today')); }, 60e3);
-    if (store.get('who', null) == null && !store.get('whoSkip', false)) { // invited family skip this: they get their own welcome
-      const ask = () => { if (!$('#uxsheet') || $('#uxsheet').hidden) askWho(false); };
-      const t = setInterval(() => { if (document.body.classList.contains('sl-revealed') || window.__noIntro || $('#loader') && $('#loader').classList.contains('done')) { clearInterval(t); setTimeout(ask, window.__noIntro ? 600 : 2600); } }, 400);
-    }
+    // the first-visit question is a card at the top of the Feed now (social.js glance), so nothing pops up over what people came to read
   }
   function ready() { return window.__smokies && window.__smokies.map && window.Live && Live.setOn && window.Social && Social.S && $('#tabbar') && window.Locals && Locals.section && $('#lhub'); }
   const wait = setInterval(() => { if (ready()) { clearInterval(wait); try { build(); } catch (e) { console.error('[ux]', e); } } }, 300);
 
   return {
     render(v, el) { if (v === 'today') today(el); else if (v === 'more') more(el); },
-    share, openShow, closeSheet, preset, setLayer, askWho, askHome,
+    share, openShow, closeSheet, preset, setLayer, askWho, askHome, setWho,
     notify: onPane, // the Profile page's Notifications row opens the same sheet as More's
   };
 })();
