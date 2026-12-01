@@ -93,3 +93,9 @@ Photo check (update 33), after every update above:
 
 Expected: every line starts with "ok" (the permission and policy errors it prints are the checks working). People can't read or feed the checker; a blocked file comes back to be deleted, its post is hidden, profile photo cleared and chat photo taken out; moderators get one note per person with the count; files swapped after their check are checked again; 3 catches in 30 days pause that person's uploads until a moderator presses Dismiss; the phone check tells moderators at the 3rd stop in a day; the database only starts GitHub when something new is waiting, at most every 90 seconds.
 The server script itself: `python3 scripts/photo_check.py --local photo.jpg clip.mp4` prints what it thinks of local files (needs `pip install nudenet==3.4.2` and ffmpeg).
+
+One search for everything (update 44), after the update 30 setup above:
+
+    psql -d t -f ../44_search.sql -f search_test.sql
+
+Expected: every line marked "(want ...)" shows that value (one "permission denied for table hidden_hashtags" ERROR is expected: the app can't read the moderators' hidden list). Search only returns what the person could already open: family group posts for members, friends-only posts for friends, nothing from blocked (either way) or banned people, no taken-down posts, no stories; hashtag counts only count posts you can see, and tags moderators hid never show; signed out sees public posts only; wildcards, quotes and symbols can't widen a search; at most 40 results of a kind.

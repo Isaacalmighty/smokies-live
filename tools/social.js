@@ -2250,5 +2250,5 @@ const Social = (() => {
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
   return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
-    kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf } };
+    kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
 })();
