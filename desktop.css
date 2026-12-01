@@ -1,0 +1,156 @@
+/* ---------- Desktop: the same app, laid out for laptops and big screens ----------
+   Everything here sits inside min-width media queries, so phones never see it.
+   Tablets and small laptops (761 to 1099 px) keep the slim icon rail; 1100 px and up gets
+   the side panels, the wide Today page and the feed beside the map. */
+
+@media (min-width:761px){
+  :root{--dk-rail:76px;--dk-panel:0px}
+  /* the left rail's width includes its padding, so the map chips no longer tuck under it */
+  #tabbar{box-sizing:border-box}
+  #mmBrief{left:calc(var(--dk-rail) + 16px)!important}
+  /* keyboard users can see where they are */
+  :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ember,#f2a65a)!important;outline-offset:2px}
+  #map canvas:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px rgba(242,166,90,.55)}
+  /* mouse: things you can click look clickable */
+  #socialView .post{transition:border-color .25s,background .25s}
+  #socialView .post:hover{border-color:rgba(255,255,255,.14)}
+  #socialView{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+  #socialView::-webkit-scrollbar{width:10px}
+  #socialView::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+  /* j / k keyboard focus on a post */
+  #socialView .post.dk-on{border-color:rgba(242,166,90,.6)!important;box-shadow:0 0 0 1px rgba(242,166,90,.35),0 10px 40px rgba(0,0,0,.35)}
+}
+@media (min-width:1280px){
+  :root{--dk-rail:232px}
+  /* on the Map the rail folds to icons so the map gets the room (hover a button for its name) */
+  body[data-view="map"]{--dk-rail:76px}
+  #tabbar{transition:width .45s var(--ease-out,cubic-bezier(.2,.9,.3,1)),padding .45s var(--ease-out,cubic-bezier(.2,.9,.3,1))}
+  body[data-view="map"] #tabbar{width:76px;padding:18px 12px;align-items:center}
+  body[data-view="map"] #tabbar .logo{padding:0;margin:4px 0 22px}
+  body[data-view="map"] #tabbar .logo span{display:none}
+  body[data-view="map"] #tabbar button{width:52px;padding:0;justify-content:center}
+  body[data-view="map"] #tabbar button>span:not(.me){position:absolute;left:62px;padding:5px 9px;border-radius:7px;background:#000;color:#fff;font-size:12.5px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .3s var(--ease-out)}
+  body[data-view="map"] #tabbar button:hover>span:not(.me),body[data-view="map"] #tabbar button:focus-visible>span:not(.me){opacity:1;transform:none}
+  body[data-view="map"] #tabbar .dot{top:10px;right:10px;left:auto}
+  body[data-view="map"] :is(#brand,#live,#tours){left:calc(var(--dk-rail) + 16px)!important}
+}
+
+/* ---------- 1100 px and up ---------- */
+@media (min-width:1100px){
+  /* the right column stays in view while the feed scrolls */
+  #socialView .side{position:sticky;top:0;max-height:100vh;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;padding-bottom:28px}
+  #socialView .side::-webkit-scrollbar{display:none}
+  .dk-card{display:block;width:100%;margin:12px 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background .2s,border-color .2s,transform .35s var(--ease-out);animation:dkin .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 60ms)}
+  .dk-card:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .dk-card:active{transform:scale(.985)}
+  @keyframes dkin{from{opacity:0;transform:translateY(10px)}}
+  .dk-h{display:flex;align-items:center;justify-content:space-between;font:600 11px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
+  .dk-h i{font-style:normal;letter-spacing:0;text-transform:none;font:600 12.5px var(--font-body);color:#7cb8ff}
+  /* weather */
+  .dk-wx .now{display:flex;align-items:center;gap:12px}
+  .dk-wx .now b{font:700 38px/1 var(--font-display);letter-spacing:-.01em}
+  .dk-wx .now span{display:flex;flex-direction:column;font-size:13px;color:var(--ink-dim);line-height:1.35}
+  .dk-wx .now span strong{color:var(--ink);font-weight:600;font-size:14px}
+  .dk-wx .hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);text-align:center}
+  .dk-wx .hrs div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+  .dk-wx .hrs small{color:var(--ink-faint);font-size:11px}
+  .dk-wx .hrs i{font-style:normal;color:#7cb8ff;font-size:10.5px;min-height:13px}
+  .dk-wx .sun{margin-top:8px;font-size:12px;color:var(--ink-dim)}
+  /* heads up */
+  .dk-alert{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;line-height:1.35}
+  .dk-alert+.dk-alert{border-top:1px solid rgba(255,255,255,.06)}
+  .dk-alert span{font-size:17px;line-height:1.2}
+  .dk-alert small{display:block;color:var(--ink-dim);font-size:12px}
+  .dk-heads{border-color:rgba(255,106,77,.25);background:linear-gradient(rgba(255,106,77,.07),rgba(255,106,77,.03))}
+  /* map card */
+  .dk-map{padding:0;overflow:hidden;position:relative;aspect-ratio:16/9;background:#0d1411 center/cover no-repeat}
+  .dk-map::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(4,7,6,.85))}
+  .dk-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease-out)}
+  .dk-map:hover img{transform:scale(1.06)}
+  .dk-map .t{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .dk-map .t b{display:block;font:700 17px var(--font-display)}
+  .dk-map .t small{display:block;font-size:12px;color:var(--ink-dim)}
+  .dk-map .t em{font-style:normal;flex:none;padding:7px 12px;border-radius:999px;background:var(--ember,#f2a65a);color:#1a120a;font-weight:700;font-size:12.5px}
+  .dk-map .live{position:absolute;top:10px;left:12px;z-index:1;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);font:700 10.5px var(--font-body);letter-spacing:.1em}
+  .dk-map .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d4d;animation:dkpulse 1.8s ease-in-out infinite}
+  @keyframes dkpulse{50%{opacity:.35;transform:scale(.8)}}
+  /* trending + events lists */
+  .dk-list{padding:8px 6px}
+  .dk-list .dk-h{padding:6px 10px 2px}
+  .dk-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background .2s}
+  .dk-row:hover{background:rgba(255,255,255,.06)}
+  .dk-row .n{width:18px;flex:none;color:var(--ink-faint);font:600 13px var(--font-data,monospace)}
+  .dk-row .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+  .dk-row .t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-row .t small{font-size:12px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-row .cal{flex:none;width:38px;height:40px;border-radius:9px;background:#f4efe4;color:#1b1f1d;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .dk-row .cal small{font:700 9px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#b4472d}
+  .dk-row .cal b{font:700 17px var(--font-display)}
+  .dk-keys{display:block;margin:14px 0 0;font-size:12px;color:var(--ink-faint)}
+  .dk-keys kbd,.dk-help kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;font:600 11.5px var(--font-data,monospace);color:var(--ink)}
+  .dk-keys button{background:none;border:0;padding:0;color:#7cb8ff;font:inherit;cursor:pointer}
+
+  /* Today: two columns of cards instead of one long strip */
+  body[data-view="today"] #socialView .col{width:min(940px,calc(100vw - var(--dk-rail) - 64px))}
+  body[data-view="today"] #socialView .side{display:none}
+  body[data-view="today"] #sv-today .uxbody{columns:2;column-gap:22px}
+  body[data-view="today"] #sv-today .uxbody>*{break-inside:avoid}
+  body[data-view="today"] #sv-today .uxbody>:is(.uxalert,.uxwx,.uxwx.loading,.uxfine){column-span:all}
+  body[data-view="today"] #sv-today .uxbody>.uxsec{display:inline-block;width:100%;margin-top:0}
+  body[data-view="today"] #sv-today .uxbody>.uxsec:has(>.uxeyebrow.hot){column-span:all;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px;margin-bottom:6px}
+  body[data-view="today"] #sv-today .uxbody>.uxsec:has(>.uxeyebrow.hot)>.uxeyebrow{grid-column:1/-1}
+  body[data-view="today"] #sv-today .uxwx{margin-bottom:18px}
+  body[data-view="today"] #sv-today .uxtop{padding-top:30px;margin-bottom:12px}
+
+  /* ---------- the feed beside the map ---------- */
+  body.dk-feed[data-view="map"]{--dk-panel:420px}
+  #dkFeed{position:fixed;z-index:7;top:0;right:0;bottom:0;width:420px;box-sizing:border-box;display:flex;flex-direction:column;background:rgba(7,10,9,.9);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-left:1px solid rgba(255,255,255,.08);box-shadow:-24px 0 60px rgba(0,0,0,.35);transform:translateX(105%);transition:transform .55s var(--ease-out,cubic-bezier(.2,.9,.3,1));visibility:hidden}
+  body.dk-feed[data-view="map"] #dkFeed{transform:none;visibility:visible}
+  body:not([data-view="map"]) #dkFeed,body.picking #dkFeed{visibility:hidden}
+  #dkFeed>header{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+  #dkFeed>header div{flex:1;min-width:0;display:flex;flex-direction:column}
+  #dkFeed>header b{font:700 19px var(--font-display)}
+  #dkFeed>header small{font-size:12px;color:var(--ink-dim)}
+  #dkFeed>header button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;font-size:15px}
+  #dkFeed>header button:hover{background:rgba(255,255,255,.14)}
+  #dkFeed .dkf-tabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none}
+  #dkFeed .dkf-tabs button{flex:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:none;color:var(--ink-dim);font:600 12.5px var(--font-body);cursor:pointer}
+  #dkFeed .dkf-tabs button[aria-pressed="true"]{background:var(--ink,#eee);color:#0b100e;border-color:transparent}
+  #dkFeed .dkf-list{flex:1;overflow-y:auto;padding:4px 14px 30px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+  #dkFeed .post{margin-bottom:14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);transition:border-color .25s,transform .35s var(--ease-out)}
+  #dkFeed .post.dk-hasplace{cursor:pointer}
+  #dkFeed .post.dk-hasplace:hover{border-color:rgba(242,166,90,.55)}
+  #dkFeed .dkf-more{display:block;width:100%;margin:6px 0 0;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:none;color:var(--ink);font:600 13.5px var(--font-body);cursor:pointer}
+  #dkFeed .dkf-empty{padding:40px 10px;text-align:center;color:var(--ink-dim);font-size:14px}
+  #dkFeedBtn{position:fixed;z-index:6;top:14px;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;color:var(--ink);font:600 14px var(--font-body);cursor:pointer;border:1px solid var(--line,rgba(255,255,255,.1));transition:transform .55s var(--ease-out,cubic-bezier(.2,.9,.3,1)),opacity .25s,background .2s}
+  #dkFeedBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #dkFeedBtn[aria-pressed="true"]{background:rgba(242,166,90,.18);border-color:rgba(242,166,90,.45)}
+  body:not([data-view="map"]) #dkFeedBtn,body.picking #dkFeedBtn{opacity:0;pointer-events:none}
+  /* the map's right-hand controls slide over to make room for the panel */
+  :is(#search,#uxshow,#mmLocate,#rail,#sheet,#credits,#dkFeedBtn,#mmShare,#mmClear){transition:transform .55s var(--ease-out,cubic-bezier(.2,.9,.3,1)),opacity .25s}
+  body.dk-feed[data-view="map"] :is(#search,#uxshow,#mmLocate,#rail,#sheet,#credits,#dkFeedBtn,#mmShare,#mmClear){transform:translateX(calc(-1 * var(--dk-panel)))}
+  body.dk-feed[data-view="map"] #uxsheet:not([data-kind="share"]):not([data-kind="who"]){right:calc(16px + var(--dk-panel))}
+  /* cards that sit in the middle of the screen center on the map, not the window */
+  body[data-view="map"] :is(#lcard,#card,#radarStamp){left:calc(var(--dk-rail) + (100vw - var(--dk-rail) - var(--dk-panel)) / 2)!important}
+  /* pin that shows where a hovered post is */
+  .dk-pin{width:26px;height:26px;pointer-events:none;z-index:5}
+  .dk-pin i{position:absolute;inset:0;border-radius:50%;background:var(--ember,#f2a65a);box-shadow:0 0 0 3px #fff,0 4px 14px rgba(0,0,0,.5);animation:dkpop .45s cubic-bezier(.3,1.6,.5,1)}
+  .dk-pin::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--ember,#f2a65a);animation:dkring 1.6s ease-out infinite}
+  @keyframes dkpop{from{transform:scale(0)}}
+  @keyframes dkring{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+
+  /* keyboard shortcuts card */
+  #dkHelp{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.6);animation:fade .25s}
+  #dkHelp[hidden]{display:none}
+  .dk-help{width:min(560px,calc(100vw - 48px));max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:22px 24px;border-radius:18px;background:#121916;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:dkin .4s var(--ease-out)}
+  .dk-help h2{margin:0 0 4px;font:700 22px var(--font-display)}
+  .dk-help p{margin:0 0 14px;color:var(--ink-dim);font-size:13.5px}
+  .dk-help .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}
+  .dk-help h3{grid-column:1/-1;margin:12px 0 4px;font:600 11px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .dk-help .k{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .dk-help .k span:last-child{display:flex;gap:4px;flex:none}
+  .dk-help .x{float:right;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){
+  #dkFeed,#dkFeedBtn,#tabbar,.dk-card,.dk-map img{transition:none!important;animation:none!important}
+}
