@@ -140,7 +140,6 @@ const UX = (() => {
     ['🎪', 'Local event', 'Games, church, community events', () => Locals.compose('E')],
     ['🏷️', 'Sell or give away', 'Marketplace: sell, give away, or ask for something', () => window.Market ? Market.sell() : Social.openCreate('post')],
     ['🏪', 'Business deal', 'Your page, today\'s special, a deal, live music', () => window.Biz ? Biz.share() : Locals.compose('B')],
-    ['🕰️', 'Old photo or story', 'Pin a memory where it happened', () => Locals.compose('M')],
   ];
   function share() {
     const s = sheet('share', `<header class="uxh"><div><b>Share</b><small>What do you want to post?</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
@@ -427,17 +426,14 @@ const UX = (() => {
     if (window.Locals) Locals.setLocalMode(who() === 'local', true);
     sync(); setInterval(sync, 4000);
     setInterval(() => { const v = document.body.dataset.view; if (!document.hidden && v === 'today') today($('#sv-today')); }, 60e3);
-    if (store.get('who', null) == null && !store.get('whoSkip', false)) { // invited family skip this: they get their own welcome
-      const ask = () => { if (!$('#uxsheet') || $('#uxsheet').hidden) askWho(false); };
-      const t = setInterval(() => { if (document.body.classList.contains('sl-revealed') || window.__noIntro || $('#loader') && $('#loader').classList.contains('done')) { clearInterval(t); setTimeout(ask, window.__noIntro ? 600 : 2600); } }, 400);
-    }
+    // the first-visit question is a card at the top of the Feed now (social.js glance), so nothing pops up over what people came to read
   }
   function ready() { return window.__smokies && window.__smokies.map && window.Live && Live.setOn && window.Social && Social.S && $('#tabbar') && window.Locals && Locals.section && $('#lhub'); }
   const wait = setInterval(() => { if (ready()) { clearInterval(wait); try { build(); } catch (e) { console.error('[ux]', e); } } }, 300);
 
   return {
     render(v, el) { if (v === 'today') today(el); else if (v === 'more') more(el); },
-    share, openShow, closeSheet, preset, setLayer, askWho, askHome,
+    share, openShow, closeSheet, preset, setLayer, askWho, askHome, setWho,
     notify: onPane, // the Profile page's Notifications row opens the same sheet as More's
   };
 })();

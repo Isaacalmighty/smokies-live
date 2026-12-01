@@ -60,6 +60,57 @@
     if (a.target === '_blank' || a.hasAttribute('download')) { e.preventDefault(); window.open(u.href, '_system'); }
   }, true);
 
+  /* ---------- photos: Android's picker inside an app has no camera, so ask first ---------- */
+  // In Chrome a photo button offers "Camera" or "Files". Inside the app, Android only opens the gallery,
+  // unless the page asks for the camera itself (capture). So every photo button gets a small menu:
+  // Take a photo / Record a video / Choose from your photos. The page's own code never knows.
+  if (platform === 'android') {
+    const PICK = 'data-sl-pick';
+    const pc = document.createElement('style');
+    pc.textContent = `
+    .npk{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:npkf .2s ease both}
+    .npk.out{animation:npkf .2s ease reverse both}
+    .npk .bx{width:min(480px,100%);background:#101a15;border-radius:22px 22px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 14px);color:#e9efe8;font:16px/1.3 system-ui,-apple-system,Roboto,sans-serif;
+      transform:translateY(0);animation:npku .42s cubic-bezier(.2,1.25,.4,1) both;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+    .npk.out .bx{animation:npkd .22s cubic-bezier(.6,0,.8,.4) both}
+    .npk .gr{width:40px;height:4px;border-radius:4px;background:rgba(233,239,232,.25);margin:2px auto 12px}
+    .npk button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border:0;border-radius:16px;background:rgba(233,239,232,.06);color:inherit;font:600 17px system-ui,-apple-system,Roboto,sans-serif;padding:0 16px;margin-bottom:8px;text-align:left;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+    .npk button:active{transform:scale(.97)}
+    .npk button.go{background:#f2a65a;color:#1b130b}
+    .npk button span{font-size:24px;width:30px;text-align:center}
+    .npk button.no{justify-content:center;background:none;color:#a9bcae;min-height:48px;margin:0}
+    @keyframes npkf{from{opacity:0}}@keyframes npku{from{transform:translateY(100%)}}@keyframes npkd{to{transform:translateY(100%)}}
+    @media (prefers-reduced-motion:reduce){.npk,.npk .bx{animation:npkf .15s both}}`;
+    document.head.appendChild(pc);
+    const pick = (inp, img, vid) => {
+      const el = document.createElement('div'); el.className = 'npk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Add a photo');
+      el.innerHTML = `<div class="bx"><div class="gr"></div>${img ? '<button class="go" data-m="photo"><span>📷</span>Take a photo</button>' : ''}${vid ? `<button${img ? '' : ' class="go"'} data-m="video"><span>🎥</span>Record a video</button>` : ''}<button data-m="gallery"><span>🖼️</span>Choose from your ${img ? 'photos' : 'videos'}</button><button class="no" data-m="">Cancel</button></div>`;
+      const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 230); };
+      el.onclick = e => {
+        const b = e.target.closest('button'); if (!b && e.target !== el) return;
+        const m = b ? b.dataset.m : ''; close(); if (!m) return;
+        const acc = inp.getAttribute('accept'), cap = inp.getAttribute('capture');
+        let done = false;
+        const restore = () => { if (done) return; done = true; acc == null ? inp.removeAttribute('accept') : inp.setAttribute('accept', acc); cap == null ? inp.removeAttribute('capture') : inp.setAttribute('capture', cap); inp.removeAttribute(PICK); };
+        if (m !== 'gallery') { inp.setAttribute('capture', 'environment'); inp.setAttribute('accept', m === 'video' ? 'video/*' : 'image/*'); }
+        inp.setAttribute(PICK, '');
+        inp.addEventListener('change', restore, { once: true }); inp.addEventListener('cancel', restore, { once: true });
+        setTimeout(restore, 4000);
+        inp.click(); // still inside the tap, so Android lets it open the camera
+      };
+      document.body.appendChild(el);
+    };
+    document.addEventListener('click', e => {
+      const inp = e.target;
+      if (!(inp instanceof HTMLInputElement) || inp.type !== 'file' || inp.disabled) return;
+      if (inp.hasAttribute('capture') || inp.hasAttribute(PICK) || inp.hasAttribute('data-nopick')) return;
+      const a = (inp.getAttribute('accept') || '').toLowerCase(), img = !a || /image/.test(a), vid = /video/.test(a);
+      if (!img && !vid) return;
+      e.preventDefault(); e.stopPropagation();
+      pick(inp, img, vid);
+    }, true);
+  }
+
   /* ---------- neighbor alerts (push) ---------- */
   const Push = P.PushNotifications;
   // Android needs Firebase set up at build time (the build marks it with "SmokiesPush" in the user agent); iOS uses APNs directly.

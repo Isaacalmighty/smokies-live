@@ -20,7 +20,7 @@ const Ads = (() => {
   'use strict';
   // Isaac's Google AdSense IDs. Empty = no Google ads, nothing from Google loads.
   // client looks like 'ca-pub-1234567890123456'; slot is the In-feed ad unit's number.
-  const GOOGLE = { client: '', slot: '' };
+  const GOOGLE = { client: 'ca-pub-5527056237364647', slot: '' }; // slot: the In-feed ad unit number, once AdSense approves the site
   const FIRST = 4, EVERY = 7;          // first ad after 4 posts (below warnings), then every 7th
   const PLANS = [['3d', 3, 500, 'A long weekend'], ['7d', 7, 1000, 'A full week'], ['14d', 14, 2500, 'Two weeks']]; // same as ad_plan_* in 34_ads_1.sql
   const BUTTONS = [['learn', 'Learn more'], ['deal', 'See the deal'], ['directions', 'Get directions'], ['call', 'Call now'], ['website', 'Visit website'], ['menu', 'See the menu'], ['book', 'Book now']];
@@ -120,14 +120,14 @@ const Ads = (() => {
     root.querySelectorAll('.sp-ad[data-ad-id]:not([data-w])').forEach(el => { el.dataset.w = 1; if (el.dataset.adId && io) io.observe(el); });
     const ins = root.querySelectorAll('ins.adsbygoogle:not([data-q])');
     if (ins.length && googleOn()) {
-      if (!A.g) {
+      if (!A.g && !document.querySelector('script[src*="adsbygoogle.js"]')) {
         A.g = true; const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
         s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(GOOGLE.client);
         s.onerror = () => { A.gFail = true; document.querySelectorAll('.sp-g').forEach(x => x.remove()); }; // blocked by an ad blocker: just leave no gap
         document.head.appendChild(s);
       }
       ins.forEach(el => { el.dataset.q = 1; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { } });
-      setTimeout(() => root.querySelectorAll('ins.adsbygoogle[data-ad-status="unfilled"]').forEach(x => { const c = x.closest('.sp-g'); if (c) c.remove(); }), 6000); // Google had nothing: no empty box
+      setTimeout(() => root.querySelectorAll('ins.adsbygoogle:not([data-ad-status="filled"])').forEach(x => { const c = x.closest('.sp-g'); if (c) c.remove(); }), 6000); // Google had nothing (or an ad blocker): no empty box
     }
   }
   function mark(id, what) {

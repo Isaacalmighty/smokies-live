@@ -28,6 +28,8 @@ say('start_dm function (05)', await rpc('start_dm', { other: '00000000-0000-0000
 say('tags column (06)', await get('posts?select=tagged&limit=1'));
 say('family locations (07)', await get('member_locations?select=*&limit=1'));
 say('For You feed (32)', await rpc('for_you', { lim: 1 }));
+say('sponsored posts (34)', await rpc('serve_ads', { lim: 1 }));
+say('ad view counting (34 part 2)', await rpc('ad_seen', { ids: [], what: 'view', device: 'check-0000' }).then(r => ({ ...r, s: r.s === 204 ? 200 : r.s })));
 say('one search for everything (44)', await rpc('search_everything', { q: 'smokies' }));
 say('invite links + badges (45 part 1)', await rpc('invite_lookup', { c: 'ZZZZZZ' }));
 say('QR scan counts + founding numbers (45 part 2)', await rpc('member_number', { who: '00000000-0000-0000-0000-000000000000' }));
@@ -51,10 +53,10 @@ const shut = (name, r, okIfRows = false) => log(`${rows(r) > 0 && !okIfRows ? 'O
 shut('friends-only posts', await get('posts?select=id&friends_only=eq.true&limit=3'));
 shut('hidden (taken down) posts', await get('posts?select=id&hidden=eq.true&limit=3'));
 shut('family group posts', await get('posts?select=id&group_id=not.is.null&limit=3'));
-for (const t of ['devices', 'push_config', 'pushed_alerts', 'moderators', 'bans', 'reports', 'friendships', 'event_going', 'checkins', 'blocks', 'group_members', 'group_messages', 'business_follows'])
+for (const t of ['devices', 'push_config', 'pushed_alerts', 'moderators', 'bans', 'reports', 'friendships', 'event_going', 'checkins', 'blocks', 'group_members', 'group_messages', 'business_follows', 'ads', 'ad_marks'])
   shut('table ' + t, await get(`${t}?select=*&limit=3`));
 shut('businesses not yet approved', await get('businesses?select=id&status=neq.live&limit=3'));
-for (const [fn, body] of [['tidy_alerts', {}], ['tidy_stories', {}], ['mod_reports', {}], ['mod_act', { p_kind: 'post', p_id: 'x', p_action: 'dismiss' }], ['knows_person', { x: '00000000-0000-0000-0000-000000000000', y: '00000000-0000-0000-0000-000000000001' }], ['join_group', { code: 'ZZZZZZZZ' }]]) {
+for (const [fn, body] of [['tidy_alerts', {}], ['tidy_stories', {}], ['mod_reports', {}], ['mod_act', { p_kind: 'post', p_id: 'x', p_action: 'dismiss' }], ['knows_person', { x: '00000000-0000-0000-0000-000000000000', y: '00000000-0000-0000-0000-000000000001' }], ['join_group', { code: 'ZZZZZZZZ' }], ['review_ad', { aid: '00000000-0000-0000-0000-000000000000', decision: 'live' }], ['ad_results', { aid: '00000000-0000-0000-0000-000000000000' }]]) {
   const r = await rpc(fn, body); log(`${r.s === 200 || r.s === 204 ? 'OPEN' : 'shut'}  function ${fn}   [${r.s} ${r.b.replace(/\s+/g, ' ').slice(0, 100)}]`);
 }
 for (const b of ['photos', 'group-photos', 'chat-media', 'checkin-photos']) {

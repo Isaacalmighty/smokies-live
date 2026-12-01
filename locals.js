@@ -386,6 +386,9 @@
     { id: 'm11', y: '2001', name: 'Cataloochee', lat: 35.6401, lng: -83.0801, text: 'Elk came home to the Smokies here in 2001, about 150 years after they were hunted out. Watch the fields at dawn and dusk.' },
     { id: 'm12', y: '1930s', name: 'Mount Cammerer', lat: 35.7635, lng: -83.1614, text: 'Stone fire lookout built by the Civilian Conservation Corps in the late 1930s, perched on a rock outcrop over the Pigeon River gorge.' },
   ];
+  // the family groups you're in (members-only posting); public groups don't count
+  const famGroups = () => { try { return window.Social && Social.kit && Social.kit.privGroups ? Social.kit.privGroups() : []; } catch (e) { return []; } };
+  const groupName = id => { const g = (window.Social && Social.S && Social.S.groups || []).find(x => x.id === id); return g ? `${g.emoji || '🔒'} ${g.name}` : '🔒 Private group'; };
   function itemsOf(K) {
     const SS = window.Social && Social.S; const out = [];
     const take = (tag, x) => {
@@ -402,7 +405,7 @@
       out.push({ ...x, K, cat, def, year, until, on });
     };
     if (SS) {
-      (SS.remote || []).forEach(r => r.lng != null && take(r.tag, { id: 's' + r.id, t: r.created_at, lng: r.lng, lat: r.lat, name: r.place_name, text: r.caption, img: r.image_url, who: r.name || r.handle }));
+      (SS.remote || []).forEach(r => r.lng != null && take(r.tag, { id: 's' + r.id, t: r.created_at, lng: r.lng, lat: r.lat, name: r.place_name, text: r.caption, img: r.image_url, who: r.name || r.handle, grp: r.group_id ? groupName(r.group_id) : null }));
       (SS.posts || []).forEach(p => p.place && take(p.tag, { id: 'u' + p.id, t: p.t, lng: p.place.lng, lat: p.place.lat, name: p.place.name, text: p.caption, img: p.img, who: 'You', mine: true }));
     }
     if (K === 'M') SEEDS.forEach(s => out.push({ id: s.id, t: null, lng: s.lng, lat: s.lat, name: s.name, text: s.text, K, cat: 'm', def: KIND.M.cats.m, year: s.y, seed: true }));
@@ -428,15 +431,14 @@
   function showItem(it) {
     let c = q('#lcard2'); if (!c) { c = document.createElement('div'); c.id = 'lcard2'; c.className = 'panel'; document.body.appendChild(c); }
     const when = it.t ? (typeof it.t === 'string' ? new Date(it.t) : new Date(it.t)).toLocaleString('en-US', { timeZone: TZN, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    c.innerHTML = `<button class="x" aria-label="Close">✕</button><div class="k">${it.def[1]} ${esc(it.def[0])}${it.year ? ' · ' + esc(it.year) : ''}</div><h3>${esc(it.name || 'Pinned spot')}</h3>${it.img ? `<img src="${esc(it.img)}" alt="">` : ''}<p>${esc(it.text || '')}</p>
+    c.innerHTML = `<button class="x" aria-label="Close">✕</button><div class="k">${it.def[1]} ${esc(it.def[0])}${it.year ? ' · ' + esc(it.year) : ''}</div>${it.grp ? `<div class="lgrp">🔒 Only ${esc(it.grp)} can see this</div>` : ''}<h3>${esc(it.name || 'Pinned spot')}</h3>${it.img ? `<img src="${esc(it.img)}" alt="">` : ''}<p>${esc(it.text || '')}</p>
       <div class="m">${it.seed ? 'From the Smokies Live history notes' : `${esc(it.who || 'A neighbor')}${when ? ' · ' + when : ''}`}${it.until ? ' · open until ' + it.until.toLocaleTimeString('en-US', { timeZone: TZN, hour: 'numeric', minute: '2-digit' }) : ''}</div>
       ${it.K === 'W' && it.cat === 'bear' ? '<div class="tip">Give bears room: it is the law in the park to stay 50 yards (150 ft) away. Never feed them.</div>' : ''}
       ${it.K === 'W' && it.cat === 'elk' ? '<div class="tip">Stay 50 yards (150 ft) from elk, more during the fall rut.</div>' : ''}
-      <div class="acts"><button class="btn" data-fly>Fly there</button>${it.K === 'M' ? '<button class="btn" data-add>Add your memory here</button>' : ''}</div>`;
+      <div class="acts"><button class="btn" data-fly>Fly there</button></div>`;
     c.hidden = false; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
     c.querySelector('.x').onclick = () => { c.classList.remove('in'); c.classList.add('out'); setTimeout(() => { c.hidden = true; c.classList.remove('out'); }, 240); };
     c.querySelector('[data-fly]').onclick = () => fly([it.lng, it.lat], 15.2, 60);
-    const add = c.querySelector('[data-add]'); if (add) add.onclick = () => compose('M', 'm', { name: it.name, lng: it.lng, lat: it.lat });
   }
   function fly(ll, zoom = 14, pitch = 62, bearing) {
     stopOrbit();
@@ -470,14 +472,17 @@
   const ASK_GPS = { W: 1, O: 1, P: 1, T: 1 };
   function compose(K, cat, place) {
     const c = map.getCenter(), t = et();
-    draft = { K, cat: cat || Object.keys(KIND[K].cats)[0], text: '', img: null, year: '', until: '21:00', date: `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`, place: place || { name: 'Here on the map', lng: c.lng, lat: c.lat } };
+    draft = { K, gid: null, cat: cat || Object.keys(KIND[K].cats)[0], text: '', img: null, year: '', until: '21:00', date: `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`, place: place || { name: 'Here on the map', lng: c.lng, lat: c.lat } };
     if (!place && navigator.geolocation && ASK_GPS[K]) navigator.geolocation.getCurrentPosition(p => { if (!draft) return; draft.place = { name: 'Where you are', lng: p.coords.longitude, lat: p.coords.latitude }; drawCompose(); }, () => {}, { timeout: 6000, maximumAge: 120000 });
     let v = q('#lcompose'); if (!v) { v = document.createElement('div'); v.id = 'lcompose'; document.body.appendChild(v); }
     clearTimeout(v._t); v.hidden = false; v.classList.remove('out'); drawCompose();
   }
   function drawCompose() {
     const v = q('#lcompose'), K = draft.K, kd = KIND[K], [title, hint] = COPY[K];
-    v.innerHTML = `<div class="lc-box"><header><button class="ib" data-x aria-label="Cancel">✕</button><b>${title}</b><button class="send" data-send>Post</button></header>
+    const C = window.Social && Social.Cloud, fam = K === 'E' && C && C.on && C.user ? famGroups() : [];
+    if (draft.gid && !fam.some(g => g.id === draft.gid)) draft.gid = null;
+    const grp = fam.find(g => g.id === draft.gid);
+    v.innerHTML = `<div class="lc-box"><header><button class="ib" data-x aria-label="Cancel">✕</button><b>${title}</b></header>
       ${K !== 'M' ? `<div class="lc-cats">${Object.entries(kd.cats).map(([k, d], i) => `<button data-c="${k}" class="${draft.cat === k ? 'on' : ''}" style="animation-delay:${i * 30}ms"><span>${d[1]}</span>${esc(d[0])}</button>`).join('')}</div>` : ''}
       <label class="lc-photo">${draft.img ? `<img src="${draft.img}" alt="">` : `<span>📷 ${K === 'P' ? 'Add a photo of the pet' : 'Add a photo'}</span>`}<input type="file" accept="image/*" hidden></label>
       <textarea maxlength="700" placeholder="${hint}">${esc(draft.text)}</textarea>
@@ -486,9 +491,12 @@
       ${K === 'E' && draft.cat !== 'score' ? `<label class="lc-row">Date <input data-date type="date" value="${draft.date}"></label>` : ''}
       ${K === 'B' && draft.cat === 'local' ? '<p class="fine">Only people who have checked that they live in Sevier County will see the details.</p>' : ''}
       <button class="lc-place" data-place><span>📍</span><span><b>${esc(draft.place.name)}</b><small>${K === 'T' ? 'Tap to pick the trail' : 'Tap to change where this goes on the map'}</small></span></button>
-      <p class="fine">${window.Social && Social.Cloud && Social.Cloud.on ? 'Shared with everyone in Smokies Live. It shows on the map and in the feed.' : 'Saved on this device until accounts are switched on.'}</p></div>`;
+      ${fam.length ? `<div class="lc-who"><b>Who can see this?</b><div class="lc-cats">${[{ id: '', emoji: '🌎', name: 'Everyone' }, ...fam].map((g, i) => `<button data-gid="${esc(g.id)}" class="${(draft.gid || '') === g.id ? 'on' : ''}" style="animation-delay:${i * 30}ms"><span>${esc(g.emoji || '🔒')}</span>${esc(g.name)}</button>`).join('')}</div></div>` : ''}
+      <p class="fine">${grp ? `Only people in ${esc(grp.name)} can see it, on the map, in Events and on your group wall. Nobody else can, not even in search.` : C && C.on ? `Shared with everyone in Smokies Live. It shows on the map and in the feed.${fam.length ? ' Pick one of your family groups above to keep it private.' : ''}` : 'Saved on this device until accounts are switched on.'}</p>
+      <div class="lc-foot"><button class="send" data-send>${grp ? `Post to ${esc(grp.name)}` : 'Post'}</button></div></div>`;
     v.querySelector('[data-x]').onclick = () => { v.classList.add('out'); v._t = setTimeout(() => { v.hidden = true; v.innerHTML = ''; draft = null; }, 260); };
     v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { draft.cat = b.dataset.c; drawCompose(); });
+    v.querySelectorAll('[data-gid]').forEach(b => b.onclick = () => { draft.gid = b.dataset.gid || null; drawCompose(); });
     v.querySelector('textarea').oninput = e => draft.text = e.target.value;
     const y = v.querySelector('[data-year]'); if (y) y.oninput = e => draft.year = e.target.value.replace(/[^0-9s]/g, '');
     const u = v.querySelector('[data-until]'); if (u) u.oninput = e => draft.until = e.target.value;
@@ -511,9 +519,11 @@
       try {
         const id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36);
         const image_url = d.img ? await C.upload(d.img, id) : null;
-        const { error } = await C.sb.from('posts').insert({ caption: d.text.trim().slice(0, 800), tag, image_url, place_name: (d.place.name || '').slice(0, 120), lng: d.place.lng, lat: d.place.lat });
+        const row = { caption: d.text.trim().slice(0, 800), tag, image_url, place_name: (d.place.name || '').slice(0, 120), lng: d.place.lng, lat: d.place.lat };
+        if (d.K === 'E' && d.gid) row.group_id = d.gid; // members only: the database lets only that group read it
+        const { error } = await C.sb.from('posts').insert(row);
         if (error) throw error; await C.loadFeed();
-      } catch (e) { b.disabled = false; b.textContent = 'Post'; return toast('Could not post: ' + String(e.message || e).slice(0, 60)); }
+      } catch (e) { b.disabled = false; b.textContent = d.gid ? 'Post to group' : 'Post'; return toast('Could not post: ' + String(e.message || e).slice(0, 60)); }
     } else if (window.Social) {
       Social.S.posts.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: new Date().toISOString(), img: d.img, caption: d.text.trim().slice(0, 800), tag, place: d.place });
       await Social.Store.set('posts', Social.S.posts);
@@ -521,7 +531,7 @@
     const v = q('#lcompose'); v.classList.add('out'); v._t = setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 260); draft = null;
     S.layers[LK[d.K]] = true; pref.set('layers2', S.layers);
     if (window.Social && Social.refresh) Social.refresh();
-    drawMarkers(); render(); toast(COPY[d.K][2]);
+    drawMarkers(); render(); toast(d.gid ? `Added for ${groupName(d.gid).replace(/^\S+ /, '')} only` : COPY[d.K][2]);
     fly([d.place.lng, d.place.lat], 14.5, 55);
   }
 
@@ -709,7 +719,7 @@
       const K = LAYER[tab], items = itemsOf(K), kd = KIND[K], res = isResident();
       const head = {
         W: ['Sightings', 'Bears, elk, fireflies, wildflowers and fall color, posted by people out there right now.', 'Post a sighting'],
-        M: ['Memories', 'Old photos and stories pinned where they happened. Add your family\'s.', 'Pin a memory'],
+        M: ['Memories', 'Old photos and stories pinned where they happened.', ''],
         B: ['Local board', 'Deals, open-now status, jobs and tonight\'s music from local businesses.', 'Post to the board'],
         O: ['Outages', 'Power, water and internet outages reported by neighbors, on the map.', 'Report an outage'],
         P: ['Lost and found pets', 'Pinned where they went missing or were found. People nearby get an alert.', 'Post a pet'],
@@ -721,14 +731,14 @@
         return `<button class="litem${locked ? ' locked' : ''}" data-item="${K}:${i}" style="animation-delay:${Math.min(i, 12) * 40}ms"><span class="e">${locked ? '🔒' : it.def[1]}</span><span class="t"><b>${esc(locked ? 'Locals-only deal' : title)}</b><small>${locked ? 'Check that you live here to see it' : esc((it.text || '').slice(0, 90)) + ((it.text || '').length > 90 ? '…' : '')}</small></span><span class="a">${when}</span>${it.img && !locked ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ''}</button>`; };
       let extra = '', list = items;
       if (K === 'W') extra = `<div class="lsub">Out right now</div><div class="lseason">${seasonal().map(([ic, t, d], i) => `<div style="animation-delay:${i * 50}ms"><span>${ic}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>`;
-      if (K === 'M') { const t = et(); extra = t.m === 11 && t.d >= 21 && t.d <= 30 ? `<div class="lanniv">🕯️ <b>${t.d === 28 ? 'Ten years ago tonight' : 'Ten years ago this week'}</b>, fire came down into Gatlinburg. <button class="lnk" data-memo="m1">Read and share your story</button></div>` : ''; }
+      if (K === 'M') { const t = et(); extra = t.m === 11 && t.d >= 21 && t.d <= 30 ? `<div class="lanniv">🕯️ <b>${t.d === 28 ? 'Ten years ago tonight' : 'Ten years ago this week'}</b>, fire came down into Gatlinburg. <button class="lnk" data-memo="m1">Read the story</button></div>` : ''; }
       if (K === 'B') extra = `${window.Biz ? '<button class="lres on" data-biz="" style="width:100%;text-align:left;cursor:pointer">🏪 <b>Local business pages</b>: hours, menus, deals and specials from local places. ›</button>' : ''}${items.length ? `<div class="lbf">${Object.entries(kd.cats).map(([k, d]) => [d, items.filter(x => x.cat === k).length]).filter(x => x[1]).map(([d, n]) => `<span>${d[1]} ${n} ${esc(d[0].toLowerCase())}</span>`).join('')}</div>` : ''}
         <div class="lres ${res ? 'on' : ''}">${res ? '🔑 <b>You\'re checked as a local.</b> You can see locals-only deals.' : `🔑 <b>Locals-only deals</b> are hidden until you check that you live in Sevier County. <button class="lnk" data-resident>Check with my location</button>`}</div>`;
       if (K === 'O') { const n = k => items.filter(x => x.cat === k).length; extra = `<div class="lstats"><div><b>${n('power')}</b><small>Power reports</small></div><div><b>${n('water') + n('boil')}</b><small>Water reports</small></div><div><b>${n('net')}</b><small>Internet or phone</small></div></div>`; }
       if (K === 'P') extra = `<div class="lstats"><div><b>${items.filter(x => x.cat === 'lostpet').length}</b><small>Lost</small></div><div><b>${items.filter(x => x.cat === 'foundpet').length}</b><small>Found</small></div><div><b>${S.places.length ? 'On' : 'Off'}</b><small>${S.places.length ? 'Alerts near you' : 'Add a place in My alerts'}</small></div></div>`;
       if (K === 'T') { const nps = S.nps.filter(a => /trail/i.test(a.title + ' ' + (a.desc || ''))); extra = nps.length ? `<div class="lsub">Park service notices</div>${nps.slice(0, 6).map(a => `<a class="lnps" href="${esc(a.link || 'https://www.nps.gov/grsm/planyourvisit/conditions.htm')}" target="_blank" rel="noopener">⛔ ${esc(a.title)}</a>`).join('')}` : ''; }
       if (K === 'E') { const fe = feedEvents(7); extra = fe.length ? `<div class="lsub">This week from town calendars</div><div class="litems">${fe.slice(0, 12).map((e, i) => `<a class="litem" href="${esc(e.link)}" target="_blank" rel="noopener" style="animation-delay:${i * 40}ms"><span class="e">${e.kind === 'church' ? '⛪' : e.kind === 'sports' ? '🏈' : '🎪'}</span><span class="t"><b>${esc(e.title)}</b><small>${esc(e.source || '')}${e.ongoing ? ' · ongoing' : ''}</small></span><span class="a">${e.today ? 'Today' : esc(e.when)}</span></a>`).join('')}</div>` : ''; }
-      h = `<div class="lhead2"><div><b>${head[0]}</b><small>${head[1]}</small></div><button class="btn primary" data-new="${K}">${head[2]}</button></div>
+      h = `<div class="lhead2"><div><b>${head[0]}</b><small>${head[1]}</small></div>${head[2] ? `<button class="btn primary" data-new="${K}">${head[2]}</button>` : ''}</div>
         <button class="toggle" data-layer2="${tab}" aria-pressed="${S.layers[tab]}"><span class="k">Show on the map</span><span class="sw"></span></button>
         ${extra}
         <div class="lsub">${K === 'M' ? 'On the map' : K === 'E' ? 'Posted by neighbors' : 'Latest'}</div>
@@ -826,7 +836,7 @@
   }
   function ready() { map = window.__smokies && window.__smokies.map; return map && map.getLayer && window.Live && Live.st && window.Social && q('#rail') && q('#tabbar'); } // the social shell is built once the map has loaded
   function boot() {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'locals.css?v=2'; document.head.appendChild(css);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'locals.css?v=3'; document.head.appendChild(css);
     const wait = setInterval(() => {
       if (!ready()) return; clearInterval(wait);
       shell(); setLocalMode(S.localMode, true); badge();

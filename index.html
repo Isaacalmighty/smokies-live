@@ -16,6 +16,8 @@
 <meta property="og:description" content="Live 3D map of the Great Smoky Mountains.">
 <meta property="og:image" content="https://smokieslive.tech/thumb.jpg">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<meta name="google-adsense-account" content="ca-pub-5527056237364647">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5527056237364647" crossorigin="anonymous"></script>
 <style>[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -1478,6 +1480,67 @@ body:has(#dmView:not([hidden])) #toast{z-index:90}
 .sv-save.done{background:#2f7a5c;border-color:#2f7a5c}
 html.easy :is(#snapCam,#snapView) :is(.sc-hint,.sc-once b,.sv-save,.sc-go){font-size:1.15em}
 @media (prefers-reduced-motion:reduce){.snapb.new .ghost{animation:none}}
+
+/* ---------- polish pass (Dec 2026): Right now card, first-visit question, join sheet, signed-out profile ---------- */
+.glance{margin:2px 14px 12px;padding:12px 12px 4px;border-radius:18px;background:linear-gradient(160deg,rgba(242,166,90,.13),rgba(120,170,220,.07) 70%);border:1px solid rgba(242,166,90,.24);animation:abIn .5s var(--ease-out) both}
+.gltop{display:flex;align-items:center;gap:8px}
+.glwx{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.glwx svg{flex:none}
+.glt{display:flex;align-items:center;gap:10px;min-width:0}
+.glt>b{font:700 34px/1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.glt>span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.glt em{font-style:normal;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glt small{font-size:12.5px;color:var(--ink-dim)}
+.glt.wait i{display:block;height:12px;width:120px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;animation:glshim 1.2s linear infinite}
+.glt.wait i+i{width:80px;margin-top:6px}.glt.wait{flex-direction:column;align-items:flex-start;gap:0;padding:8px 0}
+@keyframes glshim{to{background-position:-200% 0}}
+.gltown{flex:none;display:flex;align-items:center;gap:5px;max-width:46%;padding:7px 10px 7px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font:600 13px var(--font-body,inherit);cursor:pointer;transition:transform .25s var(--ease-out)}
+.gltown span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gltown svg{flex:none;color:#f2a65a}.gltown .car{font-style:normal;opacity:.7;font-size:11px}
+.gltown:active,.glp:active,.glmore:active{transform:scale(.94)}
+.glpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.glpills:empty{display:none}
+.glp{flex:none;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px var(--font-body,inherit);white-space:nowrap;cursor:pointer;animation:glpIn .4s var(--spring,var(--ease-out)) both;transition:transform .25s var(--ease-out)}
+.glp:nth-child(2){animation-delay:.06s}.glp:nth-child(3){animation-delay:.12s}
+.glp i{font-style:normal;color:#f2a65a}
+.glp.hot{background:rgba(217,74,58,.18);border-color:rgba(217,74,58,.5);color:#ffd9d2}
+.glp.slow{border-color:rgba(242,166,90,.5)}
+@keyframes glpIn{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.glmore{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:6px;padding:9px 2px 8px;border:0;border-top:1px solid var(--line);background:none;color:#f2c08a;font:600 13.5px var(--font-body,inherit);cursor:pointer;transition:transform .25s var(--ease-out)}
+.glmore i{font-style:normal;font-size:18px;line-height:1}
+.glwho{margin:0 14px 14px;padding:14px;border-radius:18px;background:#16201b;border:1px solid var(--line);animation:abIn .5s .15s var(--ease-out) both;transition:opacity .3s,transform .3s var(--ease-out)}
+.glwho.done{opacity:0;transform:scale(.96)}
+.glwho>b{display:block;font:700 17px Fraunces,Georgia,serif}
+.glwho>small{display:block;margin-top:2px;color:var(--ink-dim);font-size:13px}
+.glwho>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.glwho button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 13.5px var(--font-body,inherit);cursor:pointer;transition:transform .25s var(--ease-out),background .2s}
+.glwho button span{font-size:26px;line-height:1}
+.glwho button:active{transform:scale(.92);background:rgba(242,166,90,.18)}
+#sheetView .sx{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;z-index:2}
+#sheetView .sheet{position:absolute}
+@media (min-width:761px){#sheetView .sheet{position:absolute}}
+.joinhd{text-align:center;padding:10px 6px 14px}
+.joinhd>svg{display:block;margin:4px auto 8px}
+.joinhd h4{font:700 22px Fraunces,Georgia,serif;margin:0 0 4px}
+.joinhd p{margin:0 auto 12px;max-width:300px;color:var(--ink-dim);font-size:14px;line-height:1.4}
+.joinhd ul{list-style:none;margin:0 auto;padding:0;display:inline-flex;flex-direction:column;gap:7px;text-align:left;font-size:14.5px}
+.joinhd li{display:flex;align-items:center;gap:10px}.joinhd li span{font-size:18px}
+.pjoin{margin:8px 16px 14px;padding:22px 18px 18px;border-radius:20px;text-align:center;background:linear-gradient(170deg,rgba(242,166,90,.16),rgba(20,30,25,.6));border:1px solid rgba(242,166,90,.25);animation:abIn .5s var(--ease-out) both}
+.pjoin>svg{display:block;margin:0 auto 10px}
+.pjoin h2{margin:0 0 6px;font:700 23px Fraunces,Georgia,serif}
+.pjoin p{margin:0 auto 16px;max-width:320px;color:var(--ink-dim);font-size:14.5px;line-height:1.45}
+.pjoin .btn{width:100%;min-height:50px;border-radius:14px;font:700 16px var(--font-body,Barlow,system-ui,sans-serif);letter-spacing:0}
+.pjoin small{display:block;margin-top:8px;color:var(--ink-dim);font-size:12.5px}
+#sv-activity .backb{margin-right:4px}
+@media (min-width:761px){#sv-activity .backb{display:none}}
+@media (prefers-reduced-motion:reduce){.glance,.glwho,.glp,.pjoin{animation:none}.glt.wait i{animation:none}}
+html.easy .gltop{flex-wrap:wrap}html.easy .glwx{flex-basis:100%}html.easy .gltown{max-width:100%}
+.glt small{white-space:nowrap}
+/* group buttons: the two big ones share the top row, the small ones share the next row evenly (no lone button) */
+.gacts{grid-template-columns:repeat(6,minmax(0,1fr))}.gacts .btn{grid-column:span 2}.gacts .btn.big{grid-column:span 3}
+.gacts .btn.big~.btn:nth-child(3):nth-last-child(2),.gacts .btn.big~.btn:nth-child(3):nth-last-child(2)~.btn{grid-column:span 3}
+html.easy .gacts{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* sticky page headers: posts used to show through the fade under the logo while scrolling. Solid glass instead. */
+@media (max-width:760px){.top{background:rgba(7,10,9,.9);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.05)}}
 /* SOCIAL-CSS-END */
 /* BRAND-CSS-BEGIN */
 /* ---------- brand: Misty Ridges (outdoors theme) ---------- */
@@ -1859,6 +1922,9 @@ body.ux .lmk-in>span{border-width:2.5px;box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 
 .uxback{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-8px;border:0;border-radius:50%;background:none;color:var(--ink);font:400 34px/1 var(--font-body);cursor:pointer;transition:transform .3s var(--ease-out),background .2s}
 .uxback:active{transform:scale(.88)}.uxback:hover{background:rgba(255,255,255,.06)}
 @media (min-width:761px){.uxback{display:none}}
+/* over the Feed, Today or Profile a see-through sheet lets the page text show through: make it solid there (the map keeps its glass) */
+body:not([data-view="map"]) #uxsheet{background:#111814}
+body:not([data-view="map"]) #uxscrim{background:rgba(0,0,0,.6)}
 /* UX-CSS-END */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -2180,7 +2246,7 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
   <button id="m-layers" aria-pressed="false">Layers &amp; tools</button>
 </nav>
 
-<div id="credits">Sentinel-2 (ESA/Copernicus) · USGS 3DEP · Overture Maps (OSM, Microsoft) · <button id="aboutBtn">About the data</button></div>
+<div id="credits">Sentinel-2 (ESA/Copernicus) · TDOT Aerial Surveys · USGS/USDA NAIP · USGS 3DEP · Overture Maps (OSM, Microsoft) · <button id="aboutBtn">About the data</button></div>
 
 <div id="about" hidden>
   <div class="panel">
@@ -2189,6 +2255,7 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
     <h4>What you are looking at</h4>
     <ul>
       <li><b>Satellite imagery:</b> five season mosaics from ESA Sentinel-2 (10 m): winter Feb 2026, spring Apr 2024–25, summer Jun–Aug 2024–26, early fall Oct 7 2026, peak fall Oct 22–30 2026. Terrain shadows baked into the images were reduced using the elevation model.</li>
+      <li><b>Close-up aerial photos:</b> zoomed in, the map streams Tennessee's 6-inch state aerials (TDOT Aerial Surveys, flown county by county with leaves off) and USGS/USDA NAIP aerials on the North Carolina side. Colors still come from today's season picture; the aerials add the fine detail.</li>
       <li><b>Terrain:</b> USGS 3D Elevation Program, about 10 m across the park.</li>
       <li><b>Buildings:</b> 211,501 footprints from Overture Maps (OpenStreetMap and Microsoft). In Gatlinburg, 1,483 heights were measured from USGS LiDAR (2016). Elsewhere heights come from Overture or are estimated from footprint size.</li>
       <li><b>LiDAR relief:</b> a 1 m surface model of Gatlinburg from 3DEP point clouds, so roofs, trees and roads show real shape.</li>
@@ -2311,6 +2378,94 @@ async function synthTerrain(z, x, y) {
   return job.then(b => b && b.slice(0));
 }
 
+/* ---------- sharp close-up photos ----------
+   The season satellite pictures are 10 m per dot, so zoomed in on a town they turn to mush. Close up we stream
+   real aerial photos instead: Tennessee's own 6-inch state aerials (TDOT, flown in winter with the leaves off),
+   and USGS / USDA aerials where Tennessee's stop (the North Carolina side). They are public and free.
+   Those photos were taken in one season, but the map must always show today's real season. So in a background
+   worker we keep the colors from today's season picture and take only the fine detail (roofs, roads, trees,
+   cars) from the aerial photo. Up close, where detail matters most, more of the photo's own color shows.
+   If the photo servers can't be reached, nothing breaks: the season picture underneath just shows as before. */
+const HD_SRC = `const SRC = [
+  { url: (z, x, y) => 'https://tnmap.tn.gov/arcgis/rest/services/BASEMAPS/IMAGERY_WEB_MERCATOR/MapServer/tile/' + z + '/' + y + '/' + x, max: 19, leafOff: true },
+  { url: (z, x, y) => 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/' + z + '/' + y + '/' + x, max: 16, leafOff: false },
+];
+const down = [0, 0];
+async function photo(z, x, y, c, g) {
+  for (let i = 0; i < SRC.length; i++) {
+    const s = SRC[i];
+    if (down[i] > 6) continue; // that server keeps failing: stop asking it for the rest of this visit
+    const zz = Math.min(z, s.max), d = z - zz, n = 256 >> d;
+    try {
+      const r = await fetch(s.url(zz, x >> d, y >> d));
+      if (!r.ok) { if (r.status >= 500) down[i]++; continue; }
+      const bmp = await createImageBitmap(await r.blob());
+      g.clearRect(0, 0, 256, 256); g.imageSmoothingQuality = 'high';
+      g.drawImage(bmp, (x - ((x >> d) << d)) * n, (y - ((y >> d) << d)) * n, n, n, 0, 0, 256, 256);
+      const px = g.getImageData(0, 0, 256, 256).data;
+      let blank = 0; // outside its coverage a server sends empty, white or black squares
+      for (let q = 0; q < px.length; q += 4 * 37) { const a = px[q + 3], r0 = px[q], g0 = px[q + 1], b0 = px[q + 2]; if (a < 200 || (r0 > 248 && g0 > 248 && b0 > 248) || (r0 < 4 && g0 < 4 && b0 < 4)) blank++; }
+      if (blank > (px.length / (4 * 37)) * 0.2) continue;
+      down[i] = 0;
+      return { px, leafOff: s.leafOff };
+    } catch (e) { down[i]++; }
+  }
+  return null;
+}
+self.onmessage = async e => {
+  const { id, z, x, y, s2, d, ox, oy, winter } = e.data;
+  try {
+    const c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true });
+    const P = await photo(z, x, y, c, g);
+    if (!P) { self.postMessage({ id, res: null }); return; }
+    const p = P.px, out = g.createImageData(256, 256), o = out.data;
+    let C = null;
+    if (s2) { // today's season picture, the part under this square, stretched to fit
+      const bmp = await createImageBitmap(new Blob([s2])); const n = 256 / 2 ** d;
+      g.clearRect(0, 0, 256, 256); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, ox, oy, n, n, 0, 0, 256, 256);
+      C = g.getImageData(0, 0, 256, 256).data;
+    }
+    if (!C) { o.set(p); }
+    else {
+      // brightness of the photo, and the same blurred to the season picture's 10 m dots
+      const k = Math.max(2, 2 ** d), m = 256 / k, L = new Float32Array(65536), B = new Float32Array(m * m);
+      for (let i = 0, q = 0; i < 65536; i++, q += 4) L[i] = 0.3 * p[q] + 0.59 * p[q + 1] + 0.11 * p[q + 2];
+      for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) B[(j / k | 0) * m + (i / k | 0)] += L[j * 256 + i];
+      for (let i = 0; i < m * m; i++) B[i] /= k * k;
+      let sc0 = 0, sc1 = 0, sc2 = 0, sp0 = 0, sp1 = 0, sp2 = 0;
+      for (let q = 0; q < 262144; q += 16) { sc0 += C[q]; sc1 += C[q + 1]; sc2 += C[q + 2]; sp0 += p[q]; sp1 += p[q + 1]; sp2 += p[q + 2]; }
+      const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+      const g0 = cl(sc0 / (sp0 || 1), 0.6, 1.7), g1 = cl(sc1 / (sp1 || 1), 0.6, 1.7), g2 = cl(sc2 / (sp2 || 1), 0.6, 1.7);
+      // how much of the photo's own color shows: none zoomed out, more up close; most in winter when the photo matches
+      const w = cl((z - 15) / 3, 0, 1) * (winter && P.leafOff ? 0.85 : 0.45);
+      for (let j = 0; j < 256; j++) {
+        const fy = cl((j + 0.5) / k - 0.5, 0, m - 1), y0 = fy | 0, y1 = Math.min(m - 1, y0 + 1), ty = fy - y0;
+        for (let i = 0; i < 256; i++) {
+          const fx = cl((i + 0.5) / k - 0.5, 0, m - 1), x0 = fx | 0, x1 = Math.min(m - 1, x0 + 1), tx = fx - x0;
+          const lb = (B[y0 * m + x0] * (1 - tx) + B[y0 * m + x1] * tx) * (1 - ty) + (B[y1 * m + x0] * (1 - tx) + B[y1 * m + x1] * tx) * ty;
+          const r = cl((L[j * 256 + i] + 6) / (lb + 6), 0.35, 2.6), q = (j * 256 + i) * 4;
+          o[q] = C[q] * r * (1 - w) + p[q] * g0 * w; o[q + 1] = C[q + 1] * r * (1 - w) + p[q + 1] * g1 * w; o[q + 2] = C[q + 2] * r * (1 - w) + p[q + 2] * g2 * w; o[q + 3] = 255;
+        }
+      }
+    }
+    g.putImageData(out, 0, 0);
+    const res = await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.88 })).arrayBuffer();
+    self.postMessage({ id, res }, [res]);
+  } catch (err) { self.postMessage({ id, res: null }); }
+};`;
+const hd = { worker: null, jobs: new Map(), n: 0 };
+try { if (typeof OffscreenCanvas !== 'undefined') { hd.worker = new Worker(URL.createObjectURL(new Blob([HD_SRC], { type: 'text/javascript' }))); hd.worker.onmessage = e => { const j = hd.jobs.get(e.data.id); if (j) { hd.jobs.delete(e.data.id); j(e.data.res); } }; } } catch (e) { hd.worker = null; }
+function addHdProtocol() { maplibregl.addProtocol('hd', async (params) => {
+  const [, season, z, x, y] = params.url.match(/^hd:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/).map((v, i) => i > 1 ? +v : v);
+  if (!hd.worker) throw new Error('no tile');
+  const d = Math.max(0, z - 14), px = x >> d, py = y >> d; // the season picture's sharpest level is 14
+  const s2 = await getTile('img-' + season, z - d, px, py);
+  const n = 256 / 2 ** d, ox = (x - (px << d)) * n, oy = (y - (py << d)) * n, id = ++hd.n;
+  const res = await new Promise(r => { hd.jobs.set(id, r); hd.worker.postMessage({ id, z, x, y, s2, d, ox, oy, winter: season === 'winter' }); });
+  if (!res) throw new Error('no tile');
+  return { data: res };
+}); }
+
 /* ---------- seasons ---------- */
 const SEASONS = [
   { id: 'winter', name: 'Winter', tick: 'Feb', date: 'Sentinel-2 · Feb 7–9, 2026', color: '#dfe7ee' },
@@ -2335,6 +2490,8 @@ const style = {
     vec: { type: 'vector', tiles: ['pk://vector/{z}/{x}/{y}'], minzoom: 5, maxzoom: 13 },
     // low-res Sentinel-2 season mosaics for the whole region, so real imagery runs to the horizon
     ...Object.fromEntries(SEASONS.map(s => ['reg-' + s.id, { type: 'raster', tiles: [`pk://img-region-${s.id}/{z}/{x}/{y}`], tileSize: 256, minzoom: 5, maxzoom: 10, bounds: [-90, 33.2, -78.75, 38.9] }])),
+    // sharp aerial photos for close-ups, blended with today's season (tiles set in init once the season is known)
+    hd: { type: 'raster', tiles: ['hd://fall/{z}/{x}/{y}'], tileSize: 256, minzoom: 14, maxzoom: 19, bounds: [-84.0586, 35.4099, -82.9688, 36.1734], attribution: 'Aerial photos: TDOT Aerial Surveys, USGS/USDA NAIP' },
     ...Object.fromEntries(SEASONS.map(s => ['img-' + s.id, { type: 'raster', tiles: [`pk://img-${s.id}/{z}/{x}/{y}`], tileSize: 256, minzoom: 8, maxzoom: 14, bounds: [-84.0586, 35.4099, -82.9688, 36.1734] }]))
   },
   sky: {
@@ -2348,8 +2505,9 @@ const style = {
     { id: 'shade-wide', type: 'hillshade', source: 'demShade', paint: { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': 'rgba(18,28,20,0.85)', 'hillshade-highlight-color': 'rgba(200,210,170,0.35)', 'hillshade-accent-color': '#2d3b2b', 'hillshade-illumination-direction': 315 } },
     ...SEASONS.map(s => ({ id: 'reg-' + s.id, type: 'raster', source: 'reg-' + s.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } })),
     ...SEASONS.map((s, i) => ({ id: 'img-' + s.id, type: 'raster', source: 'img-' + s.id, layout: { visibility: s.id === 'fall' ? 'visible' : 'none' }, paint: { 'raster-opacity': s.id === 'fall' ? 1 : 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } })),
+    { id: 'hd', type: 'raster', source: 'hd', minzoom: 12.6, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 12.6, 0, 13.6, 1], 'raster-fade-duration': 250, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } },
     { id: 'shade-detail', type: 'hillshade', source: 'demShade', paint: { 'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 8, 0.22, 14, 0.32], 'hillshade-shadow-color': 'rgba(8,14,10,0.55)', 'hillshade-highlight-color': 'rgba(255,248,230,0.10)', 'hillshade-accent-color': 'rgba(0,0,0,0.12)', 'hillshade-illumination-direction': 160, 'hillshade-illumination-anchor': 'map' } },
-    { id: 'lidar', type: 'raster', source: 'lidar', minzoom: 14.5, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 0.9], 'raster-fade-duration': 0 } },
+    { id: 'lidar', type: 'raster', source: 'lidar', minzoom: 14.5, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 0.55], 'raster-fade-duration': 0 } },
     { id: 'tint', type: 'fill', source: 'world', paint: { 'fill-color': '#000', 'fill-opacity': 0, 'fill-antialias': false } },
     { id: 'fog', type: 'color-relief', source: 'fogSrc', layout: { visibility: 'none' }, paint: { 'color-relief-opacity': 0.92, 'color-relief-color': 'rgba(0,0,0,0)' } },
     { id: 'landuse', type: 'fill', source: 'vec', 'source-layer': 'landuse', minzoom: 13, filter: ['==', ['get', 'c'], 'golf'], paint: { 'fill-color': '#7da35a', 'fill-opacity': 0.0 } },
@@ -2391,7 +2549,7 @@ function startMap() {
   if (mapStarted) return; mapStarted = true;
   const lib = window.maplibregl ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = MAPLIB; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
   const man = fetch(BASE + 'manifest.json').then(r => r.json()).catch(() => ({}));
-  Promise.all([lib, man]).then(([, m]) => { manifest = m; patchMarkers(); addPackProtocol(); init(); })
+  Promise.all([lib, man]).then(([, m]) => { manifest = m; patchMarkers(); addPackProtocol(); addHdProtocol(); init(); })
     .catch(() => { mapStarted = false; setTimeout(startMap, 4000); }); // offline or the library didn't arrive: try again
 }
 function whenMap() { startMap(); return mapReady; }
@@ -2423,6 +2581,7 @@ window.__startMap = () => {
 function init() {
   // only today's season imagery downloads at start
   const today = SEASONS[seasonForDate()].id;
+  style.sources.hd.tiles = [`hd://${today}/{z}/{x}/{y}`];
   style.layers.forEach(l => { const m = /^(img|reg)-(.+)$/.exec(l.id); if (m) { l.layout.visibility = m[1] === 'img' && m[2] === today ? 'visible' : 'none'; l.paint['raster-opacity'] = m[2] === today ? 1 : 0; } });
   map = new maplibregl.Map({
     container: 'map', style, ...START, maxPitch: 82, attributionControl: false,
@@ -2700,6 +2859,7 @@ function applySky(date = sky.date) {
   const bright = Math.min(1, k.bright + moonLift * 0.12);
   nightOn = k.lights > 0.5; document.body.classList.toggle('night', sun.alt < -4);
   SEASONS.forEach(s => { for (const L of ['img-' + s.id, 'reg-' + s.id]) { map.setPaintProperty(L, 'raster-brightness-max', bright); map.setPaintProperty(L, 'raster-saturation', k.sat); } });
+  map.setPaintProperty('hd', 'raster-brightness-max', bright); map.setPaintProperty('hd', 'raster-saturation', k.sat);
   map.setPaintProperty('tint', 'fill-color', `rgb(${k.tint[0] | 0},${k.tint[1] | 0},${k.tint[2] | 0})`);
   map.setPaintProperty('tint', 'fill-opacity', k.tint[3]);
   map.setPaintProperty('bg', 'background-color', k.bg);
@@ -2715,7 +2875,7 @@ function applySky(date = sky.date) {
   const lights = k.lights > 0.5;
   if (lights !== sky.lightsOn) { sky.lightsOn = lights; setLights(lights); if (typeof Live !== 'undefined') Live.flowColor(); }
   if (typeof Live !== 'undefined') Live.cloudLight(sun.alt, moonLift);
-  map.setPaintProperty('lidar', 'raster-opacity', ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, lerp(0.3, 0.9, bright)]);
+  map.setPaintProperty('lidar', 'raster-opacity', ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, lerp(0.25, 0.55, bright)]);
   updateSkyUI(); drawSkyCanvas();
 }
 function setLights(on) {
@@ -3889,7 +4049,7 @@ const Social = (() => {
     },
   };
   function needSignIn(why, after) {
-    sheet(`<h4>Join Smokies Live</h4><p class="fine" style="text-align:center;margin:0 0 14px">${esc(why)}</p><div class="es"></div>`, sh => emailSteps(sh.querySelector('.es'), { onDone: () => { closeSheet(); if (after) after(); } }));
+    sheet(`<button class="sx" data-x aria-label="Close">${svg('close')}</button><div class="joinhd">${window.Brand ? Brand.mark(52) : ''}<h4>Join Smokies Live</h4><p>${esc(why)}</p><ul><li><span>📸</span>Share photos and road reports</li><li><span>👪</span>A private group just for family</li><li><span>💬</span>Message friends and neighbors</li></ul></div><div class="es"></div>`, sh => emailSteps(sh.querySelector('.es'), { onDone: () => { closeSheet(); if (after) after(); } }));
   }
   function mailApp(email) { // a button that opens their email, so nobody has to go hunting for it
     const d = (String(email).split('@')[1] || '').toLowerCase();
@@ -3977,8 +4137,49 @@ const Social = (() => {
     const h = Live.here(), all = Live.area() === 'all';
     return `<div class="areabar${all ? ' wide' : ''}">${svg(all ? 'globe' : 'pin', 'sm')}<span><b>${all ? 'Whole Smokies area' : 'News and alerts for ' + esc(h.n)}</b><small>${all ? 'Showing every town' : h.live ? 'Using where you are right now' : 'Your town. Turn on location to follow you.'}</small></span><button data-area>Change</button></div>`;
   }
+  // "Right now": the first thing on the Feed is useful before anyone signs up (weather, heads up, Parkway, sunrise)
+  const needWho = () => { try { return localStorage.getItem('sl-who') == null && !localStorage.getItem('sl-whoSkip'); } catch (e) { return false; } };
+  function glanceBits() {
+    const L = Live.st, w = L.wx, pills = [];
+    const alerts = (L.alerts || []).filter(alertHere), fires = (L.fires || []).length, closed = (L.traffic.incidents || []).filter(n => /clos/i.test(n.title + ' ' + (n.desc || ''))).length;
+    if (alerts.length) pills.push(`<button class="glp hot" data-gl="today">⚠️ ${esc(alerts[0].event)}${alerts.length > 1 ? ` +${alerts.length - 1}` : ''}</button>`);
+    else if (fires) pills.push(`<button class="glp hot" data-gl="today">🔥 ${fires} fire${fires > 1 ? 's' : ''} spotted</button>`);
+    const Lo = window.Locals && Locals.S, ck = Lo && Lo.flow && Lo.flow.clock && Lo.flow.clock.sg && Lo.flow.clock.sg[0];
+    if (ck) pills.push(`<button class="glp${ck.delay >= 10 ? ' slow' : ''}" data-gl="today">🚗 Parkway ${ck.min} min${ck.delay > 0 ? ` <i>+${ck.delay}</i>` : ''}</button>`);
+    else if (closed) pills.push(`<button class="glp" data-gl="today">🚧 ${closed} road${closed > 1 ? 's' : ''} closed</button>`);
+    const f = Lo && Lo.fog && Lo.fog[0];
+    if (f && f.sunrise) { const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); const hh = +f.sunrise.slice(11, 13), t = `${hh % 12 || 12}:${f.sunrise.slice(14, 16)} ${hh < 12 ? 'AM' : 'PM'}`; pills.push(`<button class="glp" data-gl="today">🌄 ${f.day === today ? 'Sunrise' : 'Tomorrow'} ${t} · ${f.socked ? 'socked in' : f.sea >= 0.3 ? 'sea of clouds' : f.p >= 0.45 ? 'valley fog' : 'clear valleys'}</button>`); }
+    let wx = '<span class="glt wait"><i></i><i></i></span>';
+    if (w && w.current && w.daily) { const c = w.current, d = w.daily; wx = `${Live.icon(c.weather_code, c.is_day).replace('id="wxIcon"', 'width="44" height="44"')}<span class="glt"><b>${Math.round(c.temperature_2m)}°</b><span><em>${esc(Live.WMO[c.weather_code] || 'Now')}</em><small>High ${Math.round(d.temperature_2m_max[0])}° · Low ${Math.round(d.temperature_2m_min[0])}°</small></span></span>`; }
+    return { wx, pills: pills.join(''), done: !!(w && w.current) && pills.length >= 2 };
+  }
+  function glance() {
+    if (!Live.here || S.scope !== 'public' || S.filter !== 'all') return '';
+    const h = Live.here(), all = Live.area() === 'all', b = glanceBits();
+    return `<section class="glance" aria-label="Right now">
+      <div class="gltop"><button class="glwx" data-gl="today" aria-label="Today's weather and your day">${b.wx}</button><button class="gltown" data-area aria-label="Change whose news and alerts you see">${svg(all ? 'globe' : 'pin', 'sm')}<span>${esc(all ? 'All towns' : h.n)}</span><i class="car">▾</i></button></div>
+      <div class="glpills">${b.pills}</div>
+      <button class="glmore" data-gl="today">Your day in the Smokies<i>›</i></button>
+    </section>${needWho() ? `<section class="glwho"><b>What brings you to the Smokies?</b><small>We'll put what matters to you first. Change it any time.</small><div>${[['visitor', '🧳', 'Visiting'], ['local', '🏡', 'I live here'], ['explorer', '🥾', 'Exploring']].map(([k, e, n]) => `<button data-who="${k}"><span>${e}</span>${n}</button>`).join('')}</div></section>` : ''}`;
+  }
+  function glanceWire(f) {
+    f.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { bump(b); setView('today'); });
+    f.querySelectorAll('.glwho [data-who]').forEach(b => b.onclick = () => {
+      bump(b); const k = b.dataset.who; try { localStorage.setItem('sl-who', JSON.stringify(k)); } catch (e) { }
+      if (window.UX && UX.setWho) UX.setWho(k); else if (window.Locals) Locals.setLocalMode(k === 'local', true);
+      const card = b.closest('.glwho'); card.classList.add('done'); setTimeout(() => { card.remove(); if (window.UX && UX.askHome) UX.askHome(true); }, 320);
+    });
+  }
+  function glanceTick() { // weather, the Parkway clock and the fog forecast arrive at different times: fill them in place
+    const g = $('#feed .glance'); if (!g) return; const b = glanceBits();
+    const wx = g.querySelector('.glwx'), p = g.querySelector('.glpills');
+    if (wx.dataset.h !== b.wx) { wx.innerHTML = b.wx; wx.dataset.h = b.wx; }
+    if (p.dataset.h !== b.pills) { p.innerHTML = b.pills; p.dataset.h = b.pills; p.querySelectorAll('[data-gl]').forEach(x => x.onclick = () => { bump(x); setView('today'); }); }
+    return b.done;
+  }
+  { let n = 0; const t = setInterval(() => { if (++n > 60) return clearInterval(t); if (S.view === 'feed' && glanceTick()) n = Math.max(n, 50); }, 2000); }
   function areaMenu(btn) {
-    const bar = btn.closest('.areabar'); let m = bar.nextElementSibling;
+    const bar = btn.closest('.areabar,.glance'); let m = bar.nextElementSibling;
     if (m && m.classList.contains('areamenu')) { m.remove(); return; }
     const h = Live.here(), all = Live.area() === 'all';
     bar.insertAdjacentHTML('afterend', `<div class="areamenu"><button data-am="near" aria-pressed="${!all}">${svg('pin', 'sm')}<span><b>Just around me</b><small>Alerts for my spot, news from ${esc(h.n)} and close by</small></span></button>${h.live ? '' : `<button data-am="gps">${svg('locate', 'sm')}<span><b>Use where I am right now</b><small>Follows you as you drive</small></span></button>`}${window.UX && UX.askHome ? `<button data-am="town">${svg('home', 'sm')}<span><b>Pick my town</b><small>Now: ${esc((Live.home() || {}).n || h.n)}</small></span></button>` : ''}<button data-am="all" aria-pressed="${all}">${svg('globe', 'sm')}<span><b>Whole Smokies area</b><small>Every town's news and alerts</small></span></button></div>`);
@@ -4490,7 +4691,7 @@ const Social = (() => {
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
-    if (!Cloud.on || Cloud.groupsOff) { el.hidden = true; return; }
+    if (!Cloud.on || Cloud.groupsOff || (!signedIn() && !S.groups.length)) { el.hidden = true; return; } // visitors see groups once they've joined
     el.hidden = false;
     const tab = (id, emo, name, c) => `<button data-scope="${id}" aria-selected="${S.scope === id}" style="--c:${c}"><span class="ge">${emo}</span><b>${esc(name)}</b>${id !== 'public' && !isPub(groupOf(id)) ? svg('lock', 'xs') : ''}</button>`;
     el.innerHTML = tab('public', svg('globe', 'sm'), 'Smokies', '#3f6f8f') + S.groups.map(g => tab(g.id, esc(g.emoji), g.name, g.color)).join('') + `<button data-scope="new" class="gnew"><span class="ge">+</span><b>${S.groups.length ? 'Group' : 'Start a family group'}</b></button>`;
@@ -4567,7 +4768,7 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = glance() || areaBar(); if (!f || !ab || f.querySelector('.areabar,.glance')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); glanceWire(f); glanceTick(); }
   function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     if (window.ForYou && S.filter === 'all') ForYou.load();
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
@@ -4613,6 +4814,7 @@ const Social = (() => {
     const p = el.querySelector('[data-p]'); if (p) p.onclick = editProfile;
     el.querySelector('[data-rep]').onclick = () => openCreate('report');
     el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
+    if (window.Desk) Desk.side(el); // big screens: weather, heads up, map, trending, coming up
   }
   function onFeedClick(e, cache) {
     if (!cache && onNewsClick(e)) return;
@@ -5378,7 +5580,7 @@ const Social = (() => {
       v.innerHTML = `<video class="sc-live" playsinline muted autoplay></video>
         <header><button class="ib" data-x aria-label="Close">${svg('close')}</button><b>${esc(chatName(t))}</b><button class="ib" data-flip aria-label="Flip camera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button></header>
         <div class="sc-bar"><button class="ib sc-gal" data-gal aria-label="Pick from your photos">${svg('grid')}</button><button class="sc-shut" aria-label="Tap for a photo, hold for a video"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button><span class="sc-sp"></span></div>
-        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" hidden>`;
+        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" data-nopick hidden>`;
       const [fCap, fGal] = v.querySelectorAll('input[type=file]');
       v.querySelector('[data-x]').onclick = () => this.close();
       v.querySelector('[data-gal]').onclick = () => { fGal.value = ''; fGal.click(); };
@@ -5635,15 +5837,16 @@ const Social = (() => {
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
-    L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `posted <b>${esc(n.title)}</b>`, k: 'news', i, img: n.img }));
+    L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `<b>${esc(outletName(n.source))}</b> posted “${esc(n.title)}”`, k: 'news', i, img: n.img }));
     Object.keys(S.likes).length && rows.push({ t: new Date(Math.max(...Object.values(S.likes))).toISOString(), a: meAcct(), html: `You liked ${Object.keys(S.likes).length} post${Object.keys(S.likes).length > 1 ? 's' : ''}` });
     rows.sort((x, y) => new Date(y.t || 0) - new Date(x.t || 0));
     const newer = rows.filter(r => new Date(r.t || 0) > since), older = rows.filter(r => !(new Date(r.t || 0) > since));
     const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.uid ? `data-uid="${r.uid}"` : r.ev ? `data-ev="${esc(r.ev)}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
-    $('#sv-activity').innerHTML = `<header class="top"><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
+    $('#sv-activity').innerHTML = `<header class="top"><button class="ib backb" data-back aria-label="Back to the feed">${svg('back')}</button><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
     $('#sv-activity').querySelectorAll('.arow[data-k]').forEach(b => b.onclick = () => { setView('map'); Live.focus(b.dataset.k, +b.dataset.i); });
     $('#sv-activity').querySelectorAll('.arow[data-fid]').forEach(b => b.onclick = () => openPost(b.dataset.fid));
     $('#sv-activity').querySelectorAll('.arow[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+    { const bk = $('#sv-activity [data-back]'); if (bk) bk.onclick = () => setView('feed'); }
     $('#sv-activity').querySelectorAll('.arow[data-ev]').forEach(b => b.onclick = () => { location.hash = '#event=' + encodeURIComponent(b.dataset.ev); });
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
@@ -5654,10 +5857,11 @@ const Social = (() => {
   function renderProfile() {
     const me = meAcct();
     const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id && (!r.repost_of || r.caption || S.orig[r.repost_of])).map(r => { const o = r.repost_of && !r.caption ? S.orig[r.repost_of] : null, x = o || r; return { id: 's' + x.id, rp: !!r.repost_of, img: imgOf(x.image_url), vid: !!x.video_url, caption: x.caption, place: x.lng != null ? { name: x.place_name, lng: x.lng, lat: x.lat } : null }; }).concat(S.posts) : S.posts;
-    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
-      <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
+    const out = Cloud.on && !signedIn();
+    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${out ? 'Profile' : esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
+      ${out ? `<div class="pjoin">${window.Brand ? Brand.mark(60) : ''}<h2>Make Smokies Live yours</h2><p>Join free to post photos, keep a private family group, message friends and collect a stamp at every trail you visit.</p><button class="btn primary pjgo" data-in>Join or sign in</button><small>No password. Just your email.</small></div>` : `<div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}${signedIn() ? `<div class="grow-badges" data-grow-badges="${Cloud.user.id}" hidden></div>` : ''}</div>
-      <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
+      <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>`}
       ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${isPub(g) ? 'Public' : g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button>${window.Groups ? '<button data-pgroups class="gnew"><span class="ge">🥾</span><b>Find groups</b><small>Hiking, fishing…</small></button>' : ''}</div></div>` : ''}
       ${settingsRows()}
       ${installRow()}
@@ -5665,7 +5869,7 @@ const Social = (() => {
       <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.rp ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
     const v = $('#sv-profile');
     const q = k => v.querySelector(k);
-    if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; q('[data-new]').onclick = openCreate;
+    if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; if (q('[data-new]')) q('[data-new]').onclick = openCreate;
     if (q('[data-in]')) q('[data-in]').onclick = () => needSignIn('Post photos, like and comment with everyone in the Smokies.');
     if (q('[data-install]')) q('[data-install]').onclick = install;
     v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -5977,7 +6181,7 @@ const Social = (() => {
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
   return { sheet, closeSheet, openSignIn: needSignIn, init, S, setScope, openGroups, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
-    kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
+    kit: { feedItems: () => feedCache, S, privGroups, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
 })();
 /* SOCIAL-END */
 window.Social = Social;
@@ -5986,7 +6190,7 @@ bootFeed();
 })();
 </script>
 
-<script src="locals.js?v=5" defer></script>
+<script src="locals.js?v=6" defer></script>
 <script src="webpush.js?v=1" defer></script>
 <link rel="stylesheet" href="mapme.css?v=3">
 <script src="mapme.js?v=5" defer></script>
@@ -6016,6 +6220,8 @@ bootFeed();
 <script src="ads.js?v=1" defer></script>
 <link rel="stylesheet" href="search.css?v=1">
 <script src="search.js?v=1" defer></script>
+<link rel="stylesheet" href="desktop.css?v=2">
+<script src="desktop.js?v=2" defer></script>
 <script>
 /* UX-BEGIN */
 /* ---------- UX: one calm shell over the map ----------
@@ -6160,7 +6366,6 @@ const UX = (() => {
     ['🎪', 'Local event', 'Games, church, community events', () => Locals.compose('E')],
     ['🏷️', 'Sell or give away', 'Marketplace: sell, give away, or ask for something', () => window.Market ? Market.sell() : Social.openCreate('post')],
     ['🏪', 'Business deal', 'Your page, today\'s special, a deal, live music', () => window.Biz ? Biz.share() : Locals.compose('B')],
-    ['🕰️', 'Old photo or story', 'Pin a memory where it happened', () => Locals.compose('M')],
   ];
   function share() {
     const s = sheet('share', `<header class="uxh"><div><b>Share</b><small>What do you want to post?</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
@@ -6447,17 +6652,14 @@ const UX = (() => {
     if (window.Locals) Locals.setLocalMode(who() === 'local', true);
     sync(); setInterval(sync, 4000);
     setInterval(() => { const v = document.body.dataset.view; if (!document.hidden && v === 'today') today($('#sv-today')); }, 60e3);
-    if (store.get('who', null) == null && !store.get('whoSkip', false)) { // invited family skip this: they get their own welcome
-      const ask = () => { if (!$('#uxsheet') || $('#uxsheet').hidden) askWho(false); };
-      const t = setInterval(() => { if (document.body.classList.contains('sl-revealed') || window.__noIntro || $('#loader') && $('#loader').classList.contains('done')) { clearInterval(t); setTimeout(ask, window.__noIntro ? 600 : 2600); } }, 400);
-    }
+    // the first-visit question is a card at the top of the Feed now (social.js glance), so nothing pops up over what people came to read
   }
   function ready() { return window.__smokies && window.__smokies.map && window.Live && Live.setOn && window.Social && Social.S && $('#tabbar') && window.Locals && Locals.section && $('#lhub'); }
   const wait = setInterval(() => { if (ready()) { clearInterval(wait); try { build(); } catch (e) { console.error('[ux]', e); } } }, 300);
 
   return {
     render(v, el) { if (v === 'today') today(el); else if (v === 'more') more(el); },
-    share, openShow, closeSheet, preset, setLayer, askWho, askHome,
+    share, openShow, closeSheet, preset, setLayer, askWho, askHome, setWho,
     notify: onPane, // the Profile page's Notifications row opens the same sheet as More's
   };
 })();

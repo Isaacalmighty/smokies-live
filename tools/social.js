@@ -172,7 +172,7 @@ const Social = (() => {
     },
   };
   function needSignIn(why, after) {
-    sheet(`<h4>Join Smokies Live</h4><p class="fine" style="text-align:center;margin:0 0 14px">${esc(why)}</p><div class="es"></div>`, sh => emailSteps(sh.querySelector('.es'), { onDone: () => { closeSheet(); if (after) after(); } }));
+    sheet(`<button class="sx" data-x aria-label="Close">${svg('close')}</button><div class="joinhd">${window.Brand ? Brand.mark(52) : ''}<h4>Join Smokies Live</h4><p>${esc(why)}</p><ul><li><span>📸</span>Share photos and road reports</li><li><span>👪</span>A private group just for family</li><li><span>💬</span>Message friends and neighbors</li></ul></div><div class="es"></div>`, sh => emailSteps(sh.querySelector('.es'), { onDone: () => { closeSheet(); if (after) after(); } }));
   }
   function mailApp(email) { // a button that opens their email, so nobody has to go hunting for it
     const d = (String(email).split('@')[1] || '').toLowerCase();
@@ -260,8 +260,49 @@ const Social = (() => {
     const h = Live.here(), all = Live.area() === 'all';
     return `<div class="areabar${all ? ' wide' : ''}">${svg(all ? 'globe' : 'pin', 'sm')}<span><b>${all ? 'Whole Smokies area' : 'News and alerts for ' + esc(h.n)}</b><small>${all ? 'Showing every town' : h.live ? 'Using where you are right now' : 'Your town. Turn on location to follow you.'}</small></span><button data-area>Change</button></div>`;
   }
+  // "Right now": the first thing on the Feed is useful before anyone signs up (weather, heads up, Parkway, sunrise)
+  const needWho = () => { try { return localStorage.getItem('sl-who') == null && !localStorage.getItem('sl-whoSkip'); } catch (e) { return false; } };
+  function glanceBits() {
+    const L = Live.st, w = L.wx, pills = [];
+    const alerts = (L.alerts || []).filter(alertHere), fires = (L.fires || []).length, closed = (L.traffic.incidents || []).filter(n => /clos/i.test(n.title + ' ' + (n.desc || ''))).length;
+    if (alerts.length) pills.push(`<button class="glp hot" data-gl="today">⚠️ ${esc(alerts[0].event)}${alerts.length > 1 ? ` +${alerts.length - 1}` : ''}</button>`);
+    else if (fires) pills.push(`<button class="glp hot" data-gl="today">🔥 ${fires} fire${fires > 1 ? 's' : ''} spotted</button>`);
+    const Lo = window.Locals && Locals.S, ck = Lo && Lo.flow && Lo.flow.clock && Lo.flow.clock.sg && Lo.flow.clock.sg[0];
+    if (ck) pills.push(`<button class="glp${ck.delay >= 10 ? ' slow' : ''}" data-gl="today">🚗 Parkway ${ck.min} min${ck.delay > 0 ? ` <i>+${ck.delay}</i>` : ''}</button>`);
+    else if (closed) pills.push(`<button class="glp" data-gl="today">🚧 ${closed} road${closed > 1 ? 's' : ''} closed</button>`);
+    const f = Lo && Lo.fog && Lo.fog[0];
+    if (f && f.sunrise) { const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); const hh = +f.sunrise.slice(11, 13), t = `${hh % 12 || 12}:${f.sunrise.slice(14, 16)} ${hh < 12 ? 'AM' : 'PM'}`; pills.push(`<button class="glp" data-gl="today">🌄 ${f.day === today ? 'Sunrise' : 'Tomorrow'} ${t} · ${f.socked ? 'socked in' : f.sea >= 0.3 ? 'sea of clouds' : f.p >= 0.45 ? 'valley fog' : 'clear valleys'}</button>`); }
+    let wx = '<span class="glt wait"><i></i><i></i></span>';
+    if (w && w.current && w.daily) { const c = w.current, d = w.daily; wx = `${Live.icon(c.weather_code, c.is_day).replace('id="wxIcon"', 'width="44" height="44"')}<span class="glt"><b>${Math.round(c.temperature_2m)}°</b><span><em>${esc(Live.WMO[c.weather_code] || 'Now')}</em><small>High ${Math.round(d.temperature_2m_max[0])}° · Low ${Math.round(d.temperature_2m_min[0])}°</small></span></span>`; }
+    return { wx, pills: pills.join(''), done: !!(w && w.current) && pills.length >= 2 };
+  }
+  function glance() {
+    if (!Live.here || S.scope !== 'public' || S.filter !== 'all') return '';
+    const h = Live.here(), all = Live.area() === 'all', b = glanceBits();
+    return `<section class="glance" aria-label="Right now">
+      <div class="gltop"><button class="glwx" data-gl="today" aria-label="Today's weather and your day">${b.wx}</button><button class="gltown" data-area aria-label="Change whose news and alerts you see">${svg(all ? 'globe' : 'pin', 'sm')}<span>${esc(all ? 'All towns' : h.n)}</span><i class="car">▾</i></button></div>
+      <div class="glpills">${b.pills}</div>
+      <button class="glmore" data-gl="today">Your day in the Smokies<i>›</i></button>
+    </section>${needWho() ? `<section class="glwho"><b>What brings you to the Smokies?</b><small>We'll put what matters to you first. Change it any time.</small><div>${[['visitor', '🧳', 'Visiting'], ['local', '🏡', 'I live here'], ['explorer', '🥾', 'Exploring']].map(([k, e, n]) => `<button data-who="${k}"><span>${e}</span>${n}</button>`).join('')}</div></section>` : ''}`;
+  }
+  function glanceWire(f) {
+    f.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { bump(b); setView('today'); });
+    f.querySelectorAll('.glwho [data-who]').forEach(b => b.onclick = () => {
+      bump(b); const k = b.dataset.who; try { localStorage.setItem('sl-who', JSON.stringify(k)); } catch (e) { }
+      if (window.UX && UX.setWho) UX.setWho(k); else if (window.Locals) Locals.setLocalMode(k === 'local', true);
+      const card = b.closest('.glwho'); card.classList.add('done'); setTimeout(() => { card.remove(); if (window.UX && UX.askHome) UX.askHome(true); }, 320);
+    });
+  }
+  function glanceTick() { // weather, the Parkway clock and the fog forecast arrive at different times: fill them in place
+    const g = $('#feed .glance'); if (!g) return; const b = glanceBits();
+    const wx = g.querySelector('.glwx'), p = g.querySelector('.glpills');
+    if (wx.dataset.h !== b.wx) { wx.innerHTML = b.wx; wx.dataset.h = b.wx; }
+    if (p.dataset.h !== b.pills) { p.innerHTML = b.pills; p.dataset.h = b.pills; p.querySelectorAll('[data-gl]').forEach(x => x.onclick = () => { bump(x); setView('today'); }); }
+    return b.done;
+  }
+  { let n = 0; const t = setInterval(() => { if (++n > 60) return clearInterval(t); if (S.view === 'feed' && glanceTick()) n = Math.max(n, 50); }, 2000); }
   function areaMenu(btn) {
-    const bar = btn.closest('.areabar'); let m = bar.nextElementSibling;
+    const bar = btn.closest('.areabar,.glance'); let m = bar.nextElementSibling;
     if (m && m.classList.contains('areamenu')) { m.remove(); return; }
     const h = Live.here(), all = Live.area() === 'all';
     bar.insertAdjacentHTML('afterend', `<div class="areamenu"><button data-am="near" aria-pressed="${!all}">${svg('pin', 'sm')}<span><b>Just around me</b><small>Alerts for my spot, news from ${esc(h.n)} and close by</small></span></button>${h.live ? '' : `<button data-am="gps">${svg('locate', 'sm')}<span><b>Use where I am right now</b><small>Follows you as you drive</small></span></button>`}${window.UX && UX.askHome ? `<button data-am="town">${svg('home', 'sm')}<span><b>Pick my town</b><small>Now: ${esc((Live.home() || {}).n || h.n)}</small></span></button>` : ''}<button data-am="all" aria-pressed="${all}">${svg('globe', 'sm')}<span><b>Whole Smokies area</b><small>Every town's news and alerts</small></span></button></div>`);
@@ -773,7 +814,7 @@ const Social = (() => {
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
-    if (!Cloud.on || Cloud.groupsOff) { el.hidden = true; return; }
+    if (!Cloud.on || Cloud.groupsOff || (!signedIn() && !S.groups.length)) { el.hidden = true; return; } // visitors see groups once they've joined
     el.hidden = false;
     const tab = (id, emo, name, c) => `<button data-scope="${id}" aria-selected="${S.scope === id}" style="--c:${c}"><span class="ge">${emo}</span><b>${esc(name)}</b>${id !== 'public' && !isPub(groupOf(id)) ? svg('lock', 'xs') : ''}</button>`;
     el.innerHTML = tab('public', svg('globe', 'sm'), 'Smokies', '#3f6f8f') + S.groups.map(g => tab(g.id, esc(g.emoji), g.name, g.color)).join('') + `<button data-scope="new" class="gnew"><span class="ge">+</span><b>${S.groups.length ? 'Group' : 'Start a family group'}</b></button>`;
@@ -850,7 +891,7 @@ const Social = (() => {
       setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 240);
     },
   };
-  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = areaBar(); if (!f || !ab || f.querySelector('.areabar')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); }
+  function renderFeed() { drawFeed(); if (window.Reels && S.filter === 'all' && S.scope === 'public') Reels.rail($('#feed')); const f = $('#feed'), ab = glance() || areaBar(); if (!f || !ab || f.querySelector('.areabar,.glance')) return; f.insertAdjacentHTML('afterbegin', ab); f.querySelector('[data-area]').onclick = e => areaMenu(e.currentTarget); glanceWire(f); glanceTick(); }
   function drawFeed() { renderScopes(); const g = S.scope !== 'public' && S.groups.find(x => x.id === S.scope); document.body.classList.toggle('ingroup', !!g); if (g) return renderGroupFeed(g);
     if (window.ForYou && S.filter === 'all') ForYou.load();
     buildStories(); renderStories(); const all = feedItems(); fiCache = all; fiAt = Date.now(); renderChips(all); const f = $('#feed');
@@ -896,6 +937,7 @@ const Social = (() => {
     const p = el.querySelector('[data-p]'); if (p) p.onclick = editProfile;
     el.querySelector('[data-rep]').onclick = () => openCreate('report');
     el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
+    if (window.Desk) Desk.side(el); // big screens: weather, heads up, map, trending, coming up
   }
   function onFeedClick(e, cache) {
     if (!cache && onNewsClick(e)) return;
@@ -1661,7 +1703,7 @@ const Social = (() => {
       v.innerHTML = `<video class="sc-live" playsinline muted autoplay></video>
         <header><button class="ib" data-x aria-label="Close">${svg('close')}</button><b>${esc(chatName(t))}</b><button class="ib" data-flip aria-label="Flip camera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button></header>
         <div class="sc-bar"><button class="ib sc-gal" data-gal aria-label="Pick from your photos">${svg('grid')}</button><button class="sc-shut" aria-label="Tap for a photo, hold for a video"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button><span class="sc-sp"></span></div>
-        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" hidden>`;
+        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" data-nopick hidden>`;
       const [fCap, fGal] = v.querySelectorAll('input[type=file]');
       v.querySelector('[data-x]').onclick = () => this.close();
       v.querySelector('[data-gal]').onclick = () => { fGal.value = ''; fGal.click(); };
@@ -1918,15 +1960,16 @@ const Social = (() => {
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
-    L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `posted <b>${esc(n.title)}</b>`, k: 'news', i, img: n.img }));
+    L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `<b>${esc(outletName(n.source))}</b> posted “${esc(n.title)}”`, k: 'news', i, img: n.img }));
     Object.keys(S.likes).length && rows.push({ t: new Date(Math.max(...Object.values(S.likes))).toISOString(), a: meAcct(), html: `You liked ${Object.keys(S.likes).length} post${Object.keys(S.likes).length > 1 ? 's' : ''}` });
     rows.sort((x, y) => new Date(y.t || 0) - new Date(x.t || 0));
     const newer = rows.filter(r => new Date(r.t || 0) > since), older = rows.filter(r => !(new Date(r.t || 0) > since));
     const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.uid ? `data-uid="${r.uid}"` : r.ev ? `data-ev="${esc(r.ev)}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
-    $('#sv-activity').innerHTML = `<header class="top"><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
+    $('#sv-activity').innerHTML = `<header class="top"><button class="ib backb" data-back aria-label="Back to the feed">${svg('back')}</button><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
     $('#sv-activity').querySelectorAll('.arow[data-k]').forEach(b => b.onclick = () => { setView('map'); Live.focus(b.dataset.k, +b.dataset.i); });
     $('#sv-activity').querySelectorAll('.arow[data-fid]').forEach(b => b.onclick = () => openPost(b.dataset.fid));
     $('#sv-activity').querySelectorAll('.arow[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+    { const bk = $('#sv-activity [data-back]'); if (bk) bk.onclick = () => setView('feed'); }
     $('#sv-activity').querySelectorAll('.arow[data-ev]').forEach(b => b.onclick = () => { location.hash = '#event=' + encodeURIComponent(b.dataset.ev); });
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
@@ -1937,10 +1980,11 @@ const Social = (() => {
   function renderProfile() {
     const me = meAcct();
     const L = signedIn() ? S.remote.filter(r => r.user_id === Cloud.user.id && (!r.repost_of || r.caption || S.orig[r.repost_of])).map(r => { const o = r.repost_of && !r.caption ? S.orig[r.repost_of] : null, x = o || r; return { id: 's' + x.id, rp: !!r.repost_of, img: imgOf(x.image_url), vid: !!x.video_url, caption: x.caption, place: x.lng != null ? { name: x.place_name, lng: x.lng, lat: x.lat } : null }; }).concat(S.posts) : S.posts;
-    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
-      <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
+    const out = Cloud.on && !signedIn();
+    $('#sv-profile').innerHTML = `<header class="top"><b class="title">${out ? 'Profile' : esc(me.h)}</b><button class="ib morebtn" data-v="more" aria-label="More">${svg('menu')}</button></header>
+      ${out ? `<div class="pjoin">${window.Brand ? Brand.mark(60) : ''}<h2>Make Smokies Live yours</h2><p>Join free to post photos, keep a private family group, message friends and collect a stamp at every trail you visit.</p><button class="btn primary pjgo" data-in>Join or sign in</button><small>No password. Just your email.</small></div>` : `<div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}${signedIn() ? `<div class="grow-badges" data-grow-badges="${Cloud.user.id}" hidden></div>` : ''}</div>
-      <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
+      <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>`}
       ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${isPub(g) ? 'Public' : g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button>${window.Groups ? '<button data-pgroups class="gnew"><span class="ge">🥾</span><b>Find groups</b><small>Hiking, fishing…</small></button>' : ''}</div></div>` : ''}
       ${settingsRows()}
       ${installRow()}
@@ -1948,7 +1992,7 @@ const Social = (() => {
       <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.rp ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
     const v = $('#sv-profile');
     const q = k => v.querySelector(k);
-    if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; q('[data-new]').onclick = openCreate;
+    if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; if (q('[data-new]')) q('[data-new]').onclick = openCreate;
     if (q('[data-in]')) q('[data-in]').onclick = () => needSignIn('Post photos, like and comment with everyone in the Smokies.');
     if (q('[data-install]')) q('[data-install]').onclick = install;
     v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -2260,5 +2304,5 @@ const Social = (() => {
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
   return { sheet, closeSheet, openSignIn: needSignIn, init, S, setScope, openGroups, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
-    kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
+    kit: { feedItems: () => feedCache, S, privGroups, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
 })();
