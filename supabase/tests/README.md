@@ -80,3 +80,10 @@ Safety locks (update 30), after every update above (the stub's accounts are 30 d
     psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql
 
 Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.
+
+Photo check (update 31), after every update above:
+
+    psql -d t -f photo_check_test.sql
+
+Expected: every line starts with "ok" (the permission and policy errors it prints are the checks working). People can't read or feed the checker; a blocked file comes back to be deleted, its post is hidden, profile photo cleared and chat photo taken out; moderators get one note per person with the count; files swapped after their check are checked again; 3 catches in 30 days pause that person's uploads until a moderator presses Dismiss; the phone check tells moderators at the 3rd stop in a day; the database only starts GitHub when something new is waiting, at most every 90 seconds.
+The server script itself: `python3 scripts/photo_check.py --local photo.jpg clip.mp4` prints what it thinks of local files (needs `pip install nudenet==3.4.2` and ffmpeg).
