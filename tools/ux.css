@@ -209,3 +209,6 @@ body.ux .lmk-in>span{border-width:2.5px;box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 
 .uxback{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-8px;border:0;border-radius:50%;background:none;color:var(--ink);font:400 34px/1 var(--font-body);cursor:pointer;transition:transform .3s var(--ease-out),background .2s}
 .uxback:active{transform:scale(.88)}.uxback:hover{background:rgba(255,255,255,.06)}
 @media (min-width:761px){.uxback{display:none}}
+/* over the Feed, Today or Profile a see-through sheet lets the page text show through: make it solid there (the map keeps its glass) */
+body:not([data-view="map"]) #uxsheet{background:#111814}
+body:not([data-view="map"]) #uxscrim{background:rgba(0,0,0,.6)}
