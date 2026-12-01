@@ -36,7 +36,7 @@ set role authenticated;
 set request.jwt.claim.sub = :'nb';
 insert into public.posts (repost_of) values (:'fo');                                  -- error: friends-only
 insert into public.posts (repost_of) values (:'grp');                                 -- error: family group
-insert into public.posts (repost_of, image_url, lng, lat, group_id) values (:'pub', 'https://x/y.jpg', -83, 35, null);
+insert into public.posts (repost_of, lng, lat, place_name, group_id) values (:'pub', -83, 35, 'Somewhere', null);
 select 'repost keeps no photo or place (want t)', image_url is null and lng is null from public.posts where user_id = :'nb' and repost_of = :'pub';
 insert into public.posts (repost_of) values (:'pub');                                 -- error: already reposted
 insert into public.posts (repost_of, caption) values (:'pub', 'Worth the drive! #bears');

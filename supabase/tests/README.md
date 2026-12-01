@@ -70,3 +70,8 @@ Reposts, replies, hashtags, mentions and trending (update 22), after the update 
     psql -d t -f ../22_reposts_1.sql -f ../22_reposts_2.sql -f ../22_reposts_3.sql -f reposts_test.sql
 
 Expected: every line marked "(want ...)" shows that value. Only posts shared with everyone can be reposted (not friends-only, family group, or posts by someone who blocked you); a repost keeps no photo, place or group of its own and can't be pointed elsewhere; one plain repost each; hashtags come from the words; private hashtags never show in search or trending; one person posting a tag many times doesn't make it trend; a reply to a reply joins the same thread; mentions reach only people who can see the post, never blocked people, and at most 5 per post; making a post friends-only removes plain reposts of it.
+Safety locks (update 30), after every update above (the stub's accounts are 30 days old unless a test says otherwise):
+
+    psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql
+
+Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.
