@@ -182,7 +182,7 @@ async function db(path: string, init: RequestInit = {}) {
 // People's ordinary posts, group posts, memories, board posts and events are never touched.
 // Alerts (road, weather and fire reports, outages) leave the system once they are a day old, unless
 // someone said "still there" in the last day; a neighbor can always report it again.
-const KEEP_DAYS: [RegExp, number][] = [[/^R:(lostpet|foundpet)$/, 21], [/^R:/, 1], [/^O:/, 1], [/^[WTP]:/, 21]];
+const KEEP_DAYS: [RegExp, number][] = [[/^R:(lostpet|foundpet)$/, 14], [/^R:/, 1], [/^O:/, 1], [/^[WTP]:/, 14]]; // sightings and pets: 2 weeks (the database clean-up in 50_owner_2.sql does the same)
 async function tidy(log: (s: string) => void | number) {
   const since = new Date(Date.now() - 864e5).toISOString();
   const rows = await db(`posts?select=id,user_id,tag,image_url,video_url,created_at&group_id=is.null&created_at=lt.${since}&or=(tag.like.R:*,tag.like.W:*,tag.like.O:*,tag.like.T:*,tag.like.P:*)&order=created_at.asc&limit=300`) as { id: string; user_id: string; tag: string; image_url: string | null; video_url: string | null; created_at: string }[];
