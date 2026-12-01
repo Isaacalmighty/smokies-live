@@ -1,4 +1,4 @@
--- Smokies Live update 32, part 2 of 2: the nudity check for photos and videos.
+-- Smokies Live update 33, part 2 of 2: the nudity check for photos and videos.
 -- Run part 1 first. Paste all of this into Supabase > SQL Editor > New query, then press Run.
 -- Safe to run again. If Supabase shows "Potential issues detected", press "Run without RLS".
 -- It uses the same GitHub key as the feeds (saved in Vault as github_feeds_token) to start the

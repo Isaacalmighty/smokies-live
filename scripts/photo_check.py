@@ -3,7 +3,7 @@
 The app checks every photo and video on the phone before it uploads (guard.js). Someone could skip
 the app and upload straight to Supabase storage, so this looks at every new file on the server too.
 GitHub runs it (.github/workflows/photo-check.yml) within about a minute of an upload, because the
-database starts it (supabase/32_photo_check_2.sql). It uses NudeNet, a free model that finds exposed
+database starts it (supabase/33_photo_check_2.sql). It uses NudeNet, a free model that finds exposed
 private parts, on the photo or on frames spread through a video. A file it catches is deleted, and
 the database hides the post (or profile, chat, check-in or business picture) and tells moderators.
 

@@ -77,7 +77,7 @@ const Reels = (() => {
   function slide(p, i) {
     const k = K(), liked = !!(k.S.likes[p.id] || k.S.serverLikes[p.id]), vm = p.vm || {};
     const who = p.a.h || 'someone';
-    return `<section class="rl-item${tall(vm) ? ' tall' : ' wide'}" data-i="${i}">
+    return `<section class="rl-item${tall(vm) ? ' tall' : ' wide'}" data-i="${i}" data-sid="${esc(p.ref.sid)}">
       ${p.img ? `<img class="rl-bg" src="${esc(p.img)}" alt="" loading="lazy" decoding="async">` : ''}
       <video class="rl-v" data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" playsinline loop preload="none" disablepictureinpicture></video>
       <i class="rl-shade"></i>
