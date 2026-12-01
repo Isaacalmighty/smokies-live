@@ -3814,7 +3814,9 @@ const Social = (() => {
       const { data: lk } = await this.sb.from('likes').select('post_id').eq('user_id', this.user.id);
       S.serverLikes = Object.fromEntries((lk || []).map(r => ['s' + r.post_id, 1]));
     },
-    async loadFeed() { const { data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150); if (!error) { const all = data || []; S.orig = {}; S.remote = all.filter(r => !isStory(r.tag)); S.storyRows = all.filter(r => isStory(r.tag)); } await Promise.all([this.loadVotes(), this.signPhotos(), this.fillOriginals(S.remote), this.loadMyReposts()]); },
+    async loadFeed() { const mine = S.groups.map(g => g.id); let { data, error } = await this.sb.from('post_feed').select('*').or(`and(or(tag.is.null,tag.not.like."S:*"),or(group_id.is.null${mine.length ? `,group_id.in.(${mine.join(',')})` : ''}))`).order('created_at', { ascending: false }).limit(150);
+      if (error) ({ data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150)); // the plain ask, filtered below
+      if (!error) { const all = (data || []).filter(inFeed); S.orig = {}; S.remote = all.filter(r => !isStory(r.tag)); S.storyRows = all.filter(r => isStory(r.tag)); } await Promise.all([this.loadVotes(), this.signPhotos(), this.fillOriginals(S.remote), this.loadMyReposts()]); },
     async fillOriginals(rows) { // reposts point at a post: read those through the same privacy rules (a private or deleted one just doesn't come back)
       rows.forEach(r => { if (!r.repost_of) S.orig[r.id] = r; });
       const need = [...new Set(rows.map(r => r.repost_of).filter(id => id && !S.orig[id]))].slice(0, 100);
@@ -3847,8 +3849,8 @@ const Social = (() => {
       await this.loadMembers();
     },
     async loadMembers() { // everyone in your groups, in one ask: names for tags and the "tag people" picker
-      S.members = {}; if (!S.groups.length) return;
-      const { data } = await this.sb.from('group_members').select('group_id, user_id, profiles(handle, name, avatar_url)').in('group_id', S.groups.map(g => g.id));
+      S.members = {}; const fam = privGroups(); if (!fam.length) return;
+      const { data } = await this.sb.from('group_members').select('group_id, user_id, profiles(handle, name, avatar_url)').in('group_id', fam.map(g => g.id));
       (data || []).forEach(m => { (S.members[m.group_id] = S.members[m.group_id] || []).push({ id: m.user_id, ...authorOf(m.profiles || {}) }); });
     },
     async signPhotos() { // group photos are private: get short-lived links for the ones in view
@@ -3999,6 +4001,9 @@ const Social = (() => {
     return [...out.values()].filter(n => !n.published || +new Date(n.published) > old);
   }
   const imgOf = u => u && u.startsWith('gp:') ? S.signed[u.slice(3)] || '' : u;
+  const isPub = g => !!g && g.visibility === 'public'; // public interest groups (groups.js); family groups stay private
+  const privGroups = () => S.groups.filter(g => !isPub(g));
+  const inFeed = r => !/^S:/.test(r.tag || '') && (!r.group_id || S.groups.some(g => g.id === r.group_id)); // Marketplace listings and groups you're not in stay out of the feed
   const groupOf = id => id ? S.groups.find(g => g.id === id) || { id, name: 'Private group', emoji: '🔒', color: '#555' } : null;
   const whoIn = (gid, uid) => (S.members[gid] || []).find(m => m.id === uid);
   const tagNames = p => (p.tagged || []).map(u => p.group && whoIn(p.group.id, u)).filter(Boolean);
@@ -4040,7 +4045,7 @@ const Social = (() => {
   /* ---------- the feed: your posts plus the live world, newest first ---------- */
   function feedItems() {
     const L = Live.st; const out = [];
-    const had = new Set(); [...S.remote, ...(window.ForYou ? ForYou.rows() : [])].forEach(r => { const x = expandItem(r); if (x && !had.has(x.id)) { had.add(x.id); out.push(x); } }); // newest first, so a fresh repost lifts the post up
+    const had = new Set(); [...S.remote, ...(window.ForYou ? ForYou.rows() : [])].filter(inFeed).forEach(r => { const x = expandItem(r); if (x && !had.has(x.id)) { had.add(x.id); out.push(x); } }); // newest first, so a fresh repost lifts the post up
     S.posts.forEach(p => out.push({ id: 'u' + p.id, kind: 'user', a: meAcct(), t: p.t, img: p.img, text: p.caption, place: p.place, tag: p.tag, mine: true, local: true, ref: p }));
     out.forEach(x => { if (x.kind === 'user' && isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === 'report' && out[i].rs.gone) out.splice(i, 1);
@@ -4249,6 +4254,7 @@ const Social = (() => {
   function buildStories() {
     const L = Live.st; const st = [];
     const gid = S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null;
+    if (gid && isPub(groupOf(gid))) { S.stories = []; return; } // no stories in public groups
     const live = (Cloud.on ? S.storyRows || [] : []).filter(r => Date.now() - new Date(r.created_at) < 864e5 && (!gid || r.group_id === gid)), byU = new Map();
     live.forEach(r => { if (!byU.has(r.user_id)) byU.set(r.user_id, []); byU.get(r.user_id).push(r); });
     const me = Cloud.user && Cloud.user.id;
@@ -4353,7 +4359,7 @@ const Social = (() => {
   function openStoryMaker() {
     if (Cloud.on && !signedIn()) return needSignIn('Sign in to add to your story.', () => openStoryMaker());
     if (!Cloud.on) return showToast('Stories need the internet. Try again when you have signal.');
-    sm = { img: null, video: null, prep: null, text: '', bg: Math.floor(Math.random() * STORY_BG.length), group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null, busy: false };
+    sm = { img: null, video: null, prep: null, text: '', bg: Math.floor(Math.random() * STORY_BG.length), group: S.scope !== 'public' && privGroups().some(g => g.id === S.scope) ? S.scope : null, busy: false };
     let v = $('#storyMake'); if (!v) { v = document.createElement('div'); v.id = 'storyMake'; document.body.appendChild(v); }
     v.hidden = false; v.classList.remove('out'); drawStoryMaker();
   }
@@ -4367,7 +4373,7 @@ const Social = (() => {
       ${words ? `<label class="mkpick"><input type="file" accept="image/*,video/*" hidden>${svg('camera', 'big')}<b>Add a photo or video</b><small>or just write on the colour</small></label>` : ''}
       <footer>
         ${words ? `<div class="mkbg" role="radiogroup" aria-label="Background colour">${STORY_BG.map((b, j) => `<button role="radio" aria-checked="${j === sm.bg}" aria-label="Colour ${j + 1}" data-bg="${j}" style="background:${b}"></button>`).join('')}</div>` : ''}
-        ${S.groups.length ? `<div class="mkto"><small>Who sees it</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...S.groups].map(g => `<button data-mg="${g.id || ''}" class="${(sm.group || null) === g.id ? 'on' : ''}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
+        ${privGroups().length ? `<div class="mkto"><small>Who sees it</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...privGroups()].map(g => `<button data-mg="${g.id || ''}" class="${(sm.group || null) === g.id ? 'on' : ''}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
         <button class="btn primary xl" data-mshare disabled>${avatar(meAcct(), 26)} Share to your story</button>
         <p>Gone in 24 hours. It won't show up in your posts.</p>
       </footer></div>`;
@@ -4480,13 +4486,13 @@ const Social = (() => {
   }
   function renderChips(all) {
     const n = all.filter(x => x.kind === 'report').length;
-    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : k === 'reels' ? svg('play', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('');
+    $('#fchips').innerHTML = FILTERS.filter(([k]) => k !== 'friends' || S.filter === 'friends' || (signedIn() && Friends.list('friends').length)).map(([k, l]) => `<button data-f="${k}" aria-selected="${S.filter === k}">${k === 'near' ? svg('locate', 'sm') + ' ' : k === 'reels' ? svg('play', 'sm') + ' ' : ''}${l}${k === 'report' && n ? ` <i>${n}</i>` : ''}</button>`).join('') + (window.Market ? `<button data-market="" class="fchip-x">🏷️ Marketplace</button>` : '') + (window.Groups ? `<button data-pgroups="" class="fchip-x">${svg('users', 'sm')} Groups</button>` : '');
   }
   function renderScopes() {
     const el = $('#scopes'); if (!el) return;
     if (!Cloud.on || Cloud.groupsOff) { el.hidden = true; return; }
     el.hidden = false;
-    const tab = (id, emo, name, c) => `<button data-scope="${id}" aria-selected="${S.scope === id}" style="--c:${c}"><span class="ge">${emo}</span><b>${esc(name)}</b>${id !== 'public' ? svg('lock', 'xs') : ''}</button>`;
+    const tab = (id, emo, name, c) => `<button data-scope="${id}" aria-selected="${S.scope === id}" style="--c:${c}"><span class="ge">${emo}</span><b>${esc(name)}</b>${id !== 'public' && !isPub(groupOf(id)) ? svg('lock', 'xs') : ''}</button>`;
     el.innerHTML = tab('public', svg('globe', 'sm'), 'Smokies', '#3f6f8f') + S.groups.map(g => tab(g.id, esc(g.emoji), g.name, g.color)).join('') + `<button data-scope="new" class="gnew"><span class="ge">+</span><b>${S.groups.length ? 'Group' : 'Start a family group'}</b></button>`;
   }
   function setScope(id) {
@@ -4500,18 +4506,19 @@ const Social = (() => {
     items.forEach(x => { if (isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     feedCache = items.filter(x => !(x.kind === 'report' && x.rs.gone));
     buildStories(); renderStories(); $('#stories').classList.toggle('gstories', S.stories.length > 0);
-    const n = (S.members[g.id] || []).length, wall = S.wall; Wall.loadFont();
-    $('#feed').innerHTML = `<div class="ghead" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this</span></div>
-      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button><button class="btn" data-g="chat">${svg('comment', 'sm')} Chat</button><button class="btn" data-g="invite">${svg('link', 'sm')} Invite</button><button class="btn" data-g="members">${svg('users', 'sm')} Members</button></div>
-      <div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div></div>` +
-      (!feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo or note for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
+    const pub = isPub(g), n = pub ? (window.Groups && Groups.count(g.id)) || 0 : (S.members[g.id] || []).length, wall = S.wall && !pub; if (!pub) Wall.loadFont();
+    $('#feed').innerHTML = `<div class="ghead${pub ? ' gpub' : ''}" style="--c:${esc(g.color)}"><span class="gbig">${esc(g.emoji)}</span><div><h2>${esc(g.name)}</h2><span>${pub ? `${svg('users', 'xs')} Public group${n ? ` · ${n.toLocaleString()} member${n === 1 ? '' : 's'}` : ''} · anyone can read, members post` : `${svg('lock', 'xs')} Private${n ? ` · ${n} member${n === 1 ? '' : 's'}` : ''} · only members see this`}</span>${pub && g.status === 'pending' ? '<span class="gwait">⏳ Waiting for a moderator\'s OK. Only members see it until then.</span>' : ''}</div>
+      <div class="gacts"><button class="btn primary big" data-g="write">${svg('pen', 'sm')} Write something</button><button class="btn primary big" data-g="post">${svg('camera', 'sm')} Add a photo</button>${pub ? '' : `<button class="btn" data-g="chat">${svg('comment', 'sm')} Chat</button>`}<button class="btn" data-g="invite">${svg(pub ? 'send' : 'link', 'sm')} ${pub ? 'Share' : 'Invite'}</button><button class="btn" data-g="members">${svg('users', 'sm')} ${pub ? 'About' : 'Members'}</button></div>
+      ${pub ? '' : `<div class="gview" role="tablist" data-on="${wall ? 'wall' : 'list'}"><button role="tab" data-w="wall" aria-selected="${wall}">${svg('grid', 'xs')} Wall</button><button role="tab" data-w="list" aria-selected="${!wall}">${svg('comment', 'xs')} Posts</button><i></i></div>`}</div>` +
+      (!feedCache.length && pub ? `<div class="empty"><span class="gbig">${esc(g.emoji)}</span><b>Start the conversation</b><span>Be the first to post in ${esc(g.name)}. Ask a question, share a photo or a tip.</span></div>`
+        : !feedCache.length ? `<div class="wall empty-wall"><div class="pol ghost" style="--r:-3deg;--pc:#d94a3a"><i class="pin"></i><div class="ph">${svg('camera', 'big')}</div><div class="hw"><b>Your first memory</b><span>goes right here</span></div></div><p>Pin the first photo or note for ${esc(g.name)}. Only people in this group will ever see it.</p></div>`
         : wall ? Wall.html(feedCache, g.id) : feedCache.map(card).join(''));
     const f = $('#feed');
     f.querySelector('[data-g="post"]').onclick = () => openCreate('post');
     f.querySelector('[data-g="write"]').onclick = () => openCreate('write');
-    f.querySelector('[data-g="invite"]').onclick = () => showInvite(g);
-    f.querySelector('[data-g="chat"]').onclick = () => openMessages('g:' + g.id);
-    f.querySelector('[data-g="members"]').onclick = () => openMembers(g);
+    f.querySelector('[data-g="invite"]').onclick = () => pub && window.Groups ? Groups.share(g) : showInvite(g);
+    if (!pub) f.querySelector('[data-g="chat"]').onclick = () => openMessages('g:' + g.id);
+    f.querySelector('[data-g="members"]').onclick = () => pub && window.Groups ? Groups.about(g) : openMembers(g);
     f.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w === 'wall'; if (w === S.wall) return; S.wall = w; Store.set('wall', w); renderGroupFeed(g); });
     if (wall) Wall.wire(f);
   }
@@ -4600,7 +4607,7 @@ const Social = (() => {
     el.innerHTML = `<div class="meRow">${avatar(me, 44)}<div><b>${esc(me.h)}</b><span>${esc(me.name)}</span></div><button class="link" data-p>${S.me ? 'Edit' : 'Set up'}</button></div>
       ${L.wx ? `<div class="sideCard"><small>Right now</small><b>${Math.round(L.wx.current.temperature_2m)}° · ${esc(document.getElementById('wxDesc') ? document.getElementById('wxDesc').querySelector('b')?.textContent || '' : '')}</b><span>${L.alerts.filter(alertHere).length ? esc(L.alerts.filter(alertHere)[0].event) : 'No weather alerts for ' + esc(Live.here ? Live.here().n : 'you')}</span></div>` : ''}
       <button class="btn primary sideRep" data-rep>${svg('alert', 'sm')} Report something</button>
-      ${Cloud.on && !Cloud.groupsOff ? `<div class="sideHead">Private groups</div>${S.groups.map(g => `<button class="meRow sm grow" data-scope="${g.id}"><span class="gdot" style="--c:${esc(g.color)}">${esc(g.emoji)}</span><div><b>${esc(g.name)}</b><span>${g.role === 'owner' ? 'You run this group' : 'Member'}</span></div></button>`).join('')}<button class="meRow sm grow" data-scope="new"><span class="gdot">+</span><div><b>Create or join a group</b><span>A private feed for your family</span></div></button>` : ''}
+      ${Cloud.on && !Cloud.groupsOff ? `<div class="sideHead">Groups</div>${S.groups.map(g => `<button class="meRow sm grow" data-scope="${g.id}"><span class="gdot" style="--c:${esc(g.color)}">${esc(g.emoji)}</span><div><b>${esc(g.name)}</b><span>${isPub(g) ? (g.role === 'owner' ? 'Public · you run it' : 'Public group') : g.role === 'owner' ? 'You run this group' : 'Member'}</span></div></button>`).join('')}<button class="meRow sm grow" data-scope="new"><span class="gdot">+</span><div><b>Create or join a group</b><span>A private feed for your family</span></div></button>` : ''}
       <div class="sideHead">Accounts in your feed</div>${[...new Set([...L.news.map(n => n.source), ...L.events.map(e => e.source)])].slice(0, 6).map(s => { const a = acct(s); return `<div class="meRow sm">${avatar(a, 32)}<div><b>${esc(a.h)}</b><span>${esc(s)}</span></div></div>`; }).join('')}
       <p class="fine">Smokies Live · open data from NWS, USGS, NASA, the National Park Service and local newsrooms.</p>`;
     const p = el.querySelector('[data-p]'); if (p) p.onclick = editProfile;
@@ -4784,7 +4791,7 @@ const Social = (() => {
     v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + (W ? `<div class="fields wfirst">${box}</div>` : '') + photo +
       `<div class="fields">${W ? '' : box}
       ${R || ((Easy.on || W) && draft.group) ? '' : `<div class="tags">${TAGS.map(t => `<button data-t="${t}" class="${draft.tag === t ? 'on' : ''}">${t}</button>`).join('')}</div>`}
-      ${Cloud.on && (S.groups.length || (signedIn() && !Friends.off && !R)) ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...(R || Friends.off || !signedIn() ? [] : [{ id: 'friends', emoji: '👥', name: 'Friends', color: '#8a6fc4' }]), ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(g.id === 'friends' ? draft.friends : !draft.friends && (draft.group || null) === g.id) ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
+      ${Cloud.on && (S.groups.length || (signedIn() && !Friends.off && !R)) ? `<div class="shareto"><small>Share with</small><div>${[{ id: null, emoji: '', name: 'Everyone', color: '#3f6f8f' }, ...(R || Friends.off || !signedIn() ? [] : [{ id: 'friends', emoji: '👥', name: 'Friends', color: '#8a6fc4' }]), ...S.groups].map(g => `<button data-gid="${g.id || ''}" class="${(g.id === 'friends' ? draft.friends : !draft.friends && (draft.group || null) === g.id) ? 'on' : ''}" style="--c:${esc(g.color)}">${g.id ? esc(g.emoji) + ' ' : svg('globe', 'xs')}${esc(g.name)}${g.id && !isPub(g) ? svg('lock', 'xs') : ''}</button>`).join('')}</div></div>` : ''}
       ${!R && draft.group ? tagRow() : ''}
       <button class="where${draft.placeSet ? ' set' : ''}" data-where>${svg('pin')}<div><b id="crPlace">${esc(draft.place.name)}</b><small>${R ? 'Where is it? Tap to search or move the pin.' : 'Tap to search for a place or set it on the map'}</small></div><span class="link" data-gps>${svg('locate', 'sm')} Here</span></button>
       <button class="btn primary xl cshare" data-share2 disabled>Share</button>
@@ -4807,7 +4814,7 @@ const Social = (() => {
     v.querySelector('textarea').oninput = e => { draft.caption = e.target.value; ready(); };
     if (window.Buzz && Cloud.on && draft.mode !== 'report') Buzz.suggest(v.querySelector('textarea'), draft.group);
     v.querySelectorAll('.tags button').forEach(b => b.onclick = () => { draft.tag = draft.tag === b.dataset.t ? null : b.dataset.t; v.querySelectorAll('.tags button').forEach(x => x.classList.toggle('on', x.dataset.t === draft.tag)); });
-    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; else if (el && draft.friends) el.textContent = 'Only you and your friends can see this post. It stays off the public map and feed for everyone else.'; };
+    const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = isPub(groupOf(draft.group)) ? `Posted in ${groupOf(draft.group).name}, a public group: anyone can read it, members can comment.` : `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; else if (el && draft.friends) el.textContent = 'Only you and your friends can see this post. It stays off the public map and feed for everyone else.'; };
     v.querySelectorAll('.shareto button').forEach(b => b.onclick = () => { const was = draft.group, id = b.dataset.gid || null; draft.friends = id === 'friends'; draft.group = draft.friends ? null : id; if (draft.group !== was) draft.tagged = []; bump(b); drawCreate(); });
     v.querySelectorAll('.tagwho [data-tu]').forEach(b => b.onclick = () => { const u = b.dataset.tu, i = draft.tagged.indexOf(u); if (i < 0) draft.tagged.push(u); else draft.tagged.splice(i, 1); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); bump(b); const c = v.querySelector('.tagwho small em'); if (c) c.textContent = draft.tagged.length ? `${draft.tagged.length} tagged` : ''; });
     fine();
@@ -5003,9 +5010,10 @@ const Social = (() => {
       try {
         const id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36);
         const gid = draft.group || null, fo = !gid && !!draft.friends && draft.mode !== 'report';
-        const image_url = draft.img ? (gid ? await Cloud.uploadGroup(draft.img, gid, id) : await Cloud.upload(draft.img, id)) : null;
+        const pgid = gid && !isPub(groupOf(gid)) ? gid : null; // family groups keep private photos; public groups use your public folder
+        const image_url = draft.img ? (pgid ? await Cloud.uploadGroup(draft.img, pgid, id) : await Cloud.upload(draft.img, id)) : null;
         if (draft.video) b.textContent = 'Uploading video…';
-        const video_url = draft.video ? await Cloud.uploadVideo(draft.video.blob, gid, id).catch(e => { Cloud.dropFiles([image_url]); throw e; }) : null;
+        const video_url = draft.video ? await Cloud.uploadVideo(draft.video.blob, pgid, id).catch(e => { Cloud.dropFiles([image_url]); throw e; }) : null;
         const row = { caption: draft.caption.trim().slice(0, 800), tag: postTag(), image_url, place_name: draft.place.name.slice(0, 120), lng: draft.place.lng, lat: draft.place.lat };
         if (gid) row.group_id = gid;
         if (fo) row.friends_only = true;
@@ -5075,7 +5083,7 @@ const Social = (() => {
       this.off = false; this.notes = n.data || [];
       this.threads = (t.data || []).map(x => { const mine = x.a === me; return { ...x, kind: 'dm', other: (mine ? x.pb : x.pa) || {}, unread: !!x.last_from && x.last_from !== me && new Date(x.last_at) > new Date(mine ? x.a_read : x.b_read) }; });
       this.gOff = !!g.error; // group chats wait for update 17
-      this.gchats = (g.data || []).filter(r => r.groups).map(r => ({ ...r.groups, kind: 'g', g: r.groups, last_at: r.groups.last_at || r.groups.created_at, unread: !!r.groups.last_from && r.groups.last_from !== me && new Date(r.groups.last_at) > new Date(r.chat_read) }));
+      this.gchats = (g.data || []).filter(r => r.groups && !isPub(S.groups.find(x => x.id === r.groups.id))).map(r => ({ ...r.groups, kind: 'g', g: r.groups, last_at: r.groups.last_at || r.groups.created_at, unread: !!r.groups.last_from && r.groups.last_from !== me && new Date(r.groups.last_at) > new Date(r.chat_read) }));
       this.badge();
     },
     chats() { return [...this.threads, ...this.gchats].sort((a, b) => new Date(b.last_at || 0) - new Date(a.last_at || 0)); },
@@ -5584,7 +5592,7 @@ const Social = (() => {
     ]);
     if (People.uid !== uid) return; // they went somewhere else meanwhile
     const p = pr.data; if (!p) { v.querySelector('.ubody').innerHTML = `<div class="dmempty">${svg('user', 'big')}<b>This account isn't here anymore</b></div>`; return; }
-    People.p = p; People.n = cnt.error ? null : cnt.data; People.posts = (posts.data || []).filter(r => !isReport(r.tag) || !rstate(remoteItem(r)).gone);
+    People.p = p; People.n = cnt.error ? null : cnt.data; People.posts = (posts.data || []).filter(r => (!isReport(r.tag) || !rstate(remoteItem(r)).gone) && !/^S:/.test(r.tag || '')); // listings live in the Marketplace
     await Cloud.fillOriginals(People.posts); if (People.uid !== uid) return;
     drawUser();
   }
@@ -5649,7 +5657,7 @@ const Social = (() => {
       <div class="prof">${avatar(me, 86)}<div class="nums"><div><b>${L.length}</b><span>posts</span></div>${signedIn() && !Friends.off ? `<button class="numb" data-friends><b>${Friends.list('friends').length}</b><span>friends</span></button>` : `<div><b>${Object.keys(S.likes).length}</b><span>liked</span></div>`}<div><b>${Object.keys(S.saved).length}</b><span>saved</span></div></div></div>
       <div class="bio"><b>${esc(me.name)}</b>${S.me && S.me.bio ? `<p>${esc(S.me.bio)}</p>` : ''}</div>
       <div class="prow">${Cloud.on && !signedIn() ? '<button class="btn primary" data-in>Sign in or join</button>' : `<button class="btn" data-edit>${S.me && !S.me.placeholder ? 'Edit profile' : 'Set up your profile'}</button>`}<button class="btn" data-new>New post</button>${signedIn() ? '<button class="btn" data-out>Sign out</button>' : ''}</div>
-      ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button></div></div>` : ''}
+      ${Cloud.on && !Cloud.groupsOff ? `<div class="pgroups"><div class="sideHead">Your groups</div><div>${S.groups.map(g => `<button data-scope="${g.id}" style="--c:${esc(g.color)}"><span class="ge">${esc(g.emoji)}</span><b>${esc(g.name)}</b><small>${isPub(g) ? 'Public' : g.role === 'owner' ? 'Owner' : 'Member'}</small></button>`).join('')}<button data-scope="new" class="gnew"><span class="ge">+</span><b>New or join</b><small>Family, friends</small></button>${window.Groups ? '<button data-pgroups class="gnew"><span class="ge">🥾</span><b>Find groups</b><small>Hiking, fishing…</small></button>' : ''}</div></div>` : ''}
       ${settingsRows()}
       ${installRow()}
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>
@@ -5711,8 +5719,9 @@ const Social = (() => {
   }
   function openGroups() {
     if (!needGroups()) return;
-    sheet(`<div class="gintro"><span>🏡</span><h4>Private groups</h4><p class="fine">A feed just for your family or friends. Only people you invite can see what's posted, and it never shows up for anyone else.</p></div>
-      <div class="menu"><button data-m="create">${svg('plus', 'sm')} Create a group</button><button data-m="join">${svg('link', 'sm')} Join with a code</button><button data-x>Cancel</button></div>`, s => {
+    sheet(`<div class="gintro"><span>🏡</span><h4>Groups</h4><p class="fine">A private group is a feed just for your family or friends: only people you invite see it. Public groups are for things you're into, like hiking, fishing or yard sales.</p></div>
+      <div class="menu"><button data-m="create">${svg('plus', 'sm')} Create a private family group</button><button data-m="join">${svg('link', 'sm')} Join with a code</button>${window.Groups ? `<button data-m="find">${svg('users', 'sm')} Find public groups</button>` : ''}<button data-x>Cancel</button></div>`, s => {
+      const fd = s.querySelector('[data-m="find"]'); if (fd) fd.onclick = () => { closeSheet(); setTimeout(() => Groups.open(), 280); };
       s.querySelector('[data-m="create"]').onclick = () => { closeSheet(); setTimeout(createGroup, 280); };
       s.querySelector('[data-m="join"]').onclick = () => { closeSheet(); setTimeout(() => joinGroup(), 280); };
     });
@@ -5966,7 +5975,7 @@ const Social = (() => {
     }
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
-  return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
+  return { sheet, closeSheet, openSignIn: needSignIn, init, S, setScope, openGroups, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
     kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf } };
 })();
 /* SOCIAL-END */
@@ -5995,6 +6004,9 @@ bootFeed();
 <script src="trending.js?v=2" defer></script>
 <link rel="stylesheet" href="foryou.css?v=1">
 <script src="foryou.js?v=1" defer></script>
+<link rel="stylesheet" href="market.css?v=1">
+<script src="groups.js?v=1" defer></script>
+<script src="market.js?v=1" defer></script>
 <script>
 /* UX-BEGIN */
 /* ---------- UX: one calm shell over the map ----------
@@ -6137,6 +6149,7 @@ const UX = (() => {
     ['🐾', 'Lost or found pet', 'People nearby get an alert', () => Locals.compose('P')],
     ['⚡', 'Power outage', 'Let neighbors know', () => Locals.compose('O')],
     ['🎪', 'Local event', 'Games, church, community events', () => Locals.compose('E')],
+    ['🏷️', 'Sell or give away', 'Marketplace: sell, give away, or ask for something', () => window.Market ? Market.sell() : Social.openCreate('post')],
     ['🏪', 'Business deal', 'Your page, today\'s special, a deal, live music', () => window.Biz ? Biz.share() : Locals.compose('B')],
     ['🕰️', 'Old photo or story', 'Pin a memory where it happened', () => Locals.compose('M')],
   ];
@@ -6239,12 +6252,13 @@ const UX = (() => {
     if (window.Biz) try { return Biz.todayHTML(); } catch (e) { console.warn('[ux] biz', e); }
     return `<div class="uxsponsor"><span class="tag">Featured</span><b>Your restaurant or shop here</b><small>Local businesses will be able to feature a deal or tonight's special right here. Own one?</small><button class="uxlink" data-hub="board">Post to the local board for free ›</button></div>`;
   }
+  function market() { if (window.Market) try { return Market.todayHTML(); } catch (e) { console.warn('[ux] market', e); } return ''; }
   function chips(list) { return `<div class="uxchips">${list.map(([tab, ic, l]) => `<button data-hub="${tab}">${ic} ${esc(l)}</button>`).join('')}</div>`; }
   function today(el) {
     const w = who(), date = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
     const parts = {
       visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('Getting around', 'roads', roads(), 'Roads'), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), sponsor()],
-      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), sponsor()],
+      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), market(), sponsor()],
       explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
     }[w];
     el.innerHTML = `<header class="uxtop"><div><small>${esc(date)}</small><b>${greet()}${w === 'local' ? ', neighbor' : ''}.</b></div><div class="uxchipsr"><button class="uxwho" data-home aria-label="Change your town">📍 ${esc(home().n)} ▾</button><button class="uxwho" data-who aria-label="Change who this is for">${WHO.find(x => x[0] === w)[1]} ${esc(WHO.find(x => x[0] === w)[2])} ▾</button></div></header>
@@ -6264,6 +6278,7 @@ const UX = (() => {
     el.innerHTML = `<header class="uxtop uxtopback"><button class="uxback" data-v="feed" aria-label="Back to the feed">‹</button><div><b>More</b></div></header><div class="uxbody">
       <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-notify style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><i>›</i></button>` : ''}</div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}${item('data-friends', '🤝', 'Friends', 'Find people, friend requests')}</div>
+      <div class="uxsec"><div class="uxeyebrow">Community</div>${item('data-market=""', '🏷️', 'Marketplace', 'Buy, sell and give away with neighbors')}${item('data-pgroups=""', '🥾', 'Groups', 'Hiking, fishing, yard sales, church and more')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-biz=""', '🏪', 'Local businesses', 'Pages, deals, specials, live music')}${item('data-hub="events"', '🗓️', 'Events calendar', 'What\'s on, and who\'s going')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>
