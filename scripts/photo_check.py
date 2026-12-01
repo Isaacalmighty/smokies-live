@@ -12,7 +12,7 @@ This repository is public and so are its GitHub logs: never print file names, pe
   python3 scripts/photo_check.py              check new uploads (needs SUPABASE_SECRET_KEY)
   python3 scripts/photo_check.py --local a.jpg b.mp4   just print what it thinks of local files
 """
-import json, os, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 URL = os.environ.get('SUPABASE_URL', 'https://uamuqhkpbszogmdusfqr.supabase.co').rstrip('/')
 KEY = os.environ.get('SUPABASE_SECRET_KEY', '').strip()
@@ -46,21 +46,28 @@ def hits(jpg):
             found.append((d['class'], round(float(d['score']), 2)))
     return found
 
+def ffmpeg():
+    """the ffmpeg program: the system one, or the copy that comes with the imageio-ffmpeg package
+    (GitHub's newer runners don't include ffmpeg, and installing it there takes about 6 minutes)"""
+    exe = shutil.which('ffmpeg')
+    if not exe:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+    return exe
+
 def run(cmd, timeout=60):
     return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
 
 def duration(path):
-    r = run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], 30)
-    try:
-        return float(r.stdout.decode().strip())
-    except ValueError:
-        return 0.0
+    r = subprocess.run([ffmpeg(), '-hide_banner', '-i', path], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=30, check=False)
+    m = re.search(r'Duration: (\d+):(\d+):(\d+(?:\.\d+)?)', r.stderr.decode(errors='replace'))
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
 
 def frames(path, is_video, out_dir):
     """pictures to look at: the photo itself, or moments spread through a video (not just the first)"""
     if not is_video:
         out = os.path.join(out_dir, 'p.jpg')
-        run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-frames:v', '1', '-vf', "scale='min(1280,iw)':-2", out])
+        run([ffmpeg(), '-v', 'error', '-y', '-i', path, '-frames:v', '1', '-vf', "scale='min(1280,iw)':-2", out])
         return [out] if os.path.exists(out) else [path]
     dur = duration(path) or 60.0
     n = max(6, min(16, round(dur / 3)))
@@ -68,7 +75,7 @@ def frames(path, is_video, out_dir):
     for i in range(n):
         at = (i + 0.5) / n * dur
         out = os.path.join(out_dir, f'f{i:02d}.jpg')
-        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{at:.2f}', '-i', path, '-frames:v', '1', '-vf', "scale='min(960,iw)':-2", out])
+        run([ffmpeg(), '-v', 'error', '-y', '-ss', f'{at:.2f}', '-i', path, '-frames:v', '1', '-vf', "scale='min(960,iw)':-2", out])
         if os.path.exists(out):
             outs.append(out)
     return outs
