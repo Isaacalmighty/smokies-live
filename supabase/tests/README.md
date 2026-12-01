@@ -121,3 +121,9 @@ One search for everything (update 44), after the update 30 setup above:
     psql -d t -f ../44_search.sql -f search_test.sql
 
 Expected: every line marked "(want ...)" shows that value (one "permission denied for table hidden_hashtags" ERROR is expected: the app can't read the moderators' hidden list). Search only returns what the person could already open: family group posts for members, friends-only posts for friends, nothing from blocked (either way) or banned people, no taken-down posts, no stories; hashtag counts only count posts you can see, and tags moderators hid never show; signed out sees public posts only; wildcards, quotes and symbols can't widen a search; at most 40 results of a kind.
+
+Local events for one family group (no new SQL; uses the group rules from update 3), after the same setup plus 10_friends, 20_report_block_1..4, 22_reposts_1, 44_search, 46_market_1 and 47_public_groups_1..3:
+
+    psql -d t -f group_events_test.sql
+
+Expected: a stranger can't post into the group; strangers, friends outside the group, signed-out people and search never see the family event; members see it; someone who leaves the group stops seeing it.

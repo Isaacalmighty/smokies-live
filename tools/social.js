@@ -1703,7 +1703,7 @@ const Social = (() => {
       v.innerHTML = `<video class="sc-live" playsinline muted autoplay></video>
         <header><button class="ib" data-x aria-label="Close">${svg('close')}</button><b>${esc(chatName(t))}</b><button class="ib" data-flip aria-label="Flip camera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button></header>
         <div class="sc-bar"><button class="ib sc-gal" data-gal aria-label="Pick from your photos">${svg('grid')}</button><button class="sc-shut" aria-label="Tap for a photo, hold for a video"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button><span class="sc-sp"></span></div>
-        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" hidden>`;
+        <p class="sc-hint">Tap for a photo · hold for a video</p><input type="file" accept="image/*,video/*" capture="environment" hidden><input type="file" accept="image/*,video/*" data-nopick hidden>`;
       const [fCap, fGal] = v.querySelectorAll('input[type=file]');
       v.querySelector('[data-x]').onclick = () => this.close();
       v.querySelector('[data-gal]').onclick = () => { fGal.value = ''; fGal.click(); };
@@ -2304,5 +2304,5 @@ const Social = (() => {
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
   return { sheet, closeSheet, openSignIn: needSignIn, init, S, setScope, openGroups, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
-    kit: { feedItems: () => feedCache, S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
+    kit: { feedItems: () => feedCache, S, privGroups, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf, newsItems, openArticle } };
 })();

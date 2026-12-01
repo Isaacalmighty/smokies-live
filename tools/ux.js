@@ -140,7 +140,6 @@ const UX = (() => {
     ['🎪', 'Local event', 'Games, church, community events', () => Locals.compose('E')],
     ['🏷️', 'Sell or give away', 'Marketplace: sell, give away, or ask for something', () => window.Market ? Market.sell() : Social.openCreate('post')],
     ['🏪', 'Business deal', 'Your page, today\'s special, a deal, live music', () => window.Biz ? Biz.share() : Locals.compose('B')],
-    ['🕰️', 'Old photo or story', 'Pin a memory where it happened', () => Locals.compose('M')],
   ];
   function share() {
     const s = sheet('share', `<header class="uxh"><div><b>Share</b><small>What do you want to post?</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
