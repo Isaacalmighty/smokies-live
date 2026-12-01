@@ -896,6 +896,7 @@ const Social = (() => {
     const p = el.querySelector('[data-p]'); if (p) p.onclick = editProfile;
     el.querySelector('[data-rep]').onclick = () => openCreate('report');
     el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
+    if (window.Desk) Desk.side(el); // big screens: weather, heads up, map, trending, coming up
   }
   function onFeedClick(e, cache) {
     if (!cache && onNewsClick(e)) return;
