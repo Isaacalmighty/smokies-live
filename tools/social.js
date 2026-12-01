@@ -9,8 +9,12 @@ const Social = (() => {
   // Supabase project (public URL and anon key; data is protected by row-level security). Empty = device-only mode.
   const SUPA = { url: 'https://uamuqhkpbszogmdusfqr.supabase.co', key: 'sb_publishable_Y0fiNms2M0TI1Ph_ITWk0Q_hk2TS848' };
   const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js';
-  const S = { showPins: (() => { try { return localStorage.getItem('sl-userpins') === '1'; } catch (e) { return false; } })(), view: 'map', posts: [], likes: {}, saved: {}, comments: {}, me: null, stories: [], storyAt: 0, pins: [], seen: 0, news: [], freshNews: new Set(), votes: {}, rvotes: {}, filter: 'all', nsec: 'all', nsrc: '', here: null, groups: [], scope: 'public', signed: {}, members: {}, wall: true };
+  const S = { showPins: (() => { try { return localStorage.getItem('sl-userpins') === '1'; } catch (e) { return false; } })(), view: 'map', posts: [], likes: {}, saved: {}, comments: {}, me: null, stories: [], storyAt: 0, pins: [], seen: 0, news: [], freshNews: new Set(), votes: {}, rvotes: {}, filter: 'all', nsec: 'all', nsrc: '', here: null, groups: [], scope: 'public', signed: {}, members: {}, wall: true, orig: {}, myRp: new Set() };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // #hashtags and @names in people's words become buttons. The words are escaped first, and a tag or
+  // name can only hold letters, numbers, _ and ., so nothing else can sneak into the page.
+  const rich = t => esc(t).replace(/(^|[^a-z0-9_&#])#([a-z][a-z0-9_]{1,29})/gi, (m, a, h) => `${a}<button class="htag" data-tag="${h.toLowerCase()}">#${h}</button>`)
+    .replace(/(^|[^a-z0-9_.@])@([a-z0-9._]{2,24})/gi, (m, a, h) => { const n = h.replace(/\.+$/, ''); return n.length < 2 ? m : `${a}<button class="men" data-men="${n.toLowerCase()}">@${n}</button>${h.slice(n.length)}`; });
   const ago = iso => { if (!iso) return ''; const s = (Date.now() - new Date(iso)) / 1000; if (s < 0) return 'upcoming'; if (s < 60) return 'now'; if (s < 3600) return Math.round(s / 60) + 'm'; if (s < 86400) return Math.round(s / 3600) + 'h'; if (s < 7 * 86400) return Math.round(s / 86400) + 'd'; return new Date(iso).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }); };
   const I = { // 24px line icons
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -45,6 +49,8 @@ const Social = (() => {
     video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    repost: '<path d="M4 9.5V8a3 3 0 0 1 3-3h11.5M15.5 2l3 3-3 3"/><path d="M20 14.5V16a3 3 0 0 1-3 3H5.5M8.5 22l-3-3 3-3"/>',
+    hash: '<path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 9h16.5M3.5 15H20"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
   };
   const svg = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
@@ -88,7 +94,21 @@ const Social = (() => {
       const { data: lk } = await this.sb.from('likes').select('post_id').eq('user_id', this.user.id);
       S.serverLikes = Object.fromEntries((lk || []).map(r => ['s' + r.post_id, 1]));
     },
-    async loadFeed() { const { data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150); if (!error) { const all = data || []; S.remote = all.filter(r => !isStory(r.tag)); S.storyRows = all.filter(r => isStory(r.tag)); } await Promise.all([this.loadVotes(), this.signPhotos()]); },
+    async loadFeed() { const { data, error } = await this.sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(150); if (!error) { const all = data || []; S.orig = {}; S.remote = all.filter(r => !isStory(r.tag)); S.storyRows = all.filter(r => isStory(r.tag)); } await Promise.all([this.loadVotes(), this.signPhotos(), this.fillOriginals(S.remote), this.loadMyReposts()]); },
+    async fillOriginals(rows) { // reposts point at a post: read those through the same privacy rules (a private or deleted one just doesn't come back)
+      rows.forEach(r => { if (!r.repost_of) S.orig[r.id] = r; });
+      const need = [...new Set(rows.map(r => r.repost_of).filter(id => id && !S.orig[id]))].slice(0, 100);
+      if (!need.length) return;
+      const { data } = await this.sb.from('post_feed').select('*').in('id', need);
+      (data || []).forEach(r => { S.orig[r.id] = r; });
+    },
+    rpOff: false,
+    async loadMyReposts() { // which posts you reposted, so the button shows it
+      if (!this.user) { S.myRp = new Set(); return; }
+      const { data, error } = await this.sb.from('posts').select('repost_of').eq('user_id', this.user.id).not('repost_of', 'is', null).is('caption', null).limit(1000);
+      if (error) { this.rpOff = /repost_of|column|schema/i.test(error.message || ''); return; }
+      this.rpOff = false; S.myRp = new Set((data || []).map(r => r.repost_of));
+    },
     newsOff: false,
     async loadNews() {
       let { data, error } = await this.sb.from('news_items').select('id,source,title,summary,link,img,published,place,cat,author').order('published', { ascending: false }).limit(150);
@@ -264,7 +284,18 @@ const Social = (() => {
   const tagNames = p => (p.tagged || []).map(u => p.group && whoIn(p.group.id, u)).filter(Boolean);
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const withLine = p => { const me = Cloud.user && Cloud.user.id, t = tagNames(p).sort((x, y) => (y.id === me) - (x.id === me)); return t.length ? `<div class="with">${svg('users', 'xs')} with ${andList(t.map(m => `<b>${m.id === me ? 'you' : esc(m.name)}</b>`))}</div>` : ''; };
-  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), friends: !!r.friends_only, tagged: r.tagged || [], ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
+  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), friends: !!r.friends_only, tagged: r.tagged || [], rp: r.repost_of || null, nrp: r.repost_count || 0, ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
+
+  // a plain repost shows the original post with "Sam reposted" above it; a repost with words is a quote
+  function expandItem(r) {
+    if (!r.repost_of) return remoteItem(r);
+    const o = S.orig[r.repost_of];
+    if (!r.caption) { if (!o) return null; const x = remoteItem(o); x.via = { uid: r.user_id, h: r.handle, name: r.name || r.handle, mine: !!(Cloud.user && r.user_id === Cloud.user.id) }; x.t0 = o.created_at; x.t = r.created_at; return x; }
+    const x = remoteItem(r); x.quote = o ? remoteItem(o) : false; return x;
+  }
+  const canRepost = p => Cloud.on && !Cloud.rpOff && p.ref && p.ref.remote && !p.group && !p.friends && !p.local;
+  const quoteBox = q => q ? `<button class="qbox" data-act="quote">${q.img ? `<img src="${esc(q.img)}" alt="" loading="lazy">` : ''}<span><b>${avatar(q.a, 18)} @${esc(q.a.h)}</b><span>${esc((q.text || (q.img ? 'Photo' : '')).slice(0, 160))}</span></span></button>`
+    : `<div class="qbox gone">${svg('lock', 'sm')}<span>This post isn't available anymore.</span></div>`;
 
   async function loadLocal() {
     S.me = await Store.get('me', null);
@@ -289,7 +320,7 @@ const Social = (() => {
   /* ---------- the feed: your posts plus the live world, newest first ---------- */
   function feedItems() {
     const L = Live.st; const out = [];
-    S.remote.forEach(r => out.push(remoteItem(r)));
+    const had = new Set(); S.remote.forEach(r => { const x = expandItem(r); if (x && !had.has(x.id)) { had.add(x.id); out.push(x); } }); // newest first, so a fresh repost lifts the post up
     S.posts.forEach(p => out.push({ id: 'u' + p.id, kind: 'user', a: meAcct(), t: p.t, img: p.img, text: p.caption, place: p.place, tag: p.tag, mine: true, local: true, ref: p }));
     out.forEach(x => { if (x.kind === 'user' && isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === 'report' && out[i].rs.gone) out.splice(i, 1);
@@ -326,8 +357,9 @@ const Social = (() => {
     const R = p.kind === 'report' ? p.rs : null;
     if (R && p.img) media = `<div class="media${p.vid ? ' vid' : ''}">${pic(p)}<span class="rbadge" style="--c:${R.col}">${R.emo} ${esc(R.label)}</span><i class="burst">${svg('heart')}</i></div>`;
     else if (R) media = `<div class="media txt report" style="--c:${R.col}"><div><span class="remo">${R.emo}</span><small>Community report</small><h3>${esc(R.label)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`;
-    else if (!p.img && p.group && p.kind === 'user' && p.text) { const n = p.text.length; Wall.loadFont(); media = `<div class="media say${n <= 40 ? ' big' : n > 160 ? ' long' : ''}"><p class="hw">${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
-    else if (!p.img && p.kind === 'user' && p.text && p.text.length <= 280) { const n = p.text.length; media = `<div class="media words${n <= 60 ? ' big' : ''}" style="--c:${p.a.c}"><p>${esc(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
+    else if (!p.img && p.group && p.kind === 'user' && p.text) { const n = p.text.length; Wall.loadFont(); media = `<div class="media say${n <= 40 ? ' big' : n > 160 ? ' long' : ''}"><p class="hw">${rich(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
+    else if (p.quote !== undefined) media = `<div class="media quote"><p>${rich(p.text || '')}</p>${quoteBox(p.quote)}</div>`;
+    else if (!p.img && p.kind === 'user' && p.text && p.text.length <= 280) { const n = p.text.length; media = `<div class="media words${n <= 60 ? ' big' : ''}" style="--c:${p.a.c}"><p>${rich(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
     else if (p.img) media = `<div class="media${p.live ? ' live' : ''}${p.vid ? ' vid' : ''}">${pic(p)}${p.live ? '<span class="badge">LIVE</span>' : ''}<i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'alert') media = `<div class="media txt alert"><div><small>National Weather Service</small><h3>${esc(p.title)}</h3><p>${esc(p.text.slice(0, 220))}</p></div><i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'event') { const d = p.start ? new Date(p.start) : null; media = `<div class="media txt event"><div>${d && !isNaN(d) ? `<span class="date"><b>${d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' })}</b>${d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' })}</span>` : '<small>Event</small>'}<h3>${esc(p.title)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`; }
@@ -335,15 +367,16 @@ const Social = (() => {
     else if (p.card === 'cam') media = `<a class="media txt camlink" href="${esc(p.link || '#')}" target="_blank" rel="noopener"><span class="badge">LIVE</span><div><small>Live webcam</small><h3>${esc(p.title)}</h3>${p.spot ? `<p>${svg('pin', 'sm')} ${esc(p.spot)}</p>` : ''}<span class="watch">${svg('eye', 'sm')} Watch live</span></div></a>`;
     else if (p.card === 'headline') media = `<div class="media txt headline" style="--c:${p.a.c}"><div><small>${esc(p.a.name)}</small><h3>${esc(p.title)}</h3></div><i class="burst">${svg('heart')}</i></div>`;
     if (p.fresh && p.kind === 'news') media = media.replace('<i class="burst">', '<span class="newtag">NEW</span><i class="burst">');
-    const cap = media.includes('media say') || media.includes('media words') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : esc(p.text || '');
+    const cap = media.includes('media say') || media.includes('media words') || media.includes('media quote') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : p.ref && p.ref.remote ? rich(p.text || '') : esc(p.text || '');
+    const rpOn = canRepost(p) && S.myRp.has(p.rp || p.ref.sid), nRp = p.quote ? (p.quote && p.quote.nrp) || 0 : p.nrp || 0;
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
-    return `<article class="post" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
-      <header>${p.ref && p.ref.uid ? `<button class="avb" data-act="user" aria-label="See ${esc(p.a.name || p.a.h)}'s profile">${avatar(p.a, 32)}</button>` : avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${p.ref && p.ref.uid ? `<button class="whob" data-act="user">${esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}</button>` : esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}${p.friends ? `<span class="gtag frtag">${svg('users', 'xs')} Friends</span>` : ''}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
+    return `<article class="post${p.via ? ' rpd' : ''}" data-id="${esc(p.id)}" style="animation-delay:${Math.min(j, 6) * 60}ms">
+      ${p.via ? `<div class="via">${svg('repost', 'xs')} <button data-act="viauser">${esc(p.via.mine ? 'You' : p.via.name)}</button> reposted</div>` : ''}<header>${p.ref && p.ref.uid ? `<button class="avb" data-act="user" aria-label="See ${esc(p.a.name || p.a.h)}'s profile">${avatar(p.a, 32)}</button>` : avatar(p.a, 32, p.kind === 'cam' || p.kind === 'alert')}<div class="who"><b>${p.ref && p.ref.uid ? `<button class="whob" data-act="user">${esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}</button>` : esc(p.group && S.scope !== 'public' ? p.a.name || p.a.h : p.a.h)}${p.friends ? `<span class="gtag frtag">${svg('users', 'xs')} Friends</span>` : ''}${p.group && S.scope === 'public' ? `<button class="gtag" data-act="group" style="--c:${esc(p.group.color)}">${svg('lock', 'xs')}${esc(p.group.emoji)} ${esc(p.group.name)}</button>` : ''}</b>${p.place ? `<button class="loc" data-act="map">${esc(p.place.name)}</button>` : ''}</div><span class="when">${ago(p.t0 || p.t)}</span><button class="ib" data-act="more" aria-label="More">${svg('more')}</button></header>
       ${media}
-      <div class="acts"><button class="ib like${liked ? ' on' : ''}" data-act="like" aria-label="Like" aria-pressed="${liked}">${svg('heart')}</button><button class="ib" data-act="comment" aria-label="Comment">${svg('comment')}</button><button class="ib" data-act="share" aria-label="Share">${svg('send')}</button>${p.place ? `<button class="ib" data-act="map" aria-label="See on map">${svg('pin')}</button>` : ''}<span class="sp"></span><button class="ib save${saved ? ' on' : ''}" data-act="save" aria-label="Save">${svg('save')}</button></div>
+      <div class="acts"><button class="ib like${liked ? ' on' : ''}" data-act="like" aria-label="Like" aria-pressed="${liked}">${svg('heart')}</button><button class="ib" data-act="comment" aria-label="Comment">${svg('comment')}</button>${canRepost(p) ? `<button class="ib rp${rpOn ? ' on' : ''}" data-act="repost" aria-label="Repost" aria-pressed="${rpOn}">${svg('repost')}${nRp ? `<small>${nRp}</small>` : ''}</button>` : ''}<button class="ib" data-act="share" aria-label="Share">${svg('send')}</button>${p.place ? `<button class="ib" data-act="map" aria-label="See on map">${svg('pin')}</button>` : ''}<span class="sp"></span><button class="ib save${saved ? ' on' : ''}" data-act="save" aria-label="Save">${svg('save')}</button></div>
       ${R ? `<div class="rvote"><span>${R.still > 1 ? `${R.still} people say it's still there · ` : R.still === 1 && R.mine !== 'still' ? '1 person says it\'s still there · ' : ''}up for ${fmtLeft(R.left)} more</span><button data-act="still" class="${R.mine === 'still' ? 'on' : ''}">${svg('eye', 'sm')} Still there</button><button data-act="cleared" class="${R.mine === 'cleared' ? 'on' : ''}">${svg('check', 'sm')} ${p.mine ? 'Resolved' : 'Cleared'}</button></div>` : ''}
-      ${likeLine}${p.tag && !R ? `<div class="ptag">#${esc(p.tag.toLowerCase())}</div>` : ''}
+      ${likeLine}${p.tag && !R ? `<div class="ptag">${/^[a-z][a-z0-9_]{1,29}$/i.test(p.tag) ? `<button class="htag" data-tag="${esc(p.tag.toLowerCase())}">#${esc(p.tag.toLowerCase())}</button>` : `#${esc(p.tag.toLowerCase())}`}</div>` : ''}
       ${cap ? `<div class="cap"><b>${esc(p.group && S.scope !== 'public' ? (p.a.name || p.a.h).split(' ')[0] : p.a.h)}</b> ${cap}</div>` : ''}${p.tagged && p.tagged.length ? withLine(p) : ''}
       ${p.link && p.card !== 'cam' ? `<a class="more" href="${esc(p.link)}" target="_blank" rel="noopener">${p.kind === 'news' ? 'Read the full story' : 'More details'}</a>` : ''}
       ${nC ? `<button class="more" data-act="comment">View ${nC} comment${nC > 1 ? 's' : ''}</button>` : ''}
@@ -816,7 +849,7 @@ const Social = (() => {
   // the feed draws a page at a time as you scroll, so phones stay smooth
   const PAGE = 10; let shown = 0, pager = null;
   function pageFeed(f) {
-    shown = Math.min(feedCache.length, PAGE + 2); const first = feedCache.slice(0, shown).map(card); if (S.filter === 'all') first.splice(Math.min(2, first.length), 0, newsRail()); f.innerHTML = first.join('') + '<div class="more-sentinel" aria-hidden="true"></div>';
+    shown = Math.min(feedCache.length, PAGE + 2); const first = feedCache.slice(0, shown).map(card); if (S.filter === 'all') first.splice(Math.min(2, first.length), 0, newsRail()); if (S.filter === 'all' && window.Buzz) { const r = Buzz.rail(); if (r) first.splice(Math.min(5, first.length), 0, r); } f.innerHTML = first.join('') + '<div class="more-sentinel" aria-hidden="true"></div>';
     if (pager) pager.disconnect();
     if (!('IntersectionObserver' in window)) { f.insertAdjacentHTML('beforeend', feedCache.slice(shown).map(card).join('')); shown = feedCache.length; return; }
     pager = new IntersectionObserver(es => { if (!es[0].isIntersecting || shown >= feedCache.length) return; const sen = f.querySelector('.more-sentinel'); const next = feedCache.slice(shown, shown + PAGE); shown += next.length; sen.insertAdjacentHTML('beforebegin', next.map((p, j) => card(p, j)).join('')); if (shown >= feedCache.length) pager.disconnect(); }, { root: null, rootMargin: '1200px 0px' });
@@ -856,7 +889,10 @@ const Social = (() => {
     const b = e.target.closest('[data-act]'); if (!b || !b.closest('.post')) return; const id = b.closest('.post').dataset.id; const p = (Array.isArray(cache) ? cache : feedCache).find(x => x.id === id); if (!p) return;
     const act = b.dataset.act;
     if (act === 'user' && p.ref && p.ref.uid) return openUser(p.ref.uid);
-    if (act === 'like') like(id, !(S.likes[id] || S.serverLikes[id]), b.closest('.post').querySelector('.media'));
+    if (act === 'like') like(id, !(S.likes[id] || S.serverLikes[id]), b.closest('.post').querySelector('.media'), p, b.closest('.post'));
+    if (act === 'repost' && window.Buzz) return Buzz.repost(p, b);
+    if (act === 'quote' && window.Buzz && p.quote) return Buzz.openPost(p.quote.ref.sid);
+    if (act === 'viauser' && p.via) return openUser(p.via.uid);
     if (act === 'save') { S.saved[id] = !S.saved[id]; if (!S.saved[id]) delete S.saved[id]; persist('saved'); b.classList.toggle('on', !!S.saved[id]); bump(b); }
     if (act === 'share') share(p);
     if (act === 'still' || act === 'cleared') vote(p, act);
@@ -887,13 +923,13 @@ const Social = (() => {
     if (el) { const j = document.createElement('div'); j.innerHTML = card(p, 0); el.replaceWith(j.firstElementChild); }
     drawUserPins();
   }
-  function like(id, on, media) {
-    const p = feedCache.find(x => x.id === id);
+  function like(id, on, media, pp, el) {
+    const p = pp || feedCache.find(x => x.id === id);
     if (p && p.ref && p.ref.remote) {
       if (!signedIn()) return needSignIn('Sign in to like posts and join the conversation.');
       if (on) { S.serverLikes[id] = 1; p.likes = (p.likes || 0) + 1; Cloud.sb.from('likes').insert({ post_id: p.ref.sid }).then(() => {}); }
       else { delete S.serverLikes[id]; p.likes = Math.max(0, (p.likes || 1) - 1); Cloud.sb.from('likes').delete().eq('post_id', p.ref.sid).eq('user_id', Cloud.user.id).then(() => {}); }
-      const post = document.querySelector(`.post[data-id="${CSS.escape(id)}"]`); if (!post) return;
+      const post = el || document.querySelector(`.post[data-id="${CSS.escape(id)}"]`); if (!post) return;
       const btn = post.querySelector('.like'); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); bump(btn);
       let lk = post.querySelector('.likes'); if (!lk && p.likes) { lk = document.createElement('div'); lk.className = 'likes'; post.querySelector('.acts').after(lk); } if (lk) { if (p.likes) lk.textContent = `${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}`; else lk.remove(); }
       if (on && media) { const h = media.querySelector('.burst'); if (h) { h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } }
@@ -925,13 +961,34 @@ const Social = (() => {
   }
   function closeSheet() { const s = $('#sheetView'); s.classList.add('out'); setTimeout(() => { s.hidden = true; s.classList.remove('out'); s.innerHTML = ''; }, 260); }
   async function openComments(p) {
-    if (p.ref && p.ref.remote) {
-      const { data } = await Cloud.sb.from('comments').select('id,body,created_at,user_id,profiles(handle,name,avatar_url)').eq('post_id', p.ref.sid).order('created_at');
-      sheet(`<h4>Comments</h4><div class="clist">${(data || []).length ? data.map(c => `<div class="cm">${avatar(authorOf(c.profiles || {}), 30)}<div><b>${esc(p.group ? (c.profiles || {}).name || (c.profiles || {}).handle || 'someone' : (c.profiles || {}).handle || 'someone')}</b> ${esc(c.body)}<small>${ago(c.created_at)}</small></div>${window.Safety && !(Cloud.user && c.user_id === Cloud.user.id) ? `<button class="cmore" data-cm="${c.id}" data-u="${c.user_id}" data-h="${esc((c.profiles || {}).handle || '')}" aria-label="Report or block">${svg('more', 'sm')}</button>` : ''}</div>`).join('') : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
+    if (p.ref && p.ref.remote) { // replies sit under the comment they answer, one level deep, so it reads like a conversation
+      const cols = 'id,body,created_at,user_id,profiles(handle,name,avatar_url)';
+      let { data, error } = await Cloud.sb.from('comments').select(cols + ',parent_id').eq('post_id', p.ref.sid).order('created_at');
+      if (error) ({ data } = await Cloud.sb.from('comments').select(cols).eq('post_id', p.ref.sid).order('created_at'));
+      const all = data || [], ids = new Set(all.map(c => c.id)), canReply = !error && signedIn();
+      const who = c => (c.profiles || {}), nm = c => esc(p.group ? who(c).name || who(c).handle || 'someone' : who(c).handle || 'someone');
+      const one = (c, reply) => `<div class="cm${reply ? ' reply' : ''}">${avatar(authorOf(who(c)), reply ? 24 : 30)}<div><b>${nm(c)}</b> ${rich(c.body)}<small>${ago(c.created_at)}${canReply ? ` · <button class="crep" data-rep="${esc(reply ? c.parent_id : c.id)}" data-h="${esc(who(c).handle || '')}">Reply</button>` : ''}</small></div>${window.Safety && !(Cloud.user && c.user_id === Cloud.user.id) ? `<button class="cmore" data-cm="${c.id}" data-u="${c.user_id}" data-h="${esc(who(c).handle || '')}" aria-label="Report or block">${svg('more', 'sm')}</button>` : ''}</div>`;
+      const tops = all.filter(c => !c.parent_id || !ids.has(c.parent_id)), kids = id => all.filter(c => c.parent_id === id);
+      const html = tops.map(c => { const k = kids(c.id); return one(c) + (k.length ? `<div class="creplies${k.length > 3 ? ' fold' : ''}">${k.map(x => one(x, true)).join('')}${k.length > 3 ? `<button class="cshow">View ${k.length - 2} more replies</button>` : ''}</div>` : ''); }).join('');
+      sheet(`<h4>Comments</h4><div class="clist">${all.length ? html : '<p class="fine">No comments yet. Start the conversation.</p>'}</div>
+        <div class="crto" hidden>Replying to <b></b><button type="button" aria-label="Stop replying">${svg('close', 'xs')}</button></div>
         <form class="cform">${avatar(meAcct(), 30)}<input name="c" placeholder="${!signedIn() ? 'Sign in to comment' : p.group ? 'Write a note…' : 'Add a comment…'}" autocomplete="off" maxlength="400" aria-label="Your comment"><button class="link">${p.group ? 'Send' : 'Post'}</button></form>`, sh => {
-        const f = sh.querySelector('form');
+        const f = sh.querySelector('form'), to = sh.querySelector('.crto');
         sh.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => Safety.menu('comment', b.dataset.cm, { id: b.dataset.u, handle: b.dataset.h }));
-        f.onsubmit = async e => { e.preventDefault(); if (!signedIn()) return needSignIn('Sign in to comment.'); const t = f.c.value.trim(); if (!t) return; const { error } = await Cloud.sb.from('comments').insert({ post_id: p.ref.sid, body: t }); if (error) return showToast('Could not post the comment'); p.ncom = (p.ncom || 0) + 1; closeSheet(); setTimeout(() => openComments(p), 300); };
+        sh.querySelectorAll('.cshow').forEach(b => b.onclick = () => { b.parentNode.classList.remove('fold'); b.remove(); });
+        const stop = () => { delete f.dataset.parent; to.hidden = true; };
+        to.querySelector('button').onclick = () => { stop(); f.c.value = f.c.value.replace(/^@[a-z0-9._]+\s*/i, ''); };
+        sh.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
+          f.dataset.parent = b.dataset.rep; to.hidden = false; to.querySelector('b').textContent = '@' + (b.dataset.h || 'them');
+          const tag = b.dataset.h ? '@' + b.dataset.h + ' ' : ''; if (tag && !f.c.value.startsWith(tag)) f.c.value = tag + f.c.value.replace(/^@[a-z0-9._]+\s*/i, '');
+          f.c.focus(); f.c.setSelectionRange(f.c.value.length, f.c.value.length); bump(to);
+        });
+        if (window.Buzz) Buzz.suggest(f.c, p.group ? p.group.id : null);
+        f.onsubmit = async e => { e.preventDefault(); if (!signedIn()) return needSignIn('Sign in to comment.'); const t = f.c.value.trim(); if (!t) return;
+          const row = { post_id: p.ref.sid, body: t }; if (f.dataset.parent) row.parent_id = f.dataset.parent;
+          const { error } = await Cloud.sb.from('comments').insert(row);
+          if (error) return showToast(/Slow down|isn't there/.test(error.message || '') ? error.message : 'Could not post the comment');
+          p.ncom = (p.ncom || 0) + 1; closeSheet(); setTimeout(() => openComments(p), 300); };
       });
       return;
     }
@@ -967,10 +1024,10 @@ const Social = (() => {
   /* ---------- create: a photo post or a community report ---------- */
   const TAGS = ['Sighting', 'Wildlife', 'Trail', 'Weather', 'Traffic', 'Event', 'Food', 'View'];
   let draft = null;
-  function openCreate(mode = 'post', cat = null) {
+  function openCreate(mode = 'post', cat = null, text = '') {
     const c = typeof map !== 'undefined' && map ? map.getCenter() : Live.here();
     const write = mode === 'write'; if (write) mode = 'post';
-    draft = { mode, cat, write, img: null, caption: '', tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
+    draft = { mode, cat, write, img: null, caption: String(text || '').slice(0, 800), tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
     const v = $('#createView'); v.hidden = false; v.classList.remove('out');
     v.innerHTML = `<div class="cbox"><header><button class="ib" data-x aria-label="Close">${svg('close')}</button><div class="seg" role="tablist"><button data-mode="post">Post</button><button data-mode="report">Report</button><i></i></div><button class="link" data-share disabled>Share</button></header>
       <div class="cbody"></div></div>`;
@@ -1023,6 +1080,7 @@ const Social = (() => {
       } catch (e) { if (draft !== d || ctl.stop) return; d.prep = null; drawCreate(); showToast(String(e.message || e)); }
     };
     v.querySelector('textarea').oninput = e => { draft.caption = e.target.value; ready(); };
+    if (window.Buzz && Cloud.on && draft.mode !== 'report') Buzz.suggest(v.querySelector('textarea'), draft.group);
     v.querySelectorAll('.tags button').forEach(b => b.onclick = () => { draft.tag = draft.tag === b.dataset.t ? null : b.dataset.t; v.querySelectorAll('.tags button').forEach(x => x.classList.toggle('on', x.dataset.t === draft.tag)); });
     const fine = () => { const el = v.querySelector('.fields > .fine'); if (el && draft.group) el.textContent = `Only members of ${groupOf(draft.group).name} can see this post${draft.img ? ' and its photo' : ''}. It stays off the public map and feed.`; else if (el && draft.friends) el.textContent = 'Only you and your friends can see this post. It stays off the public map and feed for everyone else.'; };
     v.querySelectorAll('.shareto button').forEach(b => b.onclick = () => { const was = draft.group, id = b.dataset.gid || null; draft.friends = id === 'friends'; draft.group = draft.friends ? null : id; if (draft.group !== was) draft.tagged = []; bump(b); drawCreate(); });
@@ -1345,6 +1403,9 @@ const Social = (() => {
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'friend_request') return `${w} wants to be friends`;
     if (n.kind === 'friend_accept') return `${w} said yes. You're friends now`;
+    if (n.kind === 'repost') return `${w}${n.n > 1 ? ` and ${n.n - 1} other${n.n > 2 ? 's' : ''}` : ''} reposted your post${n.text ? ': ' + e(n.text) : ''}`;
+    if (n.kind === 'mention') return `${w} mentioned you: ${e(n.text)}`;
+    if (n.kind === 'reply') return `${w} replied to your comment: ${e(n.text)}`;
     if (n.kind === 'group_post') return `${w} posted in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     return `${w} joined ${gn}`;
   }
@@ -1796,18 +1857,19 @@ const Social = (() => {
     if (People.uid !== uid) return; // they went somewhere else meanwhile
     const p = pr.data; if (!p) { v.querySelector('.ubody').innerHTML = `<div class="dmempty">${svg('user', 'big')}<b>This account isn't here anymore</b></div>`; return; }
     People.p = p; People.n = cnt.error ? null : cnt.data; People.posts = (posts.data || []).filter(r => !isReport(r.tag) || !rstate(remoteItem(r)).gone);
+    await Cloud.fillOriginals(People.posts); if (People.uid !== uid) return;
     drawUser();
   }
   function drawUser(focus) {
     const v = $('#pplView'), p = People.p; if (!v || !p) return;
     const st = Friends.state(p.id), nm = nameOf(p), first = nm.split(' ')[0], R = People.posts;
-    People.items = R.map(remoteItem);
+    People.items = R.map(expandItem).filter(Boolean);
     v.querySelector('.uh').textContent = '@' + p.handle;
     const hd = v.querySelector('.dmtop'), um = hd.querySelector('[data-umore]'); if (um) um.remove();
     if (st !== 'me' && signedIn() && window.Safety) { hd.insertAdjacentHTML('beforeend', `<button class="ib" data-umore aria-label="Report or block">${svg('more')}</button>`); hd.querySelector('[data-umore]').onclick = () => Safety.menu('user', p.id, { id: p.id, handle: p.handle }, closePeople); }
     const hint = st === 'incoming' ? `<p class="uhint">${esc(first)} wants to be friends with you</p>` : '';
     const tip = st === 'none' ? `When ${esc(first)} says yes, you'll see each other's friends-only posts.` : st === 'asked' ? `Waiting for ${esc(first)} to say yes.` : st === 'friends' ? `You and ${esc(first)} are friends. You see each other's friends-only posts.` : '';
-    const grid = R.length ? `<div class="pgrid">${People.items.map(x => `<button data-id="${esc(x.id)}">${x.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${x.friends ? `<i class="gfr">${svg('users', 'xs')}</i>` : ''}${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : `<span>${esc((x.text || '').slice(0, 60))}</span>`}</button>`).join('')}</div>`
+    const grid = R.length ? `<div class="pgrid">${People.items.map(x => `<button data-id="${esc(x.id)}">${x.via || x.quote !== undefined ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${x.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${x.friends ? `<i class="gfr">${svg('users', 'xs')}</i>` : ''}${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : `<span>${esc((x.text || '').slice(0, 60))}</span>`}</button>`).join('')}</div>`
       : `<div class="dmempty">${svg('camera', 'big')}<b>No posts yet</b><p>${st === 'me' ? 'Share your first photo. It shows up here.' : st === 'friends' ? `${esc(first)} hasn't shared anything yet.` : `Nothing ${esc(first)} shares with everyone yet.${st !== 'me' ? ' Friends may see more.' : ''}`}</p></div>`;
     v.querySelector('.ubody').innerHTML = `<div class="uprof">${avatar(authorOf(p), 96)}<h2>${esc(nm)}</h2><small>@${esc(p.handle)}</small>${p.bio ? `<p class="ubio">${esc(p.bio)}</p>` : ''}
       <div class="unums"><div><b>${R.length}</b><span>post${R.length === 1 ? '' : 's'}</span></div>${People.n != null ? `<div><b>${People.n}</b><span>friend${People.n === 1 ? '' : 's'}</span></div>` : ''}</div>
@@ -2176,5 +2238,5 @@ const Social = (() => {
     setInterval(() => { if (S.view !== 'map' || !document.hidden) drawUserPins(); }, 5 * 60e3); // reports expire on their own
   }
   return { sheet, closeSheet, openSignIn: needSignIn, init, S, Easy, Friends, openPeople, openUser, famOpen, setView, openCreate, openStoryMaker, Store, Cloud, pickPlace, searchPlaces, placesReady, refresh, newStory, openMessages, messageUser, Inbox, Vid, drawUserPins, install, standalone, inApp,
-    kit: { S, Cloud, remoteItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady } };
+    kit: { S, Cloud, remoteItem, expandItem, avatar, ago, signedIn, needSignIn, openComments, showOnMap, openCreate, ready: () => cloudReady, card, onFeedClick, rich, esc, svg, quoteBox, findPeople, Friends, bump, closeSheet, sheet, openUser, authorOf } };
 })();

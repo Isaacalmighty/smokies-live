@@ -117,16 +117,3 @@ begin
 end $$;
 drop trigger if exists on_repost_notify on public.posts;
 create trigger on_repost_notify after insert on public.posts for each row when (new.repost_of is not null) execute function public.notify_repost();
-
--- the feed view gets the new columns and a repost count (it still reads through the privacy rules)
-drop view if exists public.post_feed;
-create view public.post_feed with (security_invoker = on) as
-  select p.*, pr.handle, pr.name, pr.avatar_url,
-    (select count(*) from public.likes l where l.post_id = p.id)::int as like_count,
-    (select count(*) from public.comments c where c.post_id = p.id)::int as comment_count,
-    (select count(*) from public.posts r where r.repost_of = p.id)::int as repost_count
-  from public.posts p join public.profiles pr on pr.id = p.user_id;
-grant select on public.post_feed to anon, authenticated;
-
--- posts written before today get their hashtags too
-update public.posts set hashtags = public.find_hashtags(caption, tag) where hashtags = '{}' and (caption like '%#%' or tag is not null);

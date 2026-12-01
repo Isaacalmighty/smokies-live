@@ -64,3 +64,9 @@ Report and block (update 20), after the same setup as update 5 (with or without 
     psql -d t -f ../20_report_block_1.sql -f ../20_report_block_2.sql -f ../20_report_block_3.sql -f ../20_report_block_4.sql -f report_block_test.sql
 
 Expected: every line marked "(want N)" shows N. A block hides both people's profiles, posts, comments, likes, messages and notifications from each other and stops new messages; 3 reports hide a post; reports keep a copy of what was said; only moderators can list or act on reports, and nobody can make themselves one; a ban hides everything the person made and stops them posting; Undo brings it back; group posts stay members-only.
+
+Reposts, replies, hashtags, mentions and trending (update 22), after the update 20 setup (with 10_friends.sql):
+
+    psql -d t -f ../22_reposts_1.sql -f ../22_reposts_2.sql -f ../22_reposts_3.sql -f reposts_test.sql
+
+Expected: every line marked "(want ...)" shows that value. Only posts shared with everyone can be reposted (not friends-only, family group, or posts by someone who blocked you); a repost keeps no photo, place or group of its own and can't be pointed elsewhere; one plain repost each; hashtags come from the words; private hashtags never show in search or trending; one person posting a tag many times doesn't make it trend; a reply to a reply joins the same thread; mentions reach only people who can see the post, never blocked people, and at most 5 per post; making a post friends-only removes plain reposts of it.
