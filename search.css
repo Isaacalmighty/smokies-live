@@ -1,0 +1,104 @@
+/* ---------- One search for everything (search.js) ---------- */
+/* the bar at the top of the Feed */
+.srbar{display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:2px 14px 10px;height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink-faint);font:500 15px var(--font-body);text-align:left;cursor:pointer;transition:transform .35s var(--spring,var(--ease-out)),background .2s,border-color .2s;animation:srBarIn .5s var(--ease-out) both}
+.srbar .ic{width:19px;height:19px;flex:none;color:var(--ink-dim)}
+.srbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srbar:hover{background:rgba(255,255,255,.09);border-color:rgba(240,163,94,.35)}
+.srbar:active{transform:scale(.97)}
+@keyframes srBarIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* the full-screen search (under profiles, posts, events and business pages, so Back returns here) */
+#srView{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;background:var(--bg-deep,#0e1612);color:var(--ink);animation:srIn .34s var(--ease-out) both}
+#srView.out{animation:srOut .24s ease-in both}
+#srView[hidden]{display:none}
+@keyframes srIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes srOut{to{opacity:0;transform:translateY(12px)}}
+@media (min-width:761px){#srView{left:auto;width:min(560px,100vw);border-left:1px solid var(--line);box-shadow:-30px 0 60px rgba(0,0,0,.45)}}
+
+.srtop{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px;flex:none}
+.srback{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-6px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:transform .3s var(--ease-out),background .2s}
+.srback:active{transform:scale(.86)}.srback:hover{background:rgba(255,255,255,.06)}
+.srbox{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 16px;border-radius:25px;background:rgba(255,255,255,.08);border:1.5px solid rgba(240,163,94,.45);box-shadow:0 0 0 4px rgba(240,163,94,.08)}
+.srbox .ic{width:20px;height:20px;flex:none;color:var(--ember,#f0a35e)}
+.srbox input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:500 17px var(--font-body);outline:none}
+.srbox input::placeholder{color:var(--ink-faint)}
+.srbox input::-webkit-search-cancel-button{display:none}
+.srclear{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--ink-dim);font-size:15px;cursor:pointer}
+
+.srchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 8px;flex:none}
+.srchips::-webkit-scrollbar{display:none}
+.srchips button{flex:none;height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-dim);font:600 14.5px var(--font-body);cursor:pointer;transition:background .2s,color .2s,transform .3s var(--spring,var(--ease-out))}
+.srchips button[aria-selected="true"]{background:var(--ink);color:#14110b;border-color:var(--ink)}
+.srchips button:active{transform:scale(.93)}
+
+.srbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 calc(env(safe-area-inset-bottom,0px) + 40px)}
+.srsec{padding:6px 0 4px}
+.srsec h3{display:flex;align-items:center;gap:8px;margin:8px 18px 6px;font:700 13px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+.srsec h3 span{font-size:15px;letter-spacing:0;text-transform:none}
+.srwipe{margin-left:auto;border:0;background:none;color:var(--ember,#f0a35e);font:600 13.5px var(--font-body);text-transform:none;letter-spacing:0;cursor:pointer;padding:6px}
+
+.srrow{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;padding:9px 16px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;opacity:0;animation:srRow .38s var(--ease-out) forwards;animation-delay:var(--d,0ms);transition:background .15s}
+.srrow:hover,.srrow:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.srrow:active,.srrow.tap{background:rgba(240,163,94,.12)}
+@keyframes srRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.srth,.sric,.srav{width:46px;height:46px;flex:none;border-radius:12px}
+.srth{position:relative;background:#1b2520 center/cover no-repeat}
+.srth.vid::after{content:"▶";position:absolute;inset:auto 4px 4px auto;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:9px;line-height:18px;text-align:center}
+.srav{display:grid;place-items:center;border-radius:50%}
+.sric{display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:22px}
+.sric.tg{font:800 22px var(--font-body);color:var(--ember,#f0a35e);background:rgba(240,163,94,.12)}
+.srtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srtx b{font:650 16px/1.25 var(--font-body);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.srbd{font-size:14.5px;line-height:1.35;color:var(--ink-dim);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.srtx small{font-size:13px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srtx mark{background:none;color:var(--ember,#f0a35e);font-weight:700}
+.srbadge{display:inline-block;vertical-align:1px;margin-right:6px;max-width:70%;padding:1px 8px;border-radius:9px;background:rgba(147,176,108,.16);color:#cfe3b3;font:600 12px var(--font-body);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srgo{flex:none;color:var(--ink-faint);font:400 24px/1 var(--font-body);font-style:normal}
+.srmore{display:block;margin:2px 16px 6px 75px;padding:8px 0;border:0;background:none;color:var(--ember,#f0a35e);font:600 14.5px var(--font-body);cursor:pointer}
+
+.srwait{display:flex;align-items:center;justify-content:center;gap:6px;padding:40px 0;color:var(--ink-faint);font-size:14.5px}
+.srwait i{width:8px;height:8px;border-radius:50%;background:var(--ember,#f0a35e);animation:srDot 1s ease-in-out infinite}
+.srwait i:nth-child(2){animation-delay:.15s}.srwait i:nth-child(3){animation-delay:.3s}
+.srwait span{margin-left:6px}
+.srwait.small{padding:14px 0;display:block;text-align:center}
+@keyframes srDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+.srnone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 28px;color:var(--ink-dim);animation:srIn .4s var(--ease-out) both}
+.srnone .ic{width:44px;height:44px;color:var(--ink-faint);margin-bottom:12px}
+.srnone b{font:700 18px var(--font-body);color:var(--ink);margin-bottom:6px}
+.srnone p{margin:0;font-size:15px;line-height:1.45;max-width:320px}
+.srnote{margin:14px 18px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--ink-dim);font-size:14px;line-height:1.4}
+
+.sridle{padding-top:4px}
+.srrecent,.srtry{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 6px}
+.srtry button,.srrc{height:40px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:500 15px var(--font-body);cursor:pointer;opacity:0;animation:srRow .4s var(--ease-out) forwards}
+.srtry button{padding:0 16px}
+.srtry button:nth-child(2),.srrc:nth-child(2){animation-delay:.04s}.srtry button:nth-child(3),.srrc:nth-child(3){animation-delay:.08s}.srtry button:nth-child(4),.srrc:nth-child(4){animation-delay:.12s}.srtry button:nth-child(n+5),.srrc:nth-child(n+5){animation-delay:.16s}
+.srtry button:active,.srrc:active{transform:scale(.95)}
+.srrc{display:inline-flex;align-items:center;padding:0 4px 0 0}
+.srrc button{height:100%;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 6px 0 16px}
+.srrc .srrx{padding:0;width:30px;height:30px;border-radius:50%;color:var(--ink-faint);font-size:12px}
+.srhint{margin:18px 18px 0;color:var(--ink-faint);font-size:14px;line-height:1.5}
+.srhint b{color:var(--ink-dim);font-weight:600}
+
+/* the pin dropped on a place picked from search */
+.srpin{display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:srPin .7s var(--spring,var(--ease-out)) both}
+.srpin b{order:-1;margin-bottom:6px;padding:6px 12px;border-radius:14px;background:rgba(11,18,15,.9);color:#fff;font:700 14px var(--font-body);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.srpin i{width:18px;height:18px;border-radius:50%;background:var(--ember,#f0a35e);border:3px solid #fff;box-shadow:0 0 0 0 rgba(240,163,94,.6);animation:srPulse 1.6s ease-out infinite}
+.srpin.out{animation:srPinOut .6s ease-in both}
+@keyframes srPin{from{opacity:0;transform:translateY(-30px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes srPinOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes srPulse{0%{box-shadow:0 0 0 0 rgba(240,163,94,.6)}100%{box-shadow:0 0 0 18px rgba(240,163,94,0)}}
+
+/* Bigger words and buttons */
+html.easy .srbar{height:54px;font-size:17px}
+html.easy .srbox{height:58px}
+html.easy .srbox input{font-size:19px}
+html.easy .srrow{min-height:76px}
+html.easy .srtx b{font-size:18.5px}
+html.easy .srbd{font-size:16.5px}
+html.easy .srtx small{font-size:15px}
+html.easy .srth,html.easy .sric,html.easy .srav{width:54px;height:54px}
+html.easy .srchips button,html.easy .srtry button,html.easy .srrc{height:46px;font-size:16.5px}
+html.easy .srsec h3{font-size:14.5px}
+
+@media (prefers-reduced-motion:reduce){#srView,.srrow,.srbar,.srtry button,.srrc,.srnone,.srpin,.srpin i{animation:none!important;opacity:1}}
