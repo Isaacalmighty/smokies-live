@@ -1,12 +1,12 @@
-Supabase check 2026-12-01T16:26:57.988Z
+Supabase check 2026-12-01T16:28:14.730Z
 ON   posts table   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68"}]]
 ON   report votes (02)   [200 []]
 ON   groups (03)   [200 [{"id":"184ea1c5-d239-442e-889b-5db47b29da95"}]]
 ON   group posts column (03)   [200 [{"group_id":null}]]
 ON   push devices (03_push)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
-ON   news table (04)   [200 [{"id":"historictownsendbuildingwheredollypartononcesangburnsovernig","source":"WATE 6 On Your Side","published":"2026-11-29T18:21:02+00:00"]
-     news rows: 91, last collected: 2026-12-01T16:26:02.096+00:00 (1 min ago)
-     per outlet: {"WATE 6 On Your Side":10,"WBIR 10News":28,"Knox News":13,"The Daily Times":4,"WVLT":18,"Citizen Times":2,"The Mountain Press":10,"City of Sevierville, TN":3,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
+ON   news table (04)   [200 [{"id":"jeffersoncountyclerknolongerissuingbirthcertificatesduetoinc","source":"WATE 6 On Your Side","published":"2026-12-01T15:44:04+00:00"]
+     news rows: 91, last collected: 2026-12-01T16:27:14.246+00:00 (1 min ago)
+     per outlet: {"WATE 6 On Your Side":10,"WVLT":18,"WBIR 10News":28,"The Daily Times":4,"Knox News":13,"Citizen Times":2,"The Mountain Press":10,"City of Sevierville, TN":3,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
 ON   video columns (05)   [200 [{"video_url":null,"video_meta":null}]]
 ON   messages (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_messages TO anon;",]
 ON   conversations (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_threads TO anon;","]
