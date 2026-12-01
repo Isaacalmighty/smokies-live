@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
     if (u.origin === self.location.origin && /\/(index\.html)?$/.test(u.pathname) && !u.search) return fromPhoneThenRefresh(e, './', true);
     return;
   }
-  if (/^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) { // pinned library versions and fonts never change
+  if (/^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname) || (u.origin === self.location.origin && /\/models\/nsfw\d+\//.test(u.pathname))) { // the photo-check model folder is versioned too // pinned library versions and fonts never change
     e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => put(r, res))));
     return;
   }

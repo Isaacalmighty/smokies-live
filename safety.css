@@ -61,3 +61,10 @@ body:has(#dmView:not([hidden])) #toast, body:has(#modView:not([hidden])) #toast{
 .sf-empty{text-align:center;padding:50px 20px}.sf-empty b{display:block;font-size:18px;margin:6px 0}
 html.easy #modView>*{zoom:var(--ez)}
 @media (prefers-reduced-motion:reduce){#modView,.sf-check,.sf-big,.sf-card{animation:none;transition:none}}
+
+/* photo check (guard.js): the calm "can't be shared" note */
+.pc-block{text-align:center;padding:4px 4px 2px}
+.pc-block .pc-ico{font-size:40px;line-height:1;margin:4px 0 8px}
+.pc-block h4{margin:0 0 10px}
+.pc-block p{margin:0 0 10px;line-height:1.45}
+.pc-block .pc-fine{opacity:.75;font-size:.92em;margin-bottom:16px}

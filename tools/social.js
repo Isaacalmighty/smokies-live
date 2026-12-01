@@ -77,6 +77,7 @@ const Social = (() => {
       try {
         await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = SUPA_JS; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
         this.sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+        if (window.PhotoCheck) PhotoCheck.patch(this.sb); // nudity check on every photo and video upload (guard.js)
         const probe = await this.sb.from('post_feed').select('id').limit(1); if (probe.error) throw new Error('tables not set up: ' + probe.error.message);
         const { data } = await this.sb.auth.getSession(); this.user = data.session ? data.session.user : null;
         this.on = true; Store.shared = true;
