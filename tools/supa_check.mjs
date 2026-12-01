@@ -38,5 +38,27 @@ for (const [fn, body] of [['send-push', { notification_id: 0 }]]) {
   const t = (await r.text()).slice(0, 200); log(`${r.ok ? 'ON ' : 'OFF'}  function ${fn}   [${r.status} ${t}]`);
 }
 if (process.env.RUN_NEWS) { const nf = await fetch(`${URL_}/functions/v1/news`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); log(`function news run   [${nf.status}] ` + (await nf.text()).slice(0, 4000)); }
-const st = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } }); log('auth settings: ' + (await st.text()).slice(0, 300));
+
+// ---- security probes: what can a stranger (not signed in) read or do? Read-only, no secrets. ----
+log('');
+log('SECURITY (signed out, publishable key only). "OPEN" lines are things a stranger can reach.');
+const rows = r => r.b.startsWith('[{') ? 1 : 0;
+const shut = (name, r, okIfRows = false) => log(`${rows(r) > 0 && !okIfRows ? 'OPEN' : 'shut'}  ${name}   [${r.s} ${r.b.replace(/\s+/g, ' ').slice(0, 120)}]`);
+shut('friends-only posts', await get('posts?select=id&friends_only=eq.true&limit=3'));
+shut('hidden (taken down) posts', await get('posts?select=id&hidden=eq.true&limit=3'));
+shut('family group posts', await get('posts?select=id&group_id=not.is.null&limit=3'));
+for (const t of ['devices', 'push_config', 'pushed_alerts', 'moderators', 'bans', 'reports', 'friendships', 'event_going', 'checkins', 'blocks', 'group_members', 'group_messages', 'business_follows'])
+  shut('table ' + t, await get(`${t}?select=*&limit=3`));
+shut('businesses not yet approved', await get('businesses?select=id&status=neq.live&limit=3'));
+for (const [fn, body] of [['tidy_alerts', {}], ['tidy_stories', {}], ['mod_reports', {}], ['mod_act', { p_kind: 'post', p_id: 'x', p_action: 'dismiss' }], ['knows_person', { x: '00000000-0000-0000-0000-000000000000', y: '00000000-0000-0000-0000-000000000001' }], ['join_group', { code: 'ZZZZZZZZ' }]]) {
+  const r = await rpc(fn, body); log(`${r.s === 200 || r.s === 204 ? 'OPEN' : 'shut'}  function ${fn}   [${r.s} ${r.b.replace(/\s+/g, ' ').slice(0, 100)}]`);
+}
+for (const b of ['photos', 'group-photos', 'chat-media', 'checkin-photos']) {
+  const r = await fetch(`${URL_}/storage/v1/object/list/${b}`, { method: 'POST', headers: { ...H, authorization: 'Bearer ' + KEY }, body: JSON.stringify({ prefix: '', limit: 5 }) }).catch(e => ({ status: 0, text: async () => String(e) }));
+  const t = (await r.text()).slice(0, 200); const n = t.startsWith('[{') ? 1 : 0;
+  log(`${n > 0 ? 'OPEN' : 'shut'}  list files in bucket ${b}   [${r.status} ${n > 0 ? 'has files' : t.replace(/\s+/g, ' ').slice(0, 100)}]`);
+}
+{ const r = await fetch(`${URL_}/storage/v1/bucket`, { headers: { ...H, authorization: 'Bearer ' + KEY } }).catch(() => null); log(`info  bucket list   [${r ? r.status + ' ' + (await r.text()).slice(0, 300) : 'failed'}]`); }
+{ const r = await fetch(`${URL_}/functions/v1/news`, { method: 'OPTIONS' }).catch(() => null); log(`info  news function reachable by anyone: ${r ? r.status : 'failed'} (a POST would make it fetch every outlet)`); }
+const st = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } }); log('auth settings: ' + (await st.text()).slice(0, 1500));
 fs.writeFileSync(out + '/report.txt', lines.join('\n') + '\n');
