@@ -25,9 +25,7 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/photo_check_requirements.txt
       - name: Install the checker
-        run: |
-          pip install -q -r scripts/photo_check_requirements.txt
-          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+        run: pip install -q -r scripts/photo_check_requirements.txt
       - name: Check new uploads
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
