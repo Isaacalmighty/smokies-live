@@ -11,7 +11,7 @@ for (const [tag, vp] of [['desktop', { width: 1440, height: 900 }], ['phone', { 
   page.on('pageerror', e => log.push(`${tag} pageerror ${e.message} @ ${(e.stack || '').split('\n').slice(1, 4).map(s => s.trim()).join(' | ').slice(0, 400)}`));
   page.on('console', m => { if (m.type() === 'error' || /\[live\]/.test(m.text())) log.push(`${tag} console ${m.type()} ${m.text().slice(0, 300)}`); });
   page.on('requestfailed', r => log.push(`${tag} failed ${r.url().slice(0, 160)} ${r.failure() && r.failure().errorText}`));
-  const tt = {}; page.on('response', r => { if (r.url().includes('api.tomtom.com')) { const k = r.status(); tt[k] = (tt[k] || 0) + 1; } });
+  const tt = {}, aerial = {}; page.on('response', r => { const u = r.url(); if (u.includes('api.tomtom.com')) { const k = r.status(); tt[k] = (tt[k] || 0) + 1; } const a = u.includes('tnmap.tn.gov') ? 'tdot' : u.includes('nationalmap.gov') ? 'usgs' : ''; if (a) { const k = a + ' ' + r.status(); aerial[k] = (aerial[k] || 0) + 1; } });
   await page.addInitScript(() => { window.__noIntro = true; });
   await page.goto(URL, { waitUntil: 'load', timeout: 90000 });
   try { await page.waitForFunction(() => window.__smokies && window.__smokies.sky && window.__smokies.sky.sun, null, { timeout: 90000 }); } catch (e) { log.push(tag + ' sky never ready'); }
@@ -32,6 +32,13 @@ for (const [tag, vp] of [['desktop', { width: 1440, height: 900 }], ['phone', { 
   await page.evaluate(() => { UX.closeSheet(); const m = window.__smokies.map; m.jumpTo({ center: [-83.47, 35.62], zoom: 12.3, pitch: 78, bearing: 20 }); });
   await page.waitForTimeout(15000);
   await shot('4-clouds-now');
+  // close-ups: the sharp aerial photo layer (Gatlinburg, then Sevierville)
+  for (const [n, v] of [['5-close-gatlinburg', { center: [-83.5115, 35.7135], zoom: 16.6, pitch: 55, bearing: 30 }], ['6-close-sevierville', { center: [-83.5823, 35.8846], zoom: 17.2, pitch: 45, bearing: 0 }]]) {
+    await page.evaluate(v => window.__smokies.map.jumpTo(v), v);
+    await page.waitForTimeout(15000);
+    await shot(n);
+  }
+  log.push(tag + ' aerial ' + JSON.stringify(aerial));
   await page.close();
 }
 await browser.close();
