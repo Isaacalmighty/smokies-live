@@ -99,3 +99,9 @@ Sponsored posts (update 34), after the update 32 setup:
     psql -d t -f ../34_ads_1.sql -f ../34_ads_2.sql -f ../34_ads_3.sql -f ads_test.sql
 
 Expected: 34 "ok" lines and ALL AD TESTS PASSED. Only a live business page can boost, only its owner, and only posts shared with everyone (never friends-only or family group posts); ads wait for a moderator and owners can't approve, mark paid or read the table beyond their own; distance, visitor/local and interest targeting work; a post made private later stops showing as an ad at once; blocks hide ads both ways; views and taps count once per person per day, never the owner's own, and nobody can read who saw an ad; 5 ads at a time per business; stopped ads disappear.
+
+Owner dashboard and clean-up (update 50), after the same setup as update 5 plus 02, 03_push, 04, 17_chat_snaps and 20_report_block_1..4:
+
+    psql -d t -f owner_test.sql
+
+Expected: 23 "ok" lines (the permission errors it prints are the checks working). Opens are counted once a day per account, made-up towns can't flood the list, only moderators can read the page and it holds only counts, videos over a minute are refused, stories go after 24 hours, news after 7 days, sightings, trail reports and pets after 14 days (with their photos), opened snap files are deleted but saved ones stay, and people's own posts, memories, board posts and group posts are never touched.
