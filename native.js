@@ -119,6 +119,10 @@
     state: () => nState,
     prefs,
     setPrefs: off => { LS.set('smokies.notify.off', JSON.stringify(off)); const t = LS.get('smokies.push.token'); return t ? saveToken(t) : Promise.resolve(); },
+    forget: async () => { // signing out: this phone stops getting the account's messages and likes
+      const t = LS.get('smokies.push.token'), jwt = accessToken(); if (!t || !jwt) return;
+      try { await fetch(SUPA.url + '/rest/v1/rpc/forget_device', { method: 'POST', headers: { apikey: SUPA.key, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: t }) }); LS.set('smokies.push.saved', 'anon'); } catch (e) { }
+    },
     turnOn: () => nState === 'blocked'
       ? (banner('Notifications are blocked', 'Open your phone\'s Settings → Apps → Smokies Live → Notifications, and turn them on.', ['Got it', 'Close'], null), Promise.resolve(false))
       : ask(),

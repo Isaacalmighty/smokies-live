@@ -50,7 +50,7 @@ select 'stranger finds #secretspot or #secretfamily (want 0)', count(*) from pub
 update public.posts set repost_of = :'fo' where user_id = :'st' and repost_of is not null; -- error: can't repoint
 select 'repost count on the original (want 3)', repost_count from public.post_feed where id = :'pub';
 reset role;
-select 'isaac repost notes (want 2 rows: plain ones folded n=2, plus the quote)', count(*), max(n) from public.notifications where user_id = :'isaac' and kind = 'repost';
+select 'isaac repost notes (want 2 rows, or 1 row once update 21 folds a day's reposts; max n=2)', count(*), max(n) from public.notifications where user_id = :'isaac' and kind = 'repost';
 set role authenticated;
 
 -- blocks
