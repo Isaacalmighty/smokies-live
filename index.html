@@ -5924,9 +5924,10 @@ const Social = (() => {
   }
   function openGroups() {
     if (!needGroups()) return;
-    sheet(`<div class="gintro"><span>🏡</span><h4>Groups</h4><p class="fine">A private group is a feed just for your family or friends: only people you invite see it. Public groups are for things you're into, like hiking, fishing or yard sales.</p></div>
-      <div class="menu"><button data-m="create">${svg('plus', 'sm')} Create a private family group</button><button data-m="join">${svg('link', 'sm')} Join with a code</button>${window.Groups ? `<button data-m="find">${svg('users', 'sm')} Find public groups</button>` : ''}<button data-x>Cancel</button></div>`, s => {
+    sheet(`<div class="gintro"><span>🏡</span><h4>Groups</h4><p class="fine">A family group is private: only people you invite see it. A public group is for your community, like a hobby, a church or your road, and anyone can find it and join.</p></div>
+      <div class="menu">${window.Groups ? `<button data-m="start">${svg('plus', 'sm')} Start a public group</button>` : ''}<button data-m="create">${svg('plus', 'sm')} Create a private family group</button>${window.Groups ? `<button data-m="find">${svg('users', 'sm')} Find public groups to join</button>` : ''}<button data-m="join">${svg('link', 'sm')} Join with a code</button><button data-x>Cancel</button></div>`, s => {
       const fd = s.querySelector('[data-m="find"]'); if (fd) fd.onclick = () => { closeSheet(); setTimeout(() => Groups.open(), 280); };
+      const st = s.querySelector('[data-m="start"]'); if (st) st.onclick = () => { closeSheet(); setTimeout(() => Groups.start ? Groups.start() : Groups.open(), 280); };
       s.querySelector('[data-m="create"]').onclick = () => { closeSheet(); setTimeout(createGroup, 280); };
       s.querySelector('[data-m="join"]').onclick = () => { closeSheet(); setTimeout(() => joinGroup(), 280); };
     });
@@ -6212,7 +6213,7 @@ bootFeed();
 <link rel="stylesheet" href="foryou.css?v=1">
 <script src="foryou.js?v=1" defer></script>
 <link rel="stylesheet" href="market.css?v=1">
-<script src="groups.js?v=1" defer></script>
+<script src="groups.js?v=2" defer></script>
 <script src="market.js?v=1" defer></script>
 <link rel="stylesheet" href="grow.css?v=1">
 <script src="grow.js?v=1" defer></script>
