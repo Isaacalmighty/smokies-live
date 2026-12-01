@@ -1256,7 +1256,7 @@ const Social = (() => {
         const R = rstate({ ...p, id: p.fid }); if (R.gone) return;
         if (!S.showPins && !/^R:(closed|flood|smoke)$/.test(p.tag)) return; // urgent reports always show
         box.className = 'rpin' + (R.fresh ? ' hot' : ''); box.style.setProperty('--c', R.col); box.title = R.label; box.innerHTML = `<b>${R.emo}</b>`;
-      } else { if (!S.showPins) return; box.className = 'ppin' + (p.grp ? ' grp' : ''); box.innerHTML = p.img ? `<img src="${p.img}" alt="">` : `<b>${esc((p.caption || '•').slice(0, 1))}</b>`; }
+      } else { if (!S.showPins) return; box.className = 'ppin' + (p.grp ? ' grp' : ''); box.innerHTML = p.img ? `<img src="${esc(p.img)}" alt="">` : `<b>${esc((p.caption || '•').slice(0, 1))}</b>`; }
       box.onclick = e => { e.stopPropagation(); openPost(p.fid); };
       const wrap = document.createElement('div'); wrap.className = 'mkbox'; wrap.appendChild(box); // MapLibre owns the wrapper's transform; the pin animates inside it
       S.pins.push(new maplibregl.Marker({ element: wrap, anchor: 'bottom' }).setLngLat([p.place.lng, p.place.lat]).addTo(map));
@@ -1862,7 +1862,7 @@ const Social = (() => {
       ${settingsRows()}
       ${installRow()}
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>
-      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${p.img}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
+      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
     const v = $('#sv-profile');
     const q = k => v.querySelector(k);
     if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; q('[data-new]').onclick = openCreate;
@@ -1890,7 +1890,7 @@ const Social = (() => {
       <label>Bio<textarea name="bio" maxlength="160" rows="2" placeholder="Sevierville local, trail runner…">${esc(m.bio || '')}</textarea></label>
       <button class="btn primary">Save</button></form>`, s => {
       const f = s.querySelector('form'); let photo = m.photo || null;
-      f.querySelector('input[type=file]').onchange = async e => { const file = e.target.files[0]; if (!file) return; photo = await shrink(file); f.querySelector('.av').outerHTML = `<span class="av" style="width:72px;height:72px"><img src="${photo}" alt=""></span>`; };
+      f.querySelector('input[type=file]').onchange = async e => { const file = e.target.files[0]; if (!file) return; photo = await shrink(file); f.querySelector('.av').outerHTML = `<span class="av" style="width:72px;height:72px"><img src="${esc(photo)}" alt=""></span>`; };
       f.handle.oninput = () => { f.handle.value = f.handle.value.toLowerCase().replace(/[^a-z0-9._]/g, ''); };
       f.onsubmit = async e => {
         e.preventDefault();
@@ -1959,12 +1959,12 @@ const Social = (() => {
   }
   function joinGroup(code = '') {
     if (!needGroups()) { if (code) Store.set('joinCode', code); return; }
-    sheet(`<h4>Join a group</h4><form class="pform"><label>Invite code<input name="code" value="${esc(code)}" maxlength="12" placeholder="8 letters and numbers" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-family:var(--font-data)"></label><button class="btn primary">Join</button></form><p class="fine">Ask someone in the group to send you their invite link or code.</p>`, s => {
+    sheet(`<h4>Join a group</h4><form class="pform"><label>Invite code<input name="code" value="${esc(code)}" maxlength="12" placeholder="Letters and numbers" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-family:var(--font-data)"></label><button class="btn primary">Join</button></form><p class="fine">Ask someone in the group to send you their invite link or code.</p>`, s => {
       const f = s.querySelector('form'); if (!code) setTimeout(() => f.code.focus(), 350);
       f.onsubmit = async e => {
         e.preventDefault(); const btn = f.querySelector('.btn'); btn.disabled = true; btn.textContent = 'Joining…';
         const { data, error } = await Cloud.sb.rpc('join_group', { code: f.code.value.trim() });
-        if (error) { btn.disabled = false; btn.textContent = 'Join'; return showToast(/code/i.test(error.message) ? 'That code did not work. Check it and try again.' : error.message.slice(0, 80)); }
+        if (error || !data || !data.id) { btn.disabled = false; btn.textContent = 'Join'; return showToast(!error || /code/i.test(error.message) ? 'That code did not work. Check it and try again.' : error.message.slice(0, 80)); }
         Store.set('joinCode', ''); await Cloud.loadGroups(); await Cloud.loadFeed(); closeSheet(); setScope(data.id); showToast(`Welcome to ${data.name}`);
       };
     });
@@ -2057,8 +2057,8 @@ const Social = (() => {
     let g = S.groups.find(x => x.invite_code && x.invite_code.toUpperCase() === Fam.code);
     if (!g) {
       const { data, error } = await Cloud.sb.rpc('join_group', { code: Fam.code });
-      if (error) {
-        return famSwap(`${famBadge()}<h2>That invite didn't work</h2><p class="fw-sub">${/code/i.test(error.message) ? `The link may be old. Ask ${famWho()} to send you a new one.` : 'Something went wrong. Check your internet and try again.'}</p><button class="btn primary xl" data-fw="retry">Try again</button><button class="fw-later" data-fw="later">Close</button>`,
+      if (error || !data || !data.id) {
+        return famSwap(`${famBadge()}<h2>That invite didn't work</h2><p class="fw-sub">${!error || /code/i.test(error.message) ? `The link may be old. Ask ${famWho()} to send you a new one.` : 'Something went wrong. Check your internet and try again.'}</p><button class="btn primary xl" data-fw="retry">Try again</button><button class="fw-later" data-fw="later">Close</button>`,
           b => { b.querySelector('[data-fw="retry"]').onclick = famJoin; b.querySelector('[data-fw="later"]').onclick = famClose; });
       }
       g = data;
