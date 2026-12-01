@@ -1,6 +1,6 @@
 name: Photo check
 # Looks at new photos and videos on the server and removes nude ones (scripts/photo_check.py).
-# The database starts this within about a minute of an upload (supabase/31_photo_check_2.sql);
+# The database starts this within about a minute of an upload (supabase/32_photo_check_2.sql);
 # the timer below is a backstop. Logs are public: the script prints only counts.
 on:
   workflow_dispatch:

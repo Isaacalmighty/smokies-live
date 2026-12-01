@@ -81,7 +81,7 @@ Safety locks (update 30), after every update above (the stub's accounts are 30 d
 
 Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.
 
-Photo check (update 31), after every update above:
+Photo check (update 32), after every update above:
 
     psql -d t -f photo_check_test.sql
 

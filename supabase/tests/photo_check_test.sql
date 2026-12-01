@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP off
--- Photo check (update 31). Run after every update up to 30 (see README.md), then:
+-- Photo check (update 32). Run after every update up to 30 (see README.md), then:
 --   psql -d t -f photo_check_test.sql
--- (it loads 31_photo_check_1.sql and _2.sql itself after adding the storage columns the stub lacks)
+-- (it loads 32_photo_check_1.sql and _2.sql itself after adding the storage columns the stub lacks)
 -- Every line should start with "ok". Lines starting with "FAIL" are problems.
 alter table storage.objects add column if not exists created_at timestamptz not null default now();
 alter table storage.objects add column if not exists updated_at timestamptz not null default now();
@@ -12,8 +12,8 @@ create schema if not exists vault;
 create table if not exists vault.decrypted_secrets (name text, decrypted_secret text);
 do $$ begin create role service_role nologin; exception when duplicate_object then null; end $$;
 \set QUIET on
-\i ../31_photo_check_1.sql
-\i ../31_photo_check_2.sql
+\i ../32_photo_check_1.sql
+\i ../32_photo_check_2.sql
 \set QUIET off
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111','isaac@x'), ('22222222-2222-2222-2222-222222222222','mom@x'),
