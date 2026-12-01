@@ -1,4 +1,4 @@
--- Smokies Live update 31, part 2 of 2: the For You feed (the picking).
+-- Smokies Live update 32, part 2 of 2: the For You feed (the picking).
 -- Run part 1 first. Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- If Supabase shows "Potential issues detected", press "Run without RLS".
 --

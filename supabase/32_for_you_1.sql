@@ -1,4 +1,4 @@
--- Smokies Live update 31, part 1 of 2: the For You feed (what you've been into).
+-- Smokies Live update 32, part 1 of 2: the For You feed (what you've been into).
 -- Run after update 22 (reposts and hashtags) and update 30 (safety locks).
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- If Supabase shows "Potential issues detected", press "Run without RLS".

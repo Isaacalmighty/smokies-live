@@ -1,6 +1,6 @@
 /* =====================================================================
    FOR YOU: the Feed picks people's posts for each person.
-   - The picking happens on the server (supabase/31_for_you_2.sql), as you,
+   - The picking happens on the server (supabase/32_for_you_2.sql), as you,
      through the same privacy rules as everything else, so a family group or
      friends-only post can never reach someone who couldn't already see it.
    - It looks at: new posts, your friends, people you often like, hashtags you

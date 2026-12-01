@@ -1,6 +1,6 @@
--- For You feed (update 31).
+-- For You feed (update 32).
 -- Run after the update 22 setup in README.md (10, 20, 30, 21 and 22 all in), then:
---   psql -d t -f ../31_for_you_1.sql -f ../31_for_you_2.sql -f for_you_test.sql
+--   psql -d t -f ../32_for_you_1.sql -f ../32_for_you_2.sql -f for_you_test.sql
 -- people: 1 isaac, 2 mom (isaac's friend, in his family group), 3 troll (blocked by isaac), 4 neighbor,
 -- 5 stranger, 6-9 old accounts, a1-a5 throwaway accounts made today
 \set ON_ERROR_STOP off
