@@ -99,3 +99,8 @@ Invite links, badges and business QR scans (update 45), after the update 30 setu
     psql -d t -f ../45_grow_1.sql -f ../45_grow_2.sql -f grow_test.sql
 
 Expected: every line marked "(want ...)" shows that value (the "permission denied" errors are the checks working). A code is 6 letters and stays the same; a link shows only the inviter's first name; only a brand-new account (14 days) can be counted, once, never by yourself or across a block, at most 30 a day per inviter; joining makes you friends and tells the inviter; nobody can write invites or scan counts directly; scans count only for approved pages and only the owner sees them.
+Owner dashboard and clean-up (update 50), after the same setup as update 5 plus 02, 03_push, 04, 17_chat_snaps and 20_report_block_1..4:
+
+    psql -d t -f owner_test.sql
+
+Expected: 23 "ok" lines (the permission errors it prints are the checks working). Opens are counted once a day per account, made-up towns can't flood the list, only moderators can read the page and it holds only counts, videos over a minute are refused, stories go after 24 hours, news after 7 days, sightings, trail reports and pets after 14 days (with their photos), opened snap files are deleted but saved ones stay, and people's own posts, memories, board posts and group posts are never touched.
