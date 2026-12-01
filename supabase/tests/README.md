@@ -70,6 +70,11 @@ Notifications that bring people back (update 21), after the same setup as update
     psql -d t -f ../21_notify_1.sql -f ../21_notify_2.sql -f ../21_notify_3.sql -f notify_test.sql
 
 Expected: 27 "ok" lines and "0 failed of 27". Quiet hours hold likes and friend news overnight (Eastern, with daylight saving); friends hear about a friend's post once per 6 hours; likes and comments fold into one line that buzzes once and counts people, not taps; liking/unliking/liking doesn't re-notify; a 9th comment in a minute is refused; blocked and banned people notify nobody; nobody can write notifications or call the helpers from the app; at most 20 an hour from one person; only friends and family hear "going to" (past events never), with one more buzz at 3 friends; reminders go once; only the device's own account can forget it on sign-out.
+Reposts, replies, hashtags, mentions and trending (update 22), after the update 20 setup (with 10_friends.sql):
+
+    psql -d t -f ../22_reposts_1.sql -f ../22_reposts_2.sql -f ../22_reposts_3.sql -f reposts_test.sql
+
+Expected: every line marked "(want ...)" shows that value. Only posts shared with everyone can be reposted (not friends-only, family group, or posts by someone who blocked you); a repost keeps no photo, place or group of its own and can't be pointed elsewhere; one plain repost each; hashtags come from the words; private hashtags never show in search or trending; one person posting a tag many times doesn't make it trend; a reply to a reply joins the same thread; mentions reach only people who can see the post, never blocked people, and at most 5 per post; making a post friends-only removes plain reposts of it.
 Safety locks (update 30), after every update above (the stub's accounts are 30 days old unless a test says otherwise):
 
     psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql

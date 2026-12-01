@@ -1,0 +1,111 @@
+/* BUZZ: reposts, #hashtags, @mentions, replies and Trending in the Smokies (trending.js) */
+
+/* words: tappable #tags and @names, same size as the text around them */
+.htag,.men{display:inline;border:0;padding:0;margin:0;background:none;font:inherit;line-height:inherit;color:#8cc4ff;cursor:pointer;font-weight:600;text-align:inherit;border-radius:4px;transition:background .2s}
+.htag:active,.men:active{background:rgba(140,196,255,.18)}
+.media.words .htag,.media.words .men{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.55)}
+.media.say .htag,.media.say .men{color:#1f5f9f}
+.ptag .htag{font-weight:500}
+
+/* "Sam reposted" above a post */
+.post .via{display:flex;align-items:center;gap:6px;padding:10px 14px 0 46px;font-size:13px;color:var(--ink-faint)}
+.post .via .ic{width:15px;height:15px;color:var(--moss,#93b06c)}
+.post .via button{border:0;background:none;padding:0;font:600 13px var(--font-body);color:var(--ink-dim);cursor:pointer}
+
+/* repost button: count beside it, turns green, and does one full turn when you repost */
+.post .acts .rp{display:inline-flex;align-items:center;gap:3px;width:auto;min-width:40px;padding:0 6px}
+.post .acts .rp small{font:600 13px var(--font-body);color:var(--ink-dim)}
+.post .acts .rp.on .ic{color:var(--moss,#93b06c);stroke-width:2.4}
+.post .acts .rp.on small{color:var(--moss,#93b06c)}
+.post .acts .rp.spin .ic{animation:trSpin .62s cubic-bezier(.3,1.35,.5,1)}
+@keyframes trSpin{0%{transform:rotate(0) scale(1)}18%{transform:rotate(-24deg) scale(.86)}75%{transform:rotate(372deg) scale(1.14)}100%{transform:rotate(360deg) scale(1)}}
+html.easy .post .acts .rp{border-radius:99px;background:rgba(255,255,255,.08);padding:0 14px 0 10px;margin-right:6px;font:600 15px var(--font-body);color:var(--ink)}
+html.easy .post .acts .rp::after{content:"Repost"}
+html.easy .post .acts .rp.on::after{content:"Reposted"}
+
+/* a repost with words: the words, then the post it's about in a little box */
+.media.quote{padding:6px 14px 4px}
+.media.quote>p{margin:0 0 10px;font-size:16px;line-height:1.45;white-space:pre-line;color:var(--ink)}
+.qbox{display:flex;gap:10px;width:100%;box-sizing:border-box;align-items:stretch;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .35s var(--spring,cubic-bezier(.34,1.56,.64,1)),background .2s}
+.qbox:active{transform:scale(.98);background:rgba(255,255,255,.07)}
+.qbox img{width:72px;height:72px;flex:none;object-fit:cover;border-radius:10px}
+.qbox>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.qbox>span>b{display:flex;align-items:center;gap:6px;font-size:13px}
+.qbox>span>span{font-size:14px;line-height:1.4;color:var(--ink-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qbox.gone{align-items:center;color:var(--ink-faint);font-size:14px;cursor:default}
+.pgrid .grp{position:absolute;top:6px;left:6px;z-index:1;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.pgrid .grp .ic{width:16px;height:16px}
+
+/* the repost menu: two big plain buttons */
+.tr-rp h4,.tr-q h4{margin:4px 0 12px;font-size:18px;text-align:center}
+.tr-big{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .35s var(--spring,cubic-bezier(.34,1.56,.64,1)),background .2s;animation:trUp .42s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.tr-big+.tr-big{animation-delay:60ms}
+.tr-big:active{transform:scale(.97);background:rgba(255,255,255,.1)}
+.tr-big>.ic{width:28px;height:28px;flex:none;color:var(--moss,#93b06c)}
+.tr-big b{display:block;font-size:17px}.tr-big small{display:block;font-size:13.5px;color:var(--ink-dim);margin-top:2px}
+.tr-cancel{display:block;width:100%;padding:14px;border:0;background:none;color:var(--ink-dim);font:600 16px var(--font-body);cursor:pointer}
+.tr-q textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font:16px/1.45 var(--font-body);resize:none}
+.tr-qmeta{display:flex;justify-content:flex-end;margin:4px 2px 10px;font-size:12.5px;color:var(--ink-faint)}
+.tr-qmeta .low{color:var(--ember,#f0a35e);font-weight:700}
+.tr-q .btn.xl{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+@keyframes trUp{from{transform:translateY(14px);opacity:0}}
+
+/* people to @mention, right above where you type */
+.tr-sug{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none;animation:trUp .3s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.tr-sug::-webkit-scrollbar{display:none}
+.tr-sug button{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px 6px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:#1d2521;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.tr-sug button span{display:flex;flex-direction:column;line-height:1.15}.tr-sug b{font-size:13.5px}.tr-sug small{font-size:12px;color:var(--ink-faint)}
+
+/* comments: replies tucked under the comment they answer */
+.cm .crep{border:0;background:none;padding:0;color:var(--ink-dim);font:600 11.5px var(--font-body);cursor:pointer}
+.creplies{margin:-2px 0 4px 40px;border-left:2px solid rgba(255,255,255,.08);padding-left:10px}
+.creplies .cm{padding:6px 0;animation:trUp .35s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.creplies.fold .cm:nth-child(n+3){display:none}
+.cshow{border:0;background:none;padding:4px 0 6px;color:var(--ink-faint);font:600 12.5px var(--font-body);cursor:pointer}
+.crto{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:10px;background:rgba(140,196,255,.1);font-size:13px;color:var(--ink-dim)}
+.crto b{color:#8cc4ff}.crto button{margin-left:auto;border:0;background:none;color:var(--ink-dim);cursor:pointer;display:grid;place-items:center;width:28px;height:28px}
+html.easy .cm .crep{font-size:15px;padding:4px 6px}
+html.easy .creplies{margin-left:30px}
+
+/* the Trending card in the feed */
+.tr-rail{margin:10px 12px 14px;padding:12px 0 12px;border-radius:18px;background:linear-gradient(150deg,rgba(147,176,108,.16),rgba(88,122,143,.12));border:1px solid rgba(147,176,108,.22);animation:trUp .5s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.tr-rhead{display:flex;align-items:center;gap:10px;width:100%;padding:0 14px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.tr-rhead b{font:700 16px var(--font-display,var(--font-body))}
+.tr-flame{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--moss,#93b06c);color:#13200f}
+.tr-flame .ic{stroke-width:2.6}
+.tr-see{margin-left:auto;font-size:13px;color:var(--ink-dim)}
+.tr-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 2px;scrollbar-width:none}
+.tr-chips::-webkit-scrollbar{display:none}
+.tr-chips button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(10,16,13,.55);color:var(--ink);cursor:pointer;font:inherit;animation:trUp .45s var(--spring,cubic-bezier(.34,1.56,.64,1)) both;animation-delay:calc(var(--i,0) * 60ms);transition:transform .35s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+.tr-chips button:active{transform:scale(.95)}
+.tr-chips b{font-size:15px;color:#cfe3b2}.tr-chips small{font-size:12px;color:var(--ink-faint)}
+.tr-quiet{margin:8px 14px 0;font-size:13.5px;color:var(--ink-dim);line-height:1.4}
+
+/* the full-screen hashtag / trending page */
+#buzzView{position:fixed;inset:0;z-index:31;display:flex;flex-direction:column;background:#070a09;color:var(--ink);font-family:var(--font-body);animation:trIn .36s cubic-bezier(.2,.9,.3,1.08) both}
+#buzzView.out{animation:trOut .26s ease-in both}
+@keyframes trIn{from{transform:translateX(34px);opacity:0}}
+@keyframes trOut{to{transform:translateX(34px);opacity:0}}
+@media (min-width:761px){#buzzView{left:auto;width:520px;border-left:1px solid rgba(255,255,255,.08);box-shadow:-20px 0 60px rgba(0,0,0,.5)}}
+.tr-top .tr-h{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.tr-top .tr-h b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-top .tr-h small{font-size:12.5px;color:var(--ink-faint)}
+.tr-body{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-overflow-scrolling:touch}
+.tr-wait{text-align:center;padding:30px 0}
+.tr-sec{margin:18px 16px 8px;font:700 13px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.tr-list{list-style:none;margin:0;padding:0 8px}
+.tr-list li{border-radius:14px;animation:trUp .45s var(--spring,cubic-bezier(.34,1.56,.64,1)) both;animation-delay:calc(var(--i,0) * 55ms)}
+.tr-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 8px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;text-align:left;border-radius:14px;transition:background .2s}
+.tr-row:active{background:rgba(255,255,255,.06)}
+.tr-n{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:rgba(147,176,108,.18);color:#cfe3b2;font:700 15px var(--font-body)}
+.tr-list li:first-child .tr-n{background:var(--moss,#93b06c);color:#13200f}
+.tr-t{display:flex;flex-direction:column;min-width:0;flex:1}.tr-t b{font-size:17px}.tr-t small{font-size:13px;color:var(--ink-faint)}
+.tr-go{font-size:22px;color:var(--ink-faint)}
+.tr-hide{margin:-6px 0 6px 54px;border:0;background:none;color:#ff7b6b;font:600 12.5px var(--font-body);cursor:pointer;padding:4px 0}
+.tr-none,.tr-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 28px;color:var(--ink-dim);line-height:1.5}
+.tr-none b,.tr-empty b{color:var(--ink);font-size:17px}.tr-none p,.tr-empty p{margin:0}
+.tr-none>.ic,.tr-empty>.ic{width:44px;height:44px;color:var(--moss,#93b06c);animation:trBob 2.6s ease-in-out 3}
+@keyframes trBob{50%{transform:translateY(-5px) rotate(-4deg)}}
+.tr-write{font:700 16px var(--font-body)!important;letter-spacing:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px 4px;width:calc(100% - 32px)}
+.tr-how{text-align:center;margin:18px 24px 0}
+html.easy #buzzView>*{zoom:var(--ez)}
+@media (prefers-reduced-motion:reduce){#buzzView,.tr-list li,.tr-chips button,.tr-rail,.tr-big,.tr-sug,.creplies .cm,.post .acts .rp.spin .ic,.tr-none>.ic,.tr-empty>.ic{animation:none}}
