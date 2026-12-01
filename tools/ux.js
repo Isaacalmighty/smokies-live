@@ -138,6 +138,7 @@ const UX = (() => {
     ['🐾', 'Lost or found pet', 'People nearby get an alert', () => Locals.compose('P')],
     ['⚡', 'Power outage', 'Let neighbors know', () => Locals.compose('O')],
     ['🎪', 'Local event', 'Games, church, community events', () => Locals.compose('E')],
+    ['🏷️', 'Sell or give away', 'Marketplace: sell, give away, or ask for something', () => window.Market ? Market.sell() : Social.openCreate('post')],
     ['🏪', 'Business deal', 'Your page, today\'s special, a deal, live music', () => window.Biz ? Biz.share() : Locals.compose('B')],
     ['🕰️', 'Old photo or story', 'Pin a memory where it happened', () => Locals.compose('M')],
   ];
@@ -240,12 +241,13 @@ const UX = (() => {
     if (window.Biz) try { return Biz.todayHTML(); } catch (e) { console.warn('[ux] biz', e); }
     return `<div class="uxsponsor"><span class="tag">Featured</span><b>Your restaurant or shop here</b><small>Local businesses will be able to feature a deal or tonight's special right here. Own one?</small><button class="uxlink" data-hub="board">Post to the local board for free ›</button></div>`;
   }
+  function market() { if (window.Market) try { return Market.todayHTML(); } catch (e) { console.warn('[ux] market', e); } return ''; }
   function chips(list) { return `<div class="uxchips">${list.map(([tab, ic, l]) => `<button data-hub="${tab}">${ic} ${esc(l)}</button>`).join('')}</div>`; }
   function today(el) {
     const w = who(), date = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
     const parts = {
       visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('Getting around', 'roads', roads(), 'Roads'), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), sponsor()],
-      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), sponsor()],
+      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), market(), sponsor()],
       explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
     }[w];
     el.innerHTML = `<header class="uxtop"><div><small>${esc(date)}</small><b>${greet()}${w === 'local' ? ', neighbor' : ''}.</b></div><div class="uxchipsr"><button class="uxwho" data-home aria-label="Change your town">📍 ${esc(home().n)} ▾</button><button class="uxwho" data-who aria-label="Change who this is for">${WHO.find(x => x[0] === w)[1]} ${esc(WHO.find(x => x[0] === w)[2])} ▾</button></div></header>
@@ -265,6 +267,7 @@ const UX = (() => {
     el.innerHTML = `<header class="uxtop uxtopback"><button class="uxback" data-v="feed" aria-label="Back to the feed">‹</button><div><b>More</b></div></header><div class="uxbody">
       <div class="uxsec"><button class="uxitem uxeasy" data-easy role="switch" aria-checked="${easy}"><span class="ic">🔎</span><span class="t"><b>Bigger words and buttons</b><small>${easy ? 'On: easier to read and tap' : 'Easier to read and tap'}</small></span><span class="uxsw" aria-hidden="true"><i></i></span></button>${wpSub ? `<button class="uxitem uxeasy" data-notify style="margin-top:8px"><span class="ic">🔔</span><span class="t"><b>Notifications</b><small>${wpSub}</small></span><i>›</i></button>` : ''}</div>
       <div class="uxsec"><div class="uxeyebrow">You</div>${item('data-v="profile" data-groups', '👪', 'Family groups', 'Private posts only your group can see')}${item('data-v="activity"', '🔔', 'Activity', 'Likes, comments, news since you last looked')}${item('data-dm', '💬', 'Messages', 'Private messages with people and family')}${item('data-friends', '🤝', 'Friends', 'Find people, friend requests')}${item('data-grow="invite"', '🥾', 'Invite friends', 'Your own link. Earn trail badges.')}</div>
+      <div class="uxsec"><div class="uxeyebrow">Community</div>${item('data-market=""', '🏷️', 'Marketplace', 'Buy, sell and give away with neighbors')}${item('data-pgroups=""', '🥾', 'Groups', 'Hiking, fishing, yard sales, church and more')}</div>
       <div class="uxsec"><div class="uxeyebrow">This app is for</div><div class="uxseg">${WHO.map(([k, ic, n]) => `<button data-setwho="${k}" aria-pressed="${k === w}">${ic} ${esc(n)}</button>`).join('')}</div><p class="uxfine" style="margin:8px 2px 0">Changes what Today shows first. ${w === 'local' ? 'Local\'s mode is on: tourist stuff is tucked away.' : ''}</p></div>
       <div class="uxsec"><div class="uxeyebrow">Plan</div>${item('data-hub="go"', '🎯', 'Is it worth going?', 'A 0 to 10 score for each spot right now')}${item('data-hub="sky"', '🌄', 'Sunrise and fog forecast', 'Sea of clouds, best overlook')}${item('data-hub="roads"', '🚗', 'Roads and the Parkway clock', 'Drive times and back roads')}${item('data-tour', '🎬', 'Grand tour', 'A flyover of the whole park')}<div class="uxstops">${stops}</div></div>
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-biz=""', '🏪', 'Local businesses', 'Pages, deals, specials, live music')}${item('data-hub="events"', '🗓️', 'Events calendar', 'What\'s on, and who\'s going')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>

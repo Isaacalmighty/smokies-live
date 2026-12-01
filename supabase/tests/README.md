@@ -110,3 +110,9 @@ Owner dashboard and clean-up (update 50), after the same setup as update 5 plus 
     psql -d t -f owner_test.sql
 
 Expected: 23 "ok" lines (the permission errors it prints are the checks working). Opens are counted once a day per account, made-up towns can't flood the list, only moderators can read the page and it holds only counts, videos over a minute are refused, stories go after 24 hours, news after 7 days, sightings, trail reports and pets after 14 days (with their photos), opened snap files are deleted but saved ones stay, and people's own posts, memories, board posts and group posts are never touched.
+Marketplace and public groups (updates 46 and 47), after every update up to 33:
+
+    psql -d t -f ../46_market_1.sql -f ../46_market_2.sql -f ../47_public_groups_1.sql -f ../47_public_groups_2.sql
+    cd supabase/tests && psql -d t -f market_groups_test.sql
+
+Expected: ALL PASSED. Listings follow their post (blocked, reported and taken-down ones disappear), no links, no price games, renew stops at 30 days, new accounts get 3 a day; family groups can never turn public or be read by outsiders; public groups wait for a moderator, only members post, comment or like, there's no chat, nobody gets pinged for every post, removed people stay out, and a take-down stops posting.
