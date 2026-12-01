@@ -5,7 +5,8 @@
 -- How a post is picked for you (each post from the last 3 weeks gets points):
 --  * New posts get points that fade over a day or two.
 --  * Your friends' posts, and people whose posts you often like or comment on.
---  * Hashtags you like, comment on, repost, watch or use yourself (#bears, #cadescove...).
+--  * Hashtags you like, comment on, repost, watch or use yourself (#bears, #cadescove...),
+--    plus the things you picked under "What are you into?".
 --    "Show me less like this" works the other way.
 --  * Near where you live.
 --  * Liked, commented and reposted by lots of different people.
@@ -22,7 +23,8 @@
 --    at the very top, so they're never buried.
 --  * It only reads, and looks at no more than 400 recent posts, so it's quick on the free plan.
 
-create or replace function public.for_you(near_lng double precision default null, near_lat double precision default null, lim int default 60)
+drop function if exists public.for_you(double precision, double precision, int);
+create or replace function public.for_you(near_lng double precision default null, near_lat double precision default null, lim int default 60, picks text[] default '{}')
 returns table (id uuid, score real, why text)
 language sql stable security invoker set search_path = public as $$
 with me as (select auth.uid() as uid),
@@ -36,7 +38,11 @@ acts as (
     union all select s.post_id, case s.kind when 'watched' then 1.5 else -4.0 end, s.created_at from feed_signals s, me where s.user_id = me.uid and s.created_at > now() - interval '60 days'
   ) a order by t desc limit 400
 ),
-tastes as (select h tag, sum(a.w) w from acts a join posts p on p.id = a.pid cross join unnest(p.hashtags) h group by h),
+tastes as (select tag, sum(w) w from (
+    select h tag, a.w from acts a join posts p on p.id = a.pid cross join unnest(p.hashtags) h
+    union all  -- the things you said you're into when you started (kept on your phone, at most 12)
+    select lower(k), 2.0 from unnest((coalesce(picks, '{}'))[1:12]) k where lower(k) ~ '^[a-z][a-z0-9_]{1,29}$'
+  ) z group by tag),
 tnorm as (select tag, w / greatest(3.0, (select max(abs(w)) from tastes)) w from tastes),            -- -1 to 1
 pals as (select p.user_id who, sum(a.w) w from acts a join posts p on p.id = a.pid, me where p.user_id <> me.uid group by 1),
 hid as (select s.post_id from feed_signals s, me where s.user_id = me.uid and s.kind = 'less'),
@@ -112,7 +118,7 @@ from spread
 order by s1 desc, id
 limit least(greatest(coalesce(lim, 60), 1), 100);
 $$;
-revoke all on function public.for_you(double precision, double precision, int) from public;
-grant execute on function public.for_you(double precision, double precision, int) to anon, authenticated;
+revoke all on function public.for_you(double precision, double precision, int, text[]) from public;
+grant execute on function public.for_you(double precision, double precision, int, text[]) to anon, authenticated;
 
 select 'All done. The For You feed is on.' as result;

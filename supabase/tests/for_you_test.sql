@@ -113,3 +113,7 @@ select 'at most 300 signals a day (want 300)', count(*) from public.feed_signals
 select 'limit of 500 asked gives at most 100 (want t)', count(*) <= 100 from public.for_you(null, null, 500);
 set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
 select 'neighbor posted 310 times, still at most 3 of the top 10 (want t)', (select count(*) from (select id from public.for_you() order by score desc limit 10) z join public.posts p on p.id = z.id where p.user_id = :'nb') <= 3;
+set role anon;
+set request.jwt.claim.sub = '';
+select 'brand-new person who picked #waterfalls sees the waterfall post picked for that (want tag:waterfalls)', why from public.for_you(null, null, 100, array['Waterfalls', 'bad tag!']) where id = :'falls';
+select 'odd picks are ignored, not an error (want t)', count(*) > 0 from public.for_you(null, null, 10, array['<script>', '', null]);
