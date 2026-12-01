@@ -279,9 +279,15 @@ const UX = (() => {
     ['dm', '💬', 'Messages', 'When someone sends you a message'],
     ['group_post', '👪', 'Family posts', 'New photos and posts in your family groups'],
     ['comment', '🗨️', 'Comments', 'When someone comments on your post'],
+    ['reply', '↩️', 'Replies', 'When someone replies to your comment'],
+    ['mention', '@', 'Mentions', 'When someone @mentions you'],
+    ['friend_post', '🧑‍🤝‍🧑', 'Friends\' new posts', 'When a friend shares something new'],
     ['like', '❤️', 'Likes', 'When someone likes your post'],
+    ['repost', '🔁', 'Reposts', 'When someone reposts your post'],
     ['tag', '🏷️', 'Tagged in a photo', 'When family tags you in a photo'],
     ['friend_request', '🤝', 'Friends', 'When someone wants to be friends, or says yes'],
+    ['event_friends', '🎟️', 'Friends going to events', 'When friends or family say they\'re going'],
+    ['event_soon', '🗓️', 'Event reminders', 'The day before an event you\'re going to'],
     ['group_join', '👋', 'New family members', 'When someone joins your family group'],
     ['alerts', '⛈️', 'Weather warnings', 'Floods, storms and fire warnings near your home town'],
   ];
@@ -299,7 +305,8 @@ const UX = (() => {
       ${note ? `<p class="uxfine" style="margin:8px 2px">${note}</p>` : ''}
       <div class="uxeyebrow" style="margin:16px 2px 8px">Tell me about</div>
       <div class="uxnlist${on ? '' : ' dim'}">${NKINDS.map(([k, ic, n, d]) => sw(`data-nkind="${k}"`, ic, n, d, !off.has(k), !on)).join('')}</div>
-      <p class="uxfine" style="margin:12px 2px 4px">Messages, friends, comments, likes and family posts need you signed in.</p>`);
+      <p class="uxfine" style="margin:12px 2px 4px">Messages, friends, comments, likes and family posts need you signed in.</p>
+      <p class="uxfine" style="margin:4px 2px 4px">🌙 Quiet at night: likes, friends' posts and event news that come in between 10 PM and 7 AM wait for one "Good morning" note at 8. Messages and weather warnings still come right away.</p>`);
     s.querySelector('[data-nmaster]').onclick = async e => { const b = e.currentTarget; press(b); await (on ? W.turnOff() : W.turnOn()); notifySheet(); if (document.body.dataset.view === 'more') more($('#sv-more')); };
     s.querySelectorAll('[data-nkind]').forEach(b => b.onclick = () => {
       if (W.state() !== 'on') { W.turnOn().then(() => notifySheet()); return; }

@@ -1345,6 +1345,9 @@ const Social = (() => {
     if (n.kind === 'tag') return `${w} tagged you in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     if (n.kind === 'friend_request') return `${w} wants to be friends`;
     if (n.kind === 'friend_accept') return `${w} said yes. You're friends now`;
+    if (n.kind === 'friend_post') return `${w}${n.n > 1 ? ` and ${n.n - 1} other friend${n.n > 2 ? 's' : ''} posted` : ' shared a new post'}${n.text ? ': ' + e(n.text) : ''}`;
+    if (n.kind === 'event_friends') return `${w}${n.n > 1 ? ` and ${n.n - 1} other friend${n.n > 2 ? 's are' : ' are'}` : ' is'} going to ${B(e(n.text || 'an event'))}`;
+    if (n.kind === 'event_soon') return `Tomorrow: ${B(e(n.text || 'an event'))}. You said you're going`;
     if (n.kind === 'group_post') return `${w} posted in ${gn}${n.text ? ': ' + e(n.text) : ''}`;
     return `${w} joined ${gn}`;
   }
@@ -1832,7 +1835,7 @@ const Social = (() => {
   }
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
-    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.kind === 'group_msg' ? { tid: 'g:' + n.group_id } : /^friend_/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
+    Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.kind === 'group_msg' ? { tid: 'g:' + n.group_id } : /^event_/.test(n.kind) && n.ref ? { ev: n.ref } : /^friend_(request|accept)$/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
     L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
@@ -1840,11 +1843,12 @@ const Social = (() => {
     Object.keys(S.likes).length && rows.push({ t: new Date(Math.max(...Object.values(S.likes))).toISOString(), a: meAcct(), html: `You liked ${Object.keys(S.likes).length} post${Object.keys(S.likes).length > 1 ? 's' : ''}` });
     rows.sort((x, y) => new Date(y.t || 0) - new Date(x.t || 0));
     const newer = rows.filter(r => new Date(r.t || 0) > since), older = rows.filter(r => !(new Date(r.t || 0) > since));
-    const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.uid ? `data-uid="${r.uid}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
+    const row = r => `<button class="arow${r.unread ? ' unread' : ''}" ${r.k ? `data-k="${r.k}" data-i="${r.i}"` : r.fid ? `data-fid="${esc(r.fid)}"` : r.tid ? `data-tid="${r.tid}"` : r.uid ? `data-uid="${r.uid}"` : r.ev ? `data-ev="${esc(r.ev)}"` : r.gid ? `data-gid="${r.gid}"` : ''}>${avatar(r.a, 40)}<div>${r.html}<small>${ago(r.t)}</small></div>${r.img ? `<img src="${esc(r.img)}" alt="" onerror="this.remove()">` : ''}</button>`;
     $('#sv-activity').innerHTML = `<header class="top"><b class="title">Activity</b><button class="ib dmb" data-dm aria-label="Messages">${svg('send')}<i class="cnt" hidden></i></button></header>${newer.length ? '<div class="sideHead">New</div>' + newer.map(row).join('') : ''}<div class="sideHead">Earlier</div>${older.map(row).join('') || '<p class="fine aempty">Nothing yet.</p>'}`;
     $('#sv-activity').querySelectorAll('.arow[data-k]').forEach(b => b.onclick = () => { setView('map'); Live.focus(b.dataset.k, +b.dataset.i); });
     $('#sv-activity').querySelectorAll('.arow[data-fid]').forEach(b => b.onclick = () => openPost(b.dataset.fid));
     $('#sv-activity').querySelectorAll('.arow[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+    $('#sv-activity').querySelectorAll('.arow[data-ev]').forEach(b => b.onclick = () => { location.hash = '#event=' + encodeURIComponent(b.dataset.ev); });
     $('#sv-activity').querySelectorAll('.arow[data-tid]').forEach(b => b.onclick = () => openMessages(b.dataset.tid));
     $('#sv-activity').querySelectorAll('.arow[data-gid]').forEach(b => b.onclick = () => { setView('feed'); setScope(b.dataset.gid); });
     Inbox.badge();
@@ -1872,7 +1876,7 @@ const Social = (() => {
     if (q('[data-notify]')) q('[data-notify]').onclick = e => window.UX && UX.notify(e);
     if (q('[data-peasy]')) q('[data-peasy]').onclick = e => { const b = e.currentTarget; Easy.set(!Easy.on); b.setAttribute('aria-checked', Easy.on); setTimeout(renderProfile, 260); };
     v.querySelectorAll('.pgroups [data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
-    if (q('[data-out]')) q('[data-out]').onclick = async () => { await Cloud.sb.auth.signOut(); S.me = await Store.get('me', null); refresh(); };
+    if (q('[data-out]')) q('[data-out]').onclick = async () => { if (window.WebPush && WebPush.forget) await Promise.race([WebPush.forget(), new Promise(r => setTimeout(r, 3000))]).catch(() => { }); await Cloud.sb.auth.signOut(); S.me = await Store.get('me', null); refresh(); };
     v.querySelectorAll('.pgrid button[data-id]').forEach(b => b.onclick = () => { const p = L.find(x => x.id === b.dataset.id); if (p && p.place) showOnMap({ place: p.place, ref: { id: p.id } }); });
   }
   function settingsRows() { // the two settings people look for most, right on their profile

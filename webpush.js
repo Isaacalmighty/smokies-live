@@ -142,7 +142,11 @@
     LS.set('smokies.notify.off', JSON.stringify(off));
     try { const sub = await (await registration()).pushManager.getSubscription(); if (sub) await save(sub); } catch (e) { }
   }
-  window.WebPush = { state: () => state, turnOn, turnOff, prefs, setPrefs, onChange: f => listeners.add(f), check };
+  // signing out: this browser stops getting the account's messages and likes (weather warnings stay on)
+  async function forget() {
+    try { const sub = await (await registration()).pushManager.getSubscription(); if (sub && accessToken()) await rpc('forget_device', { p_token: sub.endpoint }); } catch (e) { }
+  }
+  window.WebPush = { state: () => state, turnOn, turnOff, prefs, setPrefs, forget, onChange: f => listeners.add(f), check };
   LS.set('smokies.wp.visits', String((+LS.get('smokies.wp.visits') || 0) + 1));
   setTimeout(check, 5000);
   setTimeout(maybeInvite, 45000);
