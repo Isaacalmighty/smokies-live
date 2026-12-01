@@ -217,6 +217,6 @@ const Buzz = (() => {
     if (e.target.closest('[data-trall]')) { e.preventDefault(); return open(); }
   }, true);
 
-  return { repost, openTag, openMention, openPost, suggest, rail, open, load, close };
+  return { repost, openTag, openMention, openPost, suggest, rail, open, load, close, tags: () => T.tags || [] };
 })();
 window.Buzz = Buzz;
