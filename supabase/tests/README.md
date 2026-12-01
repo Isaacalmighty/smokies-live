@@ -116,3 +116,8 @@ Marketplace and public groups (updates 46 and 47), after every update up to 33:
     cd supabase/tests && psql -d t -f market_groups_test.sql
 
 Expected: ALL PASSED. Listings follow their post (blocked, reported and taken-down ones disappear), no links, no price games, renew stops at 30 days, new accounts get 3 a day; family groups can never turn public or be read by outsiders; public groups wait for a moderator, only members post, comment or like, there's no chat, nobody gets pinged for every post, removed people stay out, and a take-down stops posting.
+One search for everything (update 44), after the update 30 setup above:
+
+    psql -d t -f ../44_search.sql -f search_test.sql
+
+Expected: every line marked "(want ...)" shows that value (one "permission denied for table hidden_hashtags" ERROR is expected: the app can't read the moderators' hidden list). Search only returns what the person could already open: family group posts for members, friends-only posts for friends, nothing from blocked (either way) or banned people, no taken-down posts, no stories; hashtag counts only count posts you can see, and tags moderators hid never show; signed out sees public posts only; wildcards, quotes and symbols can't widen a search; at most 40 results of a kind.
