@@ -115,12 +115,6 @@
 "not recently confirmed open"
 ],
 [
-"State Employees' Credit Union",
--83.45484,
-35.41927,
-"not recently confirmed open"
-],
-[
 "CashPoints\u00ae ATM",
 -83.45471,
 35.41947,
@@ -371,12 +365,6 @@
 -83.44696,
 35.42679,
 "permanently closed"
-],
-[
-"First Citizens Bank ATM",
--83.44726,
-35.42656,
-"not recently confirmed open"
 ],
 [
 "LibertyX Bitcoin ATM",
@@ -991,12 +979,6 @@
 "not recently confirmed open"
 ],
 [
-"Mollies Ridge Shelter",
--83.79364,
-35.54585,
-"not recently confirmed open"
-],
-[
 "Great Smoky Mountains National Park",
 -83.66151,
 35.61619,
@@ -1534,12 +1516,6 @@
 "Bitstop Bitcoin ATM",
 -84.01691,
 35.71617,
-"not recently confirmed open"
-],
-[
-"Murphy USA",
--84.01517,
-35.71604,
 "not recently confirmed open"
 ],
 [
@@ -3133,12 +3109,6 @@
 "not recently confirmed open"
 ],
 [
-"East Tennessee Insurors",
--83.96654,
-35.75562,
-"not recently confirmed open"
-],
-[
 "State Farm",
 -83.96739,
 35.75539,
@@ -3148,12 +3118,6 @@
 "Maryville Properties, Inc",
 -83.96388,
 35.75546,
-"not recently confirmed open"
-],
-[
-"RE/MAX FIRST",
--83.9639,
-35.75544,
 "not recently confirmed open"
 ],
 [
@@ -3361,21 +3325,9 @@
 "not recently confirmed open"
 ],
 [
-"Pizza Hut",
--83.97405,
-35.75912,
-"not recently confirmed open"
-],
-[
 "First Tennessee Bank",
 -83.97376,
 35.75803,
-"not recently confirmed open"
-],
-[
-"State Farm",
--83.97482,
-35.75814,
 "not recently confirmed open"
 ],
 [
@@ -3523,6 +3475,12 @@
 "not recently confirmed open"
 ],
 [
+"Batteries Plus Phone Repair",
+-83.98704,
+35.76939,
+"old name, current name from OpenStreetMap"
+],
+[
 "Which Wich?",
 -83.98708,
 35.76967,
@@ -3551,12 +3509,6 @@
 -83.98694,
 35.76876,
 "permanently closed"
-],
-[
-"DICK'S Sporting Goods",
--83.98545,
-35.76876,
-"not recently confirmed open"
 ],
 [
 "US Army Recruiting Office Maryville",
@@ -3631,6 +3583,12 @@
 "not recently confirmed open"
 ],
 [
+"KARM Stores",
+-83.97411,
+35.76697,
+"old name, current name from OpenStreetMap"
+],
+[
 "LibertyX Bitcoin ATM",
 -83.97409,
 35.7683,
@@ -3655,12 +3613,6 @@
 "duplicate of 'Mother Earth Meats' 0.2 km away"
 ],
 [
-"Hatcher's Martial Arts",
--83.95959,
-35.76766,
-"not recently confirmed open"
-],
-[
 "Tatsuo Goshin JuJutsu",
 -83.95964,
 35.76756,
@@ -3677,6 +3629,12 @@
 -83.96995,
 35.76599,
 "not recently confirmed open"
+],
+[
+"Little 5 Points",
+-83.9608,
+35.76582,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Mother's Daughter Bread",
@@ -3737,12 +3695,6 @@
 -83.98083,
 35.7643,
 "permanently closed"
-],
-[
-"The UPS Store",
--83.98085,
-35.76421,
-"not recently confirmed open"
 ],
 [
 "Hall's Salvage",
@@ -3838,12 +3790,6 @@
 "A&R Law Firm  - Jennifer JJ Adkins",
 -83.97699,
 35.76225,
-"not recently confirmed open"
-],
-[
-"Check Into Cash",
--83.97742,
-35.76229,
 "not recently confirmed open"
 ],
 [
@@ -5353,12 +5299,6 @@
 "named after the region, not a place"
 ],
 [
-"Twin Creeks Picnic Pavilion",
--83.50234,
-35.68754,
-"not recently confirmed open"
-],
-[
 "Twin Creeks Uplands Research Laboratory",
 -83.49975,
 35.68746,
@@ -6691,12 +6631,6 @@
 "not recently confirmed open"
 ],
 [
-"The UPS Store",
--83.49632,
-35.72317,
-"not recently confirmed open"
-],
-[
 "Black Bear'S View",
 -83.49768,
 35.72404,
@@ -6718,12 +6652,6 @@
 "Expressions Wholesale Art",
 -83.4911,
 35.72521,
-"not recently confirmed open"
-],
-[
-"Trentham Place",
--83.49205,
-35.72497,
 "not recently confirmed open"
 ],
 [
@@ -9073,12 +9001,6 @@
 "copy of 'Granny's Kitchen' (3.5 km away, no street address)"
 ],
 [
-"Pink Motel",
--83.31306,
-35.49531,
-"not recently confirmed open"
-],
-[
 "village leather",
 -83.31301,
 35.49545,
@@ -9161,12 +9083,6 @@
 -83.30637,
 35.50014,
 "named after the region, not a place"
-],
-[
-"Piney Grove Church",
--83.29623,
-35.50324,
-"copy of 'Piney Grove Church' (84.7 km away, no street address)"
 ],
 [
 "Great Smoky Mountain National Park",
@@ -10957,6 +10873,12 @@
 "not recently confirmed open"
 ],
 [
+"Fairfield by Marriott Inn & Suites Knoxville Airport Alcoa",
+-83.9887,
+35.79679,
+"old name, current name from OpenStreetMap"
+],
+[
 "HOTWORX",
 -83.99329,
 35.79507,
@@ -11131,6 +11053,12 @@
 "not recently confirmed open"
 ],
 [
+"Joanne P. Baird, MD",
+-83.9883,
+35.7885,
+"old name, current name from OpenStreetMap"
+],
+[
 "Elux Blanc Nail Bar",
 -83.98902,
 35.78817,
@@ -11171,6 +11099,12 @@
 -83.99208,
 35.77138,
 "not recently confirmed open"
+],
+[
+"Cato Fashions",
+-83.99084,
+35.77039,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Bungalow Elementary School",
@@ -11303,6 +11237,12 @@
 -83.98498,
 35.77226,
 "not recently confirmed open"
+],
+[
+"Ross Dress for Less",
+-83.98542,
+35.77031,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Chili's Grill & Bar",
@@ -11929,6 +11869,12 @@
 "not recently confirmed open"
 ],
 [
+"Rico's Auto Detail",
+-83.96657,
+35.8488,
+"old name, current name from OpenStreetMap"
+],
+[
 "WoodSpring Suites Knoxville Airport",
 -83.96633,
 35.84793,
@@ -12343,6 +12289,12 @@
 "not recently confirmed open"
 ],
 [
+"ATI Physical Therapy",
+-84.06717,
+35.86167,
+"old name, current name from OpenStreetMap"
+],
+[
 "US Cleaners",
 -84.06695,
 35.86182,
@@ -12358,12 +12310,6 @@
 "Cindy Epperly Coldwell Banker Wallace & Wallace Realtors",
 -84.0657,
 35.86255,
-"not recently confirmed open"
-],
-[
-"Starbucks",
--84.06681,
-35.86276,
 "not recently confirmed open"
 ],
 [
@@ -13363,12 +13309,6 @@
 "not recently confirmed open"
 ],
 [
-"Lucky Asian Mart",
--84.04301,
-35.92562,
-"not recently confirmed open"
-],
-[
 "The Studio at f/32",
 -84.04428,
 35.92562,
@@ -13439,6 +13379,12 @@
 -84.04909,
 35.92494,
 "not recently confirmed open"
+],
+[
+"Mr. Cool Complete Auto Care",
+-84.04983,
+35.92419,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Knoxville Technology Services",
@@ -13891,12 +13837,6 @@
 "not recently confirmed open"
 ],
 [
-"Exxon",
--84.06646,
-35.92477,
-"not recently confirmed open"
-],
-[
 "Bitcoin Depot | Bitcoin ATM",
 -84.06671,
 35.92505,
@@ -14245,12 +14185,6 @@
 "not recently confirmed open"
 ],
 [
-"Atria Weston Place",
--84.02862,
-35.9466,
-"not recently confirmed open"
-],
-[
 "Summit Strategic Solutions",
 -84.02774,
 35.94773,
@@ -14458,12 +14392,6 @@
 "LibertyX Bitcoin ATM",
 -84.0355,
 35.92882,
-"not recently confirmed open"
-],
-[
-"Taco Bell",
--84.03316,
-35.92904,
 "not recently confirmed open"
 ],
 [
@@ -15313,6 +15241,12 @@
 "not recently confirmed open"
 ],
 [
+"Mountain Commerce Bank",
+-84.00314,
+35.93301,
+"old name, current name from OpenStreetMap"
+],
+[
 "TGI Fridays",
 -84.0034,
 35.9345,
@@ -15347,6 +15281,12 @@
 -84.0009,
 35.93411,
 "not recently confirmed open"
+],
+[
+"J P Coffin's",
+-84.00029,
+35.93435,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Kirkpatrick Dental Management, Llc.",
@@ -15697,12 +15637,6 @@
 "not recently confirmed open"
 ],
 [
-"Denton's",
--84.02061,
-35.9321,
-"permanently closed"
-],
-[
 "Knoxville Health Solutions",
 -84.02053,
 35.93284,
@@ -15761,12 +15695,6 @@
 -84.01237,
 35.9413,
 "permanently closed"
-],
-[
-"Weigel's",
--84.01176,
-35.94165,
-"not recently confirmed open"
 ],
 [
 "Middlebrook Surgery Center",
@@ -16105,12 +16033,6 @@
 "permanently closed"
 ],
 [
-"Berry Highland Memorial",
--83.99126,
-35.93745,
-"not recently confirmed open"
-],
-[
 "Abstract Title Inc",
 -83.99049,
 35.93774,
@@ -16192,12 +16114,6 @@
 "Salon Logic",
 -83.98606,
 35.93901,
-"not recently confirmed open"
-],
-[
-"White Fox Beads",
--83.98588,
-35.939,
 "not recently confirmed open"
 ],
 [
@@ -16471,10 +16387,10 @@
 "not recently confirmed open"
 ],
 [
-"Toddy's Liquor and Wine",
--83.98434,
-35.94143,
-"not recently confirmed open"
+"Nadeau - Furniture With a Soul",
+-83.98538,
+35.94171,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Marble Slab Creamery",
@@ -16552,12 +16468,6 @@
 "Blue Ridge Mountain Sports - Knoxville",
 -83.98101,
 35.94042,
-"not recently confirmed open"
-],
-[
-"Regions Bank",
--83.98017,
-35.94064,
 "not recently confirmed open"
 ],
 [
@@ -16679,12 +16589,6 @@
 -83.99323,
 35.93615,
 "permanently closed"
-],
-[
-"CVS Pharmacy",
--83.9946,
-35.9355,
-"not recently confirmed open"
 ],
 [
 "The-cumberland-companies--llc",
@@ -16987,6 +16891,12 @@
 "not recently confirmed open"
 ],
 [
+"Sullivan's Fine Food",
+-84.01964,
+35.90487,
+"old name, current name from OpenStreetMap"
+],
+[
 "Kpv Enterprises Llc",
 -84.02098,
 35.90596,
@@ -16997,12 +16907,6 @@
 -84.0209,
 35.90571,
 "permanently closed"
-],
-[
-"Laundromat",
--84.02048,
-35.90485,
-"not recently confirmed open"
 ],
 [
 "LibertyX Bitcoin ATM",
@@ -17056,12 +16960,6 @@
 "Star Powersports and Marine",
 -83.95485,
 35.90731,
-"not recently confirmed open"
-],
-[
-"Aiden Bren Salon and Boutique",
--83.95473,
-35.90701,
 "not recently confirmed open"
 ],
 [
@@ -17539,6 +17437,12 @@
 "not recently confirmed open"
 ],
 [
+"Buddy's Bar-B-Q",
+-83.90591,
+35.93393,
+"old name, current name from OpenStreetMap"
+],
+[
 "Blimpie",
 -83.90577,
 35.93367,
@@ -17554,12 +17458,6 @@
 "First Horizon Bank",
 -83.90486,
 35.93405,
-"not recently confirmed open"
-],
-[
-"Home Federal Bank",
--83.90401,
-35.93331,
 "not recently confirmed open"
 ],
 [
@@ -17755,6 +17653,12 @@
 "permanently closed"
 ],
 [
+"Aretha's Knoxville",
+-83.91076,
+35.94333,
+"old name, current name from OpenStreetMap"
+],
+[
 "Experts Exterior and Door Installation",
 -83.9071,
 35.94165,
@@ -17933,6 +17837,12 @@
 -83.87812,
 35.92162,
 "not recently confirmed open"
+],
+[
+"Thai Time Restaurant",
+-83.87477,
+35.92158,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Knoxville Radiator & Auto Service",
@@ -18523,6 +18433,12 @@
 "not recently confirmed open"
 ],
 [
+"Panchos Mexican Grill",
+-83.84206,
+35.90748,
+"old name, current name from OpenStreetMap"
+],
+[
 "LibertyX Bitcoin ATM",
 -83.83763,
 35.90646,
@@ -18635,12 +18551,6 @@
 -83.82868,
 35.91427,
 "permanently closed"
-],
-[
-"The UPS Store",
--83.84403,
-35.90974,
-"not recently confirmed open"
 ],
 [
 "Waterworks One Llc",
@@ -18787,12 +18697,6 @@
 "not recently confirmed open"
 ],
 [
-"Exxon",
--83.8648,
-35.92081,
-"not recently confirmed open"
-],
-[
 "KENJO MARKETS 30",
 -83.8647,
 35.92116,
@@ -18826,12 +18730,6 @@
 "Audibel Hearing Center - Knoxville, TN",
 -83.86549,
 35.92383,
-"not recently confirmed open"
-],
-[
-"First Tennessee Call Center",
--83.8643,
-35.92397,
 "not recently confirmed open"
 ],
 [
@@ -19303,12 +19201,6 @@
 "permanently closed"
 ],
 [
-"Papa Murphy's",
--83.75442,
-35.86953,
-"permanently closed"
-],
-[
 "Integrity Health And Wellness",
 -83.75433,
 35.86954,
@@ -19336,12 +19228,6 @@
 "Cutting Crew Family Hair Care",
 -83.75572,
 35.86877,
-"not recently confirmed open"
-],
-[
-"Food City",
--83.75626,
-35.86867,
 "not recently confirmed open"
 ],
 [
@@ -19657,12 +19543,6 @@
 "not recently confirmed open"
 ],
 [
-"CAT Scale",
--84.02077,
-36.11133,
-"not recently confirmed open"
-],
-[
 "Martin Marietta - I-75 Quarry",
 -84.01906,
 36.1119,
@@ -19915,12 +19795,6 @@
 "not recently confirmed open"
 ],
 [
-"Kiddie Korner Daycare And Preschool",
--84.05407,
-36.02077,
-"not recently confirmed open"
-],
-[
 "Cash Company",
 -84.05205,
 36.02105,
@@ -19949,6 +19823,12 @@
 -84.0509,
 36.02063,
 "not recently confirmed open"
+],
+[
+"Onelife Church - Ball Road Campus",
+-84.05073,
+36.02033,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Lollipops and Gumdrops Child Care Center",
@@ -20617,12 +20497,6 @@
 "not recently confirmed open"
 ],
 [
-"SRS Building Products",
--84.01159,
-35.95067,
-"not recently confirmed open"
-],
-[
 "Dyke Industries Inc",
 -84.00889,
 35.95118,
@@ -20851,6 +20725,12 @@
 "permanently closed"
 ],
 [
+"el primos Automotive llc",
+-83.99813,
+35.97594,
+"old name, current name from OpenStreetMap"
+],
+[
 "Dyon Construction",
 -83.99858,
 35.9768,
@@ -20873,6 +20753,12 @@
 -84.00619,
 35.98364,
 "duplicate of 'Big Ridge State Park' 0.5 km away"
+],
+[
+"Dentista General Dr.Lan Jones",
+-84.01121,
+35.97775,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Whitt's Legacy Tattoo & Piercing",
@@ -21004,12 +20890,6 @@
 "Commercial Cleaning Solutions",
 -84.00881,
 35.98987,
-"not recently confirmed open"
-],
-[
-"Exxon",
--83.99947,
-35.99056,
 "not recently confirmed open"
 ],
 [
@@ -21202,12 +21082,6 @@
 "Callahan Mini Storage",
 -84.01369,
 36.01324,
-"not recently confirmed open"
-],
-[
-"FOCUS Ministries",
--84.01332,
-36.00707,
 "not recently confirmed open"
 ],
 [
@@ -21847,6 +21721,12 @@
 "not recently confirmed open"
 ],
 [
+"Cellular Sales",
+-83.99628,
+36.04978,
+"old name, current name from OpenStreetMap"
+],
+[
 "Coinstar Kiosk - Bitcoin ATM",
 -83.9957,
 36.04841,
@@ -21886,12 +21766,6 @@
 "LibertyX Bitcoin ATM",
 -83.99902,
 36.04871,
-"not recently confirmed open"
-],
-[
-"Ingles Gas Express",
--83.99687,
-36.04929,
 "not recently confirmed open"
 ],
 [
@@ -22357,12 +22231,6 @@
 "not recently confirmed open"
 ],
 [
-"O'Reilly Auto Parts",
--83.98803,
-36.0549,
-"not recently confirmed open"
-],
-[
 "Daniel F. Duncan Cabinetmaker",
 -83.97467,
 36.08563,
@@ -22493,6 +22361,12 @@
 -83.94864,
 36.0076,
 "permanently closed"
+],
+[
+"Hexagon Brewing Company",
+-83.94794,
+36.00735,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Thomas' Custom Tile",
@@ -22793,12 +22667,6 @@
 -83.96632,
 36.00779,
 "permanently closed"
-],
-[
-"iStorage",
--83.96788,
-36.0085,
-"not recently confirmed open"
 ],
 [
 "Fast Pace Orthopedics - Knoxville Cedar Lane",
@@ -24979,16 +24847,16 @@
 "not recently confirmed open"
 ],
 [
+"Poke Bros.",
+-83.9352,
+35.95544,
+"old name, current name from OpenStreetMap"
+],
+[
 "Squisito Too - Knoxville",
 -83.935,
 35.95524,
 "permanently closed"
-],
-[
-"Whataburger",
--83.9348,
-35.95536,
-"not recently confirmed open"
 ],
 [
 "Regions Mortgage",
@@ -25061,6 +24929,12 @@
 -83.93783,
 35.95678,
 "not recently confirmed open"
+],
+[
+"East Tennessee Children's Hospital",
+-83.9379,
+35.95603,
+"old name, current name from OpenStreetMap"
 ],
 [
 "ETCH Pediatric Infectious Disease",
@@ -25234,12 +25108,6 @@
 "Steven Andrade, MD",
 -83.93685,
 35.95775,
-"not recently confirmed open"
-],
-[
-"Physicians Surgery Center of Knoxville",
--83.93642,
-35.958,
 "not recently confirmed open"
 ],
 [
@@ -25549,12 +25417,6 @@
 "not recently confirmed open"
 ],
 [
-"Woodland Mart & Deli",
--83.9341,
-35.98258,
-"not recently confirmed open"
-],
-[
 "Vinted Go Parcel Shop",
 -83.93453,
 35.98526,
@@ -25801,6 +25663,12 @@
 "not recently confirmed open"
 ],
 [
+"Saint John XXIII Parish and Catholic Center",
+-83.93232,
+35.95403,
+"old name, current name from OpenStreetMap"
+],
+[
 "Krispy Kreme",
 -83.93244,
 35.95626,
@@ -25813,16 +25681,16 @@
 "not recently confirmed open"
 ],
 [
-"Jai Dee Thai & Japanese Cuisine",
--83.93203,
-35.95585,
-"not recently confirmed open"
-],
-[
 "CoinFlip Bitcoin ATM - Smoke rings Smoke Shop (Knoxville)",
 -83.93292,
 35.9564,
 "not recently confirmed open"
+],
+[
+"Cellular Sales",
+-83.93284,
+35.95622,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Krystal - Closed",
@@ -26395,6 +26263,12 @@
 "permanently closed"
 ],
 [
+"Immaculate Conception of the Blessed Virgin Mary Catholic Church",
+-83.92168,
+35.96708,
+"old name, current name from OpenStreetMap"
+],
+[
 "SP+ Parking",
 -83.92079,
 35.96513,
@@ -26647,6 +26521,12 @@
 "not recently confirmed open"
 ],
 [
+"Suttree's High Gravity Tavern",
+-83.91882,
+35.96601,
+"old name, current name from OpenStreetMap"
+],
+[
 "sky box mirage",
 -83.91885,
 35.96566,
@@ -26747,6 +26627,12 @@
 -83.91805,
 35.96523,
 "not recently confirmed open"
+],
+[
+"Nama Sushi Bar - Downtown Knoxville",
+-83.91773,
+35.96511,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Lenny's Sub Shop",
@@ -26861,6 +26747,12 @@
 -83.91871,
 35.96138,
 "not recently confirmed open"
+],
+[
+"St John's Cathedral",
+-83.9188,
+35.96222,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Friends Of The Knox County Public Library",
@@ -27058,12 +26950,6 @@
 "BigWheel",
 -83.9126,
 35.96149,
-"not recently confirmed open"
-],
-[
-"Outdoor Knoxville Adventure Center",
--83.91252,
-35.96192,
 "not recently confirmed open"
 ],
 [
@@ -27799,6 +27685,12 @@
 "not recently confirmed open"
 ],
 [
+"Noble Kava",
+-83.92139,
+35.98598,
+"old name, current name from OpenStreetMap"
+],
+[
 "Java Juice Box Llc",
 -83.92139,
 35.98593,
@@ -27853,10 +27745,22 @@
 "not recently confirmed open"
 ],
 [
+"Rala: Regional and Local Artisans",
+-83.9187,
+35.96994,
+"old name, current name from OpenStreetMap"
+],
+[
 "Carleo's Lounge & Night Club",
 -83.91843,
 35.96972,
 "permanently closed"
+],
+[
+"Da Vinci's Pizzeria & Calzones",
+-83.91846,
+35.96989,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Vinted Go Parcel Shop",
@@ -27905,6 +27809,12 @@
 -83.91877,
 35.96852,
 "not recently confirmed open"
+],
+[
+"O.P. Jenkins Furniture & Design",
+-83.91933,
+35.9682,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Sholly John T",
@@ -28085,6 +27995,12 @@
 -83.92401,
 35.97556,
 "permanently closed"
+],
+[
+"St John's Evangelical Lutheran Church",
+-83.92362,
+35.97374,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Champion",
@@ -28417,12 +28333,6 @@
 "not recently confirmed open"
 ],
 [
-"St. John Lawn Care",
--83.92141,
-36.00389,
-"not recently confirmed open"
-],
-[
 "State Farm",
 -83.91967,
 35.99123,
@@ -28681,12 +28591,6 @@
 "permanently closed"
 ],
 [
-"Cutting Crew Family Hair Care",
--83.92248,
-36.01241,
-"not recently confirmed open"
-],
-[
 "HOWSER",
 -83.92289,
 36.00963,
@@ -28849,6 +28753,12 @@
 "not recently confirmed open"
 ],
 [
+"Fable Hollow Coffee and Bookshop",
+-83.92348,
+36.02408,
+"old name, current name from OpenStreetMap"
+],
+[
 "SunTrust Mortgage",
 -83.92431,
 36.02423,
@@ -28871,12 +28781,6 @@
 -83.92504,
 36.02398,
 "old name of 'Optimal Health - Northside' (same address and website)"
-],
-[
-"C & S Refinishing & Upholstery",
--83.92468,
-36.02001,
-"not recently confirmed open"
 ],
 [
 "Advance America",
@@ -28999,12 +28903,6 @@
 "not recently confirmed open"
 ],
 [
-"Effortless Beauty",
--83.92627,
-35.99952,
-"not recently confirmed open"
-],
-[
 "SkinCare Center at Dermatology Associates of Knoxville, PC",
 -83.92783,
 35.99136,
@@ -29117,6 +29015,12 @@
 -83.94113,
 35.98684,
 "permanently closed"
+],
+[
+"Fresh Mart and Deli",
+-83.94034,
+35.99052,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Elst Food Truck",
@@ -29398,12 +29302,6 @@
 "Fountain City Pharmacy",
 -83.92884,
 36.03117,
-"not recently confirmed open"
-],
-[
-"Walgreens",
--83.92842,
-36.03022,
 "not recently confirmed open"
 ],
 [
@@ -29977,12 +29875,6 @@
 "permanently closed"
 ],
 [
-"Century Pool Supply",
--83.92816,
-36.06798,
-"not recently confirmed open"
-],
-[
 "John Michael Condry",
 -83.92758,
 36.0689,
@@ -30193,6 +30085,12 @@
 "not recently confirmed open"
 ],
 [
+"Knoxville TVA Employees Credit Union",
+-83.92306,
+36.08929,
+"old name, current name from OpenStreetMap"
+],
+[
 "Bel Air Grill",
 -83.92536,
 36.10025,
@@ -30365,12 +30263,6 @@
 -83.92266,
 36.02793,
 "permanently closed"
-],
-[
-"Exxon",
--83.9222,
-36.02831,
-"not recently confirmed open"
 ],
 [
 "Coin Connection Bitcoin ATM",
@@ -30640,12 +30532,6 @@
 "Andrick Jett S Dds",
 -83.88643,
 36.03014,
-"not recently confirmed open"
-],
-[
-"Knoxville Dental Center Valley View Office of Dr Gordon and Dr Cox",
--83.88643,
-36.03015,
 "not recently confirmed open"
 ],
 [
@@ -31921,6 +31807,12 @@
 "not recently confirmed open"
 ],
 [
+"Smokin' J's BBQ",
+-83.85885,
+36.01785,
+"old name, current name from OpenStreetMap"
+],
+[
 "Freedom Christian Academy",
 -83.85889,
 36.00597,
@@ -32080,12 +31972,6 @@
 "Pilot Convenience Store",
 -83.85623,
 36.01927,
-"not recently confirmed open"
-],
-[
-"The Peterbilt Store - Knoxville",
--83.85787,
-36.01828,
 "not recently confirmed open"
 ],
 [
@@ -32719,12 +32605,6 @@
 "not recently confirmed open"
 ],
 [
-"Walgreens",
--83.85428,
-36.12038,
-"not recently confirmed open"
-],
-[
 "LibertyX Bitcoin ATM",
 -83.85354,
 36.1203,
@@ -33353,12 +33233,6 @@
 -83.78257,
 35.974,
 "copy of 'Knoxville Doors And Closets' (6.1 km away, no street address)"
-],
-[
-"Riverdale School",
--83.76382,
-35.96552,
-"not recently confirmed open"
 ],
 [
 "Tennessee RV Supercenter",
@@ -34145,6 +34019,12 @@
 -83.57943,
 35.82838,
 "not recently confirmed open"
+],
+[
+"The Apple Valley Creamery",
+-83.57852,
+35.82682,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Great Smoky Mountains, Tennessee",
@@ -34963,12 +34843,6 @@
 "not recently confirmed open"
 ],
 [
-"Weigel's",
--83.58975,
-35.79776,
-"not recently confirmed open"
-],
-[
 "LibertyX Bitcoin ATM",
 -83.59046,
 35.79606,
@@ -35365,6 +35239,12 @@
 "permanently closed"
 ],
 [
+"River Lodge South",
+-83.55815,
+35.79173,
+"old name, current name from OpenStreetMap"
+],
+[
 "Parkway Pancake House Inc",
 -83.55904,
 35.79284,
@@ -35377,10 +35257,10 @@
 "not recently confirmed open"
 ],
 [
-"Tennessee State Bank",
--83.56034,
-35.79385,
-"not recently confirmed open"
+"Coinstar Kiosk",
+-83.56019,
+35.7939,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Doc's Magic Shop Pigeon Forge, TN",
@@ -35659,12 +35539,6 @@
 "not recently confirmed open"
 ],
 [
-"Eagles Ridge Resort",
--83.57325,
-35.80004,
-"not recently confirmed open"
-],
-[
 "Eagles Ridge Log Building Co",
 -83.57355,
 35.80018,
@@ -35701,6 +35575,12 @@
 "not recently confirmed open"
 ],
 [
+"Margaritaville - Pigeon Forge",
+-83.56998,
+35.80214,
+"old name, current name from OpenStreetMap"
+],
+[
 "Paula Deans Kitchen Gatlinburg",
 -83.57095,
 35.80301,
@@ -35729,6 +35609,12 @@
 -83.56897,
 35.79821,
 "not recently confirmed open"
+],
+[
+"Country Barn Gift Shop and Photo Park",
+-83.56746,
+35.79861,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Three Bears Arcade",
@@ -36319,12 +36205,6 @@
 "not recently confirmed open"
 ],
 [
-"Mountain Comfort Lodge",
--83.54264,
-35.77456,
-"not recently confirmed open"
-],
-[
 "Western Union",
 -83.54337,
 35.77602,
@@ -36341,6 +36221,12 @@
 -83.54152,
 35.77534,
 "named after the region, not a place"
+],
+[
+"Bear Mount Inn and Suites",
+-83.54219,
+35.77478,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Twin Mountain Outdoor Resort",
@@ -36640,12 +36526,6 @@
 "Smoky Mountain Isshinryu Karate",
 -83.52211,
 35.82133,
-"not recently confirmed open"
-],
-[
-"The Cabin Rental Store",
--83.52389,
-35.83238,
 "not recently confirmed open"
 ],
 [
@@ -37321,6 +37201,12 @@
 "not recently confirmed open"
 ],
 [
+"VA outpatient center sevierville",
+-83.53902,
+35.85427,
+"old name, current name from OpenStreetMap"
+],
+[
 "Dannie A. Carr Veterans Outpatient Clinic",
 -83.54172,
 35.85265,
@@ -37415,12 +37301,6 @@
 -83.56449,
 35.83684,
 "duplicate of 'Decor & More' 2.2 km away"
-],
-[
-"Le Nail Spa",
--83.56355,
-35.8366,
-"not recently confirmed open"
 ],
 [
 "Your Scrapbook Clearance Center",
@@ -37591,6 +37471,12 @@
 "permanently closed"
 ],
 [
+"Steak 'n Shake",
+-83.57196,
+35.83684,
+"old name, current name from OpenStreetMap"
+],
+[
 "Logan's Roadhouse",
 -83.5718,
 35.8362,
@@ -37705,12 +37591,6 @@
 "not recently confirmed open"
 ],
 [
-"Shell",
--83.57014,
-35.84356,
-"not recently confirmed open"
-],
-[
 "goodstop by Casey\u2019s",
 -83.57015,
 35.84354,
@@ -37777,12 +37657,6 @@
 "permanently closed"
 ],
 [
-"U.S. Bank",
--83.57011,
-35.85488,
-"not recently confirmed open"
-],
-[
 "River Plantation RV Resort",
 -83.5685,
 35.85493,
@@ -37792,12 +37666,6 @@
 "Southern Style Gatlinburg",
 -83.56838,
 35.85619,
-"not recently confirmed open"
-],
-[
-"Facials on Demand",
--83.56925,
-35.85688,
 "not recently confirmed open"
 ],
 [
@@ -38062,12 +37930,6 @@
 "Sky Lounge Events",
 -83.56492,
 35.86854,
-"not recently confirmed open"
-],
-[
-"Sevier County Bank",
--83.56446,
-35.86826,
 "not recently confirmed open"
 ],
 [
@@ -38641,12 +38503,6 @@
 "not recently confirmed open"
 ],
 [
-"Carl Ownby & Co",
--83.56645,
-35.86938,
-"not recently confirmed open"
-],
-[
 "Orange Leaf Frozen Yogurt",
 -83.56737,
 35.86957,
@@ -38674,12 +38530,6 @@
 "Spectrum Seymour",
 -83.56874,
 35.87184,
-"not recently confirmed open"
-],
-[
-"Murphy Express",
--83.56852,
-35.87205,
 "not recently confirmed open"
 ],
 [
@@ -39880,12 +39730,6 @@
 "ATM Weigel's #77-2",
 -83.49657,
 36.11361,
-"not recently confirmed open"
-],
-[
-"84 Lumber",
--83.49412,
-36.11183,
 "not recently confirmed open"
 ],
 [
@@ -41497,12 +41341,6 @@
 "not recently confirmed open"
 ],
 [
-"Mount Pleasant Church",
--83.40896,
-36.13217,
-"copy of 'Mount Pleasant Church' (84.4 km away, no street address)"
-],
-[
 "Clapp Farm, Jefferson City Tn",
 -83.42193,
 36.11883,
@@ -41566,12 +41404,6 @@
 "Panther Springs United Meth",
 -83.36358,
 36.18936,
-"not recently confirmed open"
-],
-[
-"Weigel's",
--83.36361,
-36.18937,
 "not recently confirmed open"
 ],
 [
@@ -42023,18 +41855,6 @@
 -83.2913,
 35.98982,
 "duplicate of 'Jefferson County Line' 1.1 km away"
-],
-[
-"Antioch Baptist Church",
--83.3244,
-35.98506,
-"copy of 'Antioch Baptist Church' (55.0 km away, no street address)"
-],
-[
-"Indian Creek Church",
--83.29834,
-35.96531,
-"copy of 'Indian Creek Church' (2.3 km away, no street address)"
 ],
 [
 "The Mac Food Truck",
@@ -43231,12 +43051,6 @@
 "not recently confirmed open"
 ],
 [
-"Cocke County Courthouse",
--83.18429,
-35.96723,
-"not recently confirmed open"
-],
-[
 "H & H Vapors",
 -83.18376,
 35.96639,
@@ -43486,12 +43300,6 @@
 "LibertyX Bitcoin ATM",
 -83.19426,
 35.96219,
-"not recently confirmed open"
-],
-[
-"CVS Pharmacy",
--83.19444,
-35.96216,
 "not recently confirmed open"
 ],
 [
@@ -44326,12 +44134,6 @@
 "Byte Federal Bitcoin ATM (Fast Stop #227)",
 -83.27691,
 36.14254,
-"not recently confirmed open"
-],
-[
-"Waffle House",
--83.27758,
-36.14141,
 "not recently confirmed open"
 ],
 [

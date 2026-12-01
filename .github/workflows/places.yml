@@ -1,0 +1,45 @@
+name: Refresh place names
+# Every month, after Overture's monthly release: rebuild every business and landmark name on the map
+# from the newest Overture Maps places and today's OpenStreetMap (tools/refresh_places.py), then
+# publish. Run it any time from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: '17 9 24 * *'
+  workflow_dispatch:
+  push:  # TEMP test run, removed before merge
+    branches: [claude/project-thread-22k6zs]
+    paths: [.github/workflows/places.yml]
+permissions:
+  contents: write
+concurrency:
+  group: places
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pyarrow fsspec aiohttp requests shapely
+      - name: Newest Overture places
+        run: python3 tools/fetch_overture_places.py /tmp/places.parquet
+      - name: Today's OpenStreetMap places
+        run: python3 tools/fetch_osm_places.py /tmp/osm_places.json
+      - name: Rebuild names on the map
+        run: |
+          python3 tools/refresh_places.py /tmp/places.parquet /tmp/osm_places.json /tmp/report.md
+          python3 tools/apply_places_fix.py
+          cat /tmp/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
+          git add data/vector data/search.json scripts/gazetteer.json tools/places_fix.json
+          if git diff --cached --quiet; then echo "No name changes this month"; exit 0; fi
+          git commit -qm "Refresh place names from the newest Overture and OpenStreetMap data"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 15)); done
+          exit 1

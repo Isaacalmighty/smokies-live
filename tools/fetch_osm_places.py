@@ -18,7 +18,8 @@ KEYS = ['amenity', 'shop', 'tourism', 'leisure', 'craft', 'office', 'healthcare'
 SKIP = {'amenity': {'parking', 'parking_space', 'parking_entrance', 'bench', 'waste_basket', 'waste_disposal', 'toilets',
                     'drinking_water', 'fountain', 'vending_machine', 'atm', 'post_box', 'charging_station', 'bicycle_parking',
                     'telephone', 'recycling', 'grave_yard', 'hunting_stand', 'clock', 'loading_dock', 'motorcycle_parking',
-                    'compressed_air', 'water_point', 'bbq', 'shower', 'letter_box', 'dog_toilet'},
+                    'compressed_air', 'water_point', 'bbq', 'shower', 'letter_box', 'dog_toilet', 'public_bookcase',
+                    'give_box', 'device_charging_station', 'smoking_area', 'watering_place', 'trolley_bay'},
         'leisure': {'pitch', 'track', 'swimming_pool', 'playground', 'picnic_table', 'firepit', 'garden', 'slipway',
                     'fitness_station', 'outdoor_seating', 'common', 'dog_park_area'},
         'man_made': None,  # only the kinds listed in KEEP_MM
