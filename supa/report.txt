@@ -1,12 +1,12 @@
-Supabase check 2026-12-01T16:05:06.543Z
+Supabase check 2026-12-01T16:05:32.004Z
 ON   posts table   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68"}]]
 ON   report votes (02)   [200 []]
 ON   groups (03)   [200 [{"id":"184ea1c5-d239-442e-889b-5db47b29da95"}]]
 ON   group posts column (03)   [200 [{"group_id":null}]]
 ON   push devices (03_push)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
-ON   news table (04)   [200 [{"id":"howdollypartonhelped2016gatlinburgfirevictimsrecoverandrebui","source":"WBIR 10News","published":"2026-11-30T21:44:57+00:00","seen_a]
-     news rows: 91, last collected: 2026-12-01T16:05:01.09+00:00 (0 min ago)
-     per outlet: {"WBIR 10News":28,"WATE 6 On Your Side":10,"Citizen Times":2,"WVLT":18,"The Mountain Press":10,"Knox News":13,"City of Sevierville, TN":3,"The Daily Times":4,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
+ON   news table (04)   [200 [{"id":"buyingachristmastreecanhelpputgiftsunderanotherfamilystree","source":"WBIR 10News","published":"2026-11-28T04:52:58+00:00","seen_at"]
+     news rows: 91, last collected: 2026-12-01T16:05:16.811+00:00 (0 min ago)
+     per outlet: {"WBIR 10News":28,"Knox News":13,"The Daily Times":4,"WVLT":18,"The Mountain Press":10,"Citizen Times":2,"WATE 6 On Your Side":10,"City of Sevierville, TN":3,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
 ON   video columns (05)   [200 [{"video_url":null,"video_meta":null}]]
 ON   messages (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_messages TO anon;",]
 ON   conversations (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_threads TO anon;","]
@@ -15,8 +15,6 @@ ON   start_dm function (05)   [401 {"code":"42501","details":null,"hint":null,"m
 ON   tags column (06)   [200 [{"tagged":[]}]]
 ON   family locations (07)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.member_locations TO an]
 ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.192,"why":"new"}]]
-OFF  sponsored posts (34)   [404 {"code":"PGRST202","details":"Searched for the function public.serve_ads with parameter lim or with a single unnamed json/jsonb parameter, b]
-OFF  ad view counting (34 part 2)   [404 {"code":"PGRST202","details":"Searched for the function public.ad_seen with parameters device, ids, what or with a single unnamed json/jsonb]
 ON   one search for everything (44)   [200 {"tags": [], "posts": [], "people": []}]
 OFF  invite links + badges (45 part 1)   [404 {"code":"PGRST202","details":"Searched for the function public.invite_lookup with parameter c or with a single unnamed json/jsonb parameter,]
 OFF  QR scan counts + founding numbers (45 part 2)   [404 {"code":"PGRST202","details":"Searched for the function public.member_number with parameter who or with a single unnamed json/jsonb paramete]
@@ -43,8 +41,6 @@ shut  table blocks   [401 {"code":"42501","details":null,"hint":"Grant the requi
 shut  table group_members   [200 []]
 shut  table group_messages   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.gr]
 shut  table business_follows   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.bu]
-shut  table ads   [404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.ads' in the schema cache"}]
-shut  table ad_marks   [404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.ad_marks' in the schema cache"]
 shut  businesses not yet approved   [200 []]
 shut  function tidy_alerts   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function tidy_alerts"}]
 shut  function tidy_stories   [404 {"code":"PGRST202","details":"Searched for the function public.tidy_stories without parameters or wi]
@@ -52,12 +48,15 @@ shut  function mod_reports   [401 {"code":"42501","details":null,"hint":null,"me
 shut  function mod_act   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function mod_act"}]
 shut  function knows_person   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function knows_person"}]
 shut  function join_group   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function join_group"}]
-shut  function review_ad   [404 {"code":"PGRST202","details":"Searched for the function public.review_ad with parameters aid, decisi]
-shut  function ad_results   [404 {"code":"PGRST202","details":"Searched for the function public.ad_results with parameter aid or with]
 shut  list files in bucket photos   [200 []]
 shut  list files in bucket group-photos   [200 []]
 shut  list files in bucket chat-media   [200 []]
 shut  list files in bucket checkin-photos   [200 []]
+ON   marketplace listings (46)   [200 []]
+ON   seller info (46)   [200 {"sold": 0, "active": 0, "joined": null, "removed": false}]
+ON   public groups (47)   [200 [{"id":"5b4d0808-3369-4648-afbe-efeef41050ee","name":"Church and community","emoji":"⛪","color":"#5a8fd9","about":"Church suppers, revivals,]
+info  public groups listed: 8 (Church and community live 1; Fishing the creeks and lakes live 1; Hiking the Smokies live 1; Local eats live 1; Neighbors helping neighbors live 1; Sevier County history live 1; Smokies photography live 1; Yard sales and swaps live 1)
+ON   group visibility column (47)   [200 [{"visibility":"public","status":"live"}]]
 info  bucket list   [200 []]
 info  news function reachable by anyone: 200 (a POST would make it fetch every outlet)
 auth settings: {"external":{"anonymous_users":false,"apple":false,"azure":false,"bitbucket":false,"discord":false,"facebook":false,"snapchat":false,"figma":false,"fly":false,"github":false,"gitlab":false,"google":false,"keycloak":false,"kakao":false,"linkedin":false,"linkedin_oidc":false,"notion":false,"spotify":false,"slack":false,"slack_oidc":false,"workos":false,"twitch":false,"twitter":false,"email":true,"phone":false,"zoom":false},"disable_signup":false,"mailer_autoconfirm":false,"phone_autoconfirm":false,"sms_provider":"twilio","saml_enabled":false,"saml_private_key_next_configured":true,"passkeys_enabled":false}
