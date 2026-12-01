@@ -70,3 +70,8 @@ Notifications that bring people back (update 21), after the same setup as update
     psql -d t -f ../21_notify_1.sql -f ../21_notify_2.sql -f ../21_notify_3.sql -f notify_test.sql
 
 Expected: 27 "ok" lines and "0 failed of 27". Quiet hours hold likes and friend news overnight (Eastern, with daylight saving); friends hear about a friend's post once per 6 hours; likes and comments fold into one line that buzzes once and counts people, not taps; liking/unliking/liking doesn't re-notify; a 9th comment in a minute is refused; blocked and banned people notify nobody; nobody can write notifications or call the helpers from the app; at most 20 an hour from one person; only friends and family hear "going to" (past events never), with one more buzz at 3 friends; reminders go once; only the device's own account can forget it on sign-out.
+Safety locks (update 30), after every update above (the stub's accounts are 30 days old unless a test says otherwise):
+
+    psql -d t -f ../30_harden_1.sql -f ../30_harden_2.sql -f ../30_harden_3.sql -f harden_test.sql
+
+Expected: every line starts with "ok". Server time can't be faked (so limits can't be dodged), photo links must be your own uploads, the clean-up only deletes the author's own files, a removed post stays removed, nobody lists other people's photos, friendships and blocks can only be checked about yourself, invite-code guessing stops after 10 wrong tries, names can't pretend to be Smokies Live or a moderator, posting floods stop at 30 an hour, and brand-new throwaway accounts don't count toward auto-hiding a post. Before update 30, most of these lines say FAIL.

@@ -185,14 +185,16 @@ async function db(path: string, init: RequestInit = {}) {
 const KEEP_DAYS: [RegExp, number][] = [[/^R:(lostpet|foundpet)$/, 21], [/^R:/, 1], [/^O:/, 1], [/^[WTP]:/, 21]];
 async function tidy(log: (s: string) => void | number) {
   const since = new Date(Date.now() - 864e5).toISOString();
-  const rows = await db(`posts?select=id,tag,image_url,video_url,created_at&group_id=is.null&created_at=lt.${since}&or=(tag.like.R:*,tag.like.W:*,tag.like.O:*,tag.like.T:*,tag.like.P:*)&order=created_at.asc&limit=300`) as { id: string; tag: string; image_url: string | null; video_url: string | null; created_at: string }[];
+  const rows = await db(`posts?select=id,user_id,tag,image_url,video_url,created_at&group_id=is.null&created_at=lt.${since}&or=(tag.like.R:*,tag.like.W:*,tag.like.O:*,tag.like.T:*,tag.like.P:*)&order=created_at.asc&limit=300`) as { id: string; user_id: string; tag: string; image_url: string | null; video_url: string | null; created_at: string }[];
   let old = rows.filter(r => { const k = KEEP_DAYS.find(([re]) => re.test(r.tag)); return k && Date.now() - +new Date(r.created_at) > k[1] * 864e5; });
   if (!old.length) return;
   // a report people still confirm in the last day stays up
   const votes = await db(`report_votes?select=post_id&vote=eq.still&created_at=gt.${new Date(Date.now() - 864e5).toISOString()}&post_id=in.(${old.map(r => r.id).join(',')})`).catch(() => []) as { post_id: string }[];
   const alive = new Set(votes.map(v => v.post_id)); old = old.filter(r => !alive.has(r.id));
   if (!old.length) return;
-  const files = old.flatMap(r => [r.image_url, r.video_url]).filter((u): u is string => !!u && u.includes('/storage/v1/object/public/photos/')).map(u => u.split('/storage/v1/object/public/photos/')[1].split('?')[0]);
+  // only files inside the author's own folder, so a post can't point the clean-up at someone else's photo
+  const files = old.flatMap(r => [r.image_url, r.video_url].filter((u): u is string => !!u && u.includes('/storage/v1/object/public/photos/'))
+    .map(u => u.split('/storage/v1/object/public/photos/')[1].split('?')[0]).filter(f => f.startsWith(r.user_id + '/') && !f.includes('..')));
   if (files.length) {
     const url = Deno.env.get('SUPABASE_URL')!, key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     await fetch(`${url}/storage/v1/object/photos`, { method: 'DELETE', headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: files }) });
