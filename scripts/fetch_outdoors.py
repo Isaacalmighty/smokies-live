@@ -1,0 +1,387 @@
+"""Outdoors timing for the Today page and the map: synchronous fireflies, spring
+wildflowers, a "good fishing" score for the mountain streams, and Dollywood ride waits.
+
+Writes outdoors.json next to the other feeds. Each part refreshes on its own clock
+and keeps its last good value if a source is down, so the file is always whole:
+
+  fireflies + wildflowers  every 6 hours   Open-Meteo (weather history + forecast)
+  fishing                  every 20 min    USGS stream gauges (water temperature, flow)
+  Dollywood waits          every run       Queue-Times.com (free, asks for a credit link)
+
+Fireflies: Faust and Weston (2009, Environmental Entomology 38:1505) fit 15 years of
+Elkmont records to a modified growing degree-day count: daily highs capped at 86 F,
+lows floored at 50 F, base 50 F, counted from March 1. Males start flashing at about
+839 degree-days and the peak display is about 1,094. We count this year's degree-days
+from Elkmont's weather, fill the days still to come with the forecast and then the
+average of the last six years, and read off the dates.
+
+Wildflowers: spring ephemerals (trillium, trout lily, spring beauty) bloom once the
+top of the soil warms. We call the start the first day the week-long average soil
+temperature (0 to 7 cm) at a low-elevation cove stays at 50 F or above, and give the
+usual date from the last six years when it is out of season.
+"""
+import json, math, os, sys, time, traceback, urllib.parse, urllib.request
+from datetime import date, datetime, timedelta, timezone
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
+os.makedirs(OUT, exist_ok=True)
+PATH = os.path.join(OUT, 'outdoors.json')
+UA = 'SmokiesLive/1.0 (+https://github.com/Isaacalmighty/smokies-live)'
+NOW = datetime.now(timezone.utc)
+ET = timezone(timedelta(hours=-5))  # close enough for picking "today" in the mountains
+TODAY = (NOW - timedelta(hours=5)).date()
+
+ELKMONT = (35.6538, -83.5805, 655)       # lat, lng, metres: the synchronous firefly site
+COVE = (35.6814, -83.3897, 610)          # Porters Creek / Greenbrier, a classic spring wildflower cove
+FF_START, FF_PEAK = 839, 1094            # degree-days (F) to first flashing and to the peak display
+FF_GOOD = 993
+
+
+def get(url, timeout=30):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8', 'replace')
+
+
+def getj(url, timeout=30):
+    return json.loads(get(url, timeout))
+
+
+def age_min(part):
+    try:
+        return (NOW - datetime.fromisoformat(part['t'])).total_seconds() / 60
+    except Exception:
+        return 1e9
+
+
+def iso(d):
+    return d.isoformat() if d else None
+
+
+# ---------------------------------------------------------------- fireflies and wildflowers
+def mgdd(hi, lo):
+    """Modified growing degree-days for one day, Fahrenheit, base 50 / cap 86."""
+    if hi is None or lo is None:
+        return None
+    hi = min(max(hi, 50.0), 86.0)
+    lo = min(max(lo, 50.0), 86.0)
+    return (hi + lo) / 2 - 50
+
+
+def om(base, lat, lng, elev, **q):
+    q.update(latitude=lat, longitude=lng, elevation=elev, temperature_unit='fahrenheit', timezone='America/New_York')
+    return getj(f'{base}?{urllib.parse.urlencode(q)}', 60)
+
+
+def season(prev):
+    lat, lng, elev = ELKMONT
+    yr = TODAY.year
+    years = list(range(yr - 6, yr))
+    # last six years of daily highs and lows at Elkmont, March to July
+    hist = om('https://archive-api.open-meteo.com/v1/archive', lat, lng, elev,
+              start_date=f'{years[0]}-03-01', end_date=f'{years[-1]}-07-31',
+              daily='temperature_2m_max,temperature_2m_min')['daily']
+    by_year = {y: {} for y in years}
+    for t, hi, lo in zip(hist['time'], hist['temperature_2m_max'], hist['temperature_2m_min']):
+        d = date.fromisoformat(t)
+        if d.year in by_year and 3 <= d.month <= 7:
+            by_year[d.year][(d.month, d.day)] = mgdd(hi, lo)
+    # the average degree-days for each calendar day, for filling the future
+    clim = {}
+    for y in years:
+        for k, v in by_year[y].items():
+            if v is not None:
+                clim.setdefault(k, []).append(v)
+    clim = {k: sum(v) / len(v) for k, v in clim.items()}
+
+    def walk(y, daily):
+        """Dates the running total passes each threshold, March 1 of year y onward."""
+        tot, d, hit = 0.0, date(y, 3, 1), {}
+        while d.month <= 7:
+            v = daily(d)
+            tot += v if v is not None else clim.get((d.month, d.day), 0)
+            for name, need in (('start', FF_START), ('good', FF_GOOD), ('peak', FF_PEAK)):
+                if name not in hit and tot >= need:
+                    hit[name] = d
+            d += timedelta(days=1)
+        return hit
+
+    past = []
+    for y in years:
+        h = walk(y, lambda d, y=y: by_year[y].get((d.month, d.day)))
+        if 'peak' in h:
+            past.append({'year': y, 'start': iso(h.get('start')), 'peak': iso(h['peak'])})
+
+    # this year so far plus the 16-day forecast
+    fc = om('https://api.open-meteo.com/v1/forecast', lat, lng, elev, past_days=92, forecast_days=16,
+            daily='temperature_2m_max,temperature_2m_min,soil_temperature_0_to_7cm_mean')['daily']
+    known = {}
+    for t, hi, lo in zip(fc['time'], fc['temperature_2m_max'], fc['temperature_2m_min']):
+        known[date.fromisoformat(t)] = mgdd(hi, lo)
+    # archive covers older days of this season (the forecast only looks back 92 days)
+    if TODAY >= date(yr, 3, 1) and TODAY - date(yr, 3, 1) > timedelta(days=85):
+        try:
+            a = om('https://archive-api.open-meteo.com/v1/archive', lat, lng, elev,
+                   start_date=f'{yr}-03-01', end_date=iso(TODAY - timedelta(days=85)),
+                   daily='temperature_2m_max,temperature_2m_min')['daily']
+            for t, hi, lo in zip(a['time'], a['temperature_2m_max'], a['temperature_2m_min']):
+                known.setdefault(date.fromisoformat(t), mgdd(hi, lo))
+        except Exception:
+            traceback.print_exc()
+
+    # which season are we counting toward? After July it is next year's
+    sy = yr if TODAY < date(yr, 8, 1) else yr + 1
+    fc_end = max(known) if known else TODAY
+    hit = walk(sy, lambda d: known.get(d) if d <= fc_end else None)
+    so_far = 0.0
+    d = date(sy, 3, 1)
+    while d <= min(TODAY, date(sy, 7, 31)):
+        v = known.get(d)
+        so_far += v if v is not None else clim.get((d.month, d.day), 0)
+        d += timedelta(days=1)
+
+    def doy_avg(key):
+        ds = [date.fromisoformat(p[key]) for p in past if p.get(key)]
+        if not ds:
+            return None
+        n = sum(x.timetuple().tm_yday for x in ds) / len(ds)
+        return date(sy, 1, 1) + timedelta(days=round(n) - 1)
+
+    ff = {
+        'season': sy,
+        'counting': TODAY >= date(sy, 3, 1),
+        'gdd': round(so_far, 1),
+        'need_start': FF_START, 'need_peak': FF_PEAK,
+        'start': iso(hit.get('start')), 'good': iso(hit.get('good')), 'peak': iso(hit.get('peak')),
+        'usual_start': iso(doy_avg('start')), 'usual_peak': iso(doy_avg('peak')),
+        'past': past,
+    }
+    # the forecast reaches the date: more certain than an estimate from averages
+    for k in ('start', 'peak'):
+        ff[k + '_firm'] = bool(hit.get(k) and hit[k] <= fc_end)
+
+    # ---- spring wildflowers from soil warmth at a low cove
+    clat, clng, celev = COVE
+    soil_h = om('https://archive-api.open-meteo.com/v1/archive', clat, clng, celev,
+                start_date=f'{years[0]}-02-01', end_date=f'{years[-1]}-05-31',
+                hourly='soil_temperature_0_to_7cm')['hourly']
+    daily_soil = {}
+    for t, v in zip(soil_h['time'], soil_h['soil_temperature_0_to_7cm']):
+        if v is not None:
+            daily_soil.setdefault(t[:10], []).append(v)
+    daily_soil = {date.fromisoformat(k): sum(v) / len(v) for k, v in daily_soil.items()}
+
+    def warm_day(days):
+        """First day from Feb 15 the 7-day average soil temp reaches 50 F."""
+        ds = sorted(d for d in days if (d.month, d.day) >= (2, 15) and d.month <= 5)
+        for d in ds:
+            wk = [days.get(d - timedelta(days=i)) for i in range(7)]
+            if None not in wk and sum(wk) / 7 >= 50:
+                return d
+        return None
+
+    bloom_past = []
+    for y in years:
+        w = warm_day({d: v for d, v in daily_soil.items() if d.year == y})
+        if w:
+            bloom_past.append({'year': y, 'start': iso(w)})
+    by = yr if TODAY < date(yr, 6, 1) else yr + 1
+    usual = None
+    if bloom_past:
+        n = sum(date.fromisoformat(p['start']).timetuple().tm_yday for p in bloom_past) / len(bloom_past)
+        usual = date(by, 1, 1) + timedelta(days=round(n) - 1)
+    # soil right now (cove) and this spring's warm-up date if it already happened
+    cs = om('https://api.open-meteo.com/v1/forecast', clat, clng, celev, past_days=92, forecast_days=7,
+            daily='soil_temperature_0_to_7cm_mean')['daily']
+    cur = {date.fromisoformat(t): v for t, v in zip(cs['time'], cs['soil_temperature_0_to_7cm_mean']) if v is not None}
+    week = [cur.get(TODAY - timedelta(days=i)) for i in range(7)]
+    week = [v for v in week if v is not None]
+    started = warm_day({d: v for d, v in cur.items() if d.year == by}) if TODAY.year == by else None
+    blooms = {
+        'season': by,
+        'soil_now': round(cur.get(TODAY), 1) if cur.get(TODAY) is not None else None,
+        'soil_week': round(sum(week) / len(week), 1) if week else None,
+        'need': 50,
+        'started': iso(started),
+        'usual_start': iso(usual),
+        # peak low-elevation ephemerals run about three weeks after the soil warms
+        'usual_peak': iso(usual + timedelta(days=21)) if usual else None,
+        'past': bloom_past,
+    }
+    return ff, blooms
+
+
+# ---------------------------------------------------------------- fishing
+BBOX = '-84.10,35.40,-82.95,36.05'  # the park and the valleys around it
+
+
+def fishing(prev):
+    url = ('https://waterservices.usgs.gov/nwis/iv/?format=json&siteType=ST&siteStatus=active'
+           f'&bBox={BBOX}&parameterCd=00010,00060&period=PT6H')
+    ts = getj(url, 40)['value']['timeSeries']
+    sites = {}
+    for s in ts:
+        si = s['sourceInfo']
+        code = si['siteCode'][0]['value']
+        p = s['variable']['variableCode'][0]['value']
+        vals = [v for v in s['values'][0]['value'] if v.get('value') not in (None, '', '-999999')]
+        if not vals:
+            continue
+        g = sites.setdefault(code, {'id': code, 'name': si['siteName'],
+                                    'lat': si['geoLocation']['geogLocation']['latitude'],
+                                    'lng': si['geoLocation']['geogLocation']['longitude']})
+        nums = [float(v['value']) for v in vals]
+        if p == '00060':
+            g['cfs'] = nums[-1]
+            g['cfs3h'] = nums[max(0, len(nums) - 13)]  # 15-minute readings: 12 back is 3 hours
+            g['t'] = vals[-1]['dateTime']
+        elif p == '00010':
+            g['tempF'] = round(nums[-1] * 9 / 5 + 32, 1)
+            g['tempT'] = vals[-1]['dateTime']
+    sites = {k: v for k, v in sites.items() if 'cfs' in v}
+
+    # the usual flow for today's date, from USGS daily statistics, once a day
+    med = (prev or {}).get('medians') or {}
+    if med.get('day') != iso(TODAY) or set(sites) - set(med.get('v', {})):
+        try:
+            v = {}
+            ids = list(sites)
+            for i in range(0, len(ids), 40):
+                rdb = get('https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=median'
+                          f'&parameterCd=00060&sites={",".join(ids[i:i + 40])}', 60)
+                hdr = None
+                for line in rdb.splitlines():
+                    if line.startswith('#') or not line.strip():
+                        continue
+                    cols = line.split('\t')
+                    if hdr is None:
+                        hdr = cols
+                        continue
+                    if cols[0].endswith('s') and cols[0][:-1].isdigit():
+                        continue  # the column-width row
+                    r = dict(zip(hdr, cols))
+                    if r.get('month_nu') == str(TODAY.month) and r.get('day_nu') == str(TODAY.day):
+                        try:
+                            v[r['site_no']] = float(r.get('p50_va') or r.get('median_va') or 'nan')
+                        except ValueError:
+                            pass
+            med = {'day': iso(TODAY), 'v': {k: x for k, x in v.items() if not math.isnan(x)}}
+        except Exception:
+            traceback.print_exc()
+
+    out = []
+    for g in sites.values():
+        m = med.get('v', {}).get(g['id'])
+        r = g['cfs'] / m if m else None
+        rise = g['cfs'] / g['cfs3h'] if g.get('cfs3h') else 1
+        sc, why = score(g.get('tempF'), r, rise)
+        out.append({k: g.get(k) for k in ('id', 'name', 'lat', 'lng', 'cfs', 'tempF', 't')} |
+                   {'median': m, 'ratio': round(r, 2) if r else None, 'rise': round(rise, 2), 'score': sc, 'why': why})
+    out.sort(key=lambda x: (x['tempF'] is None, -(x['score'] or 0)))
+    return out, med
+
+
+def score(tF, ratio, rise):
+    """0 to 10 for trout fishing. Water temperature matters most, then flow."""
+    why = []
+    if tF is None:
+        ts = None
+    elif 50 <= tF <= 64:
+        ts = 10; why.append('water temperature is just right for trout')
+    elif 45 <= tF < 50:
+        ts = 7; why.append('cool water, trout a little slow')
+    elif 64 < tF <= 67:
+        ts = 7; why.append('warm water, fish early or late')
+    elif 40 <= tF < 45:
+        ts = 4; why.append('cold water, trout sluggish: fish slow and deep midday')
+    elif 67 < tF <= 70:
+        ts = 3; why.append('water getting too warm, go easy on the fish')
+    elif tF < 40:
+        ts = 2; why.append('very cold water')
+    else:
+        ts = 1; why.append('too warm: trout are stressed, give them a break')
+    if ratio is None:
+        fs = None
+    elif ratio > 2.5 or rise > 1.5:
+        fs = 1; why.append('high and muddy after rain')
+    elif ratio > 1.6 or rise > 1.2:
+        fs = 5; why.append('running high')
+    elif ratio < 0.45:
+        fs = 5; why.append('low and clear, fish are spooky')
+    elif ratio < 0.7:
+        fs = 8; why.append('a bit low and clear')
+    else:
+        fs = 10; why.append('normal flow')
+    if ts is None and fs is None:
+        return None, why
+    if ts is None:
+        s = fs * 0.8
+    elif fs is None:
+        s = ts
+    else:
+        s = 0.6 * ts + 0.4 * fs
+        if fs == 1:
+            s = min(s, 2)
+    return round(max(0, min(10, s))), why
+
+
+# ---------------------------------------------------------------- Dollywood
+DOLLYWOOD = 55  # queue-times.com park id
+
+
+def dollywood():
+    j = getj(f'https://queue-times.com/parks/{DOLLYWOOD}/queue_times.json', 25)
+    rides = []
+    for land in j.get('lands', []):
+        for r in land.get('rides', []):
+            rides.append({'n': r['name'], 'land': land['name'], 'open': bool(r.get('is_open')), 'w': r.get('wait_time'), 't': r.get('last_updated')})
+    for r in j.get('rides', []):
+        rides.append({'n': r['name'], 'land': '', 'open': bool(r.get('is_open')), 'w': r.get('wait_time'), 't': r.get('last_updated')})
+    open_ = [r for r in rides if r['open']]
+    return {'park': 'Dollywood', 'open': bool(open_), 'rides': rides,
+            'avg': round(sum(r['w'] or 0 for r in open_) / len(open_)) if open_ else None,
+            'credit': 'Powered by Queue-Times.com', 'creditUrl': 'https://queue-times.com/'}
+
+
+# ---------------------------------------------------------------- main
+def main():
+    try:
+        prev = json.load(open(PATH))
+    except Exception:
+        prev = {}
+    out = dict(prev)
+    stamp = NOW.isoformat(timespec='seconds')
+    log = {}
+
+    def part(name, every, fn):
+        old = prev.get(name)
+        if old and age_min(old) < every and not os.environ.get('FORCE'):
+            log[name] = 'fresh'
+            return
+        try:
+            out[name] = fn()
+            log[name] = 'ok'
+        except Exception as e:
+            traceback.print_exc()
+            log[name] = f'failed: {e}'
+
+    def do_season():
+        ff, bl = season(prev)
+        out['blooms'] = {'t': stamp, **bl}
+        return {'t': stamp, **ff}
+
+    def do_fish():
+        items, med = fishing(prev)
+        out['medians'] = med
+        return {'t': stamp, 'items': items}
+
+    part('fireflies', 6 * 60, do_season)
+    part('fishing', 19, do_fish)
+    part('dollywood', 0, lambda: {'t': stamp, **dollywood()})
+    out['t'] = stamp
+    json.dump(out, open(PATH, 'w'), separators=(',', ':'))
+    print('outdoors.json', log, os.path.getsize(PATH), 'bytes')
+
+
+if __name__ == '__main__':
+    main()
