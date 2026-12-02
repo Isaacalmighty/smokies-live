@@ -241,7 +241,7 @@
     if (S.busy.q) return S.busy.q;
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     S.busy.q = getJSON(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${since}&minlatitude=34.2&maxlatitude=37.4&minlongitude=-86.2&maxlongitude=-81.0&minmagnitude=1&orderby=time&limit=300`)
-      .then(j => { S.quakes = (j.features || []).map(f => ({ id: f.id, mag: f.properties.mag, place: f.properties.place, t: f.properties.time, url: f.properties.url, felt: f.properties.felt, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], depth: f.geometry.coordinates[2] })); S.qAt = Date.now(); return S.quakes; })
+      .then(j => { S.quakes = (j.features || []).filter(f => f && f.properties && typeof f.properties.mag === 'number' && f.geometry && Array.isArray(f.geometry.coordinates)).map(f => ({ id: f.id, mag: f.properties.mag, place: String(f.properties.place || 'Unnamed location').slice(0, 120), t: f.properties.time, url: /^https:\/\/earthquake\.usgs\.gov\//.test(f.properties.url || '') ? f.properties.url : 'https://earthquake.usgs.gov/earthquakes/map/', felt: f.properties.felt, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], depth: f.geometry.coordinates[2] })); S.qAt = Date.now(); return S.quakes; })
       .finally(() => { S.busy.q = null; });
     return S.busy.q;
   }
@@ -298,7 +298,7 @@
     const dayNow = sunAlt(new Date()) > 0;
     const sw = (k, ic, n) => `<button class="skysw" data-skysw="${k}" aria-pressed="${!!S.on[k]}"><span>${ic}</span>${esc(n)}<i></i></button>`;
     const kp = a && a.kp_3day ? a.kp_3day.slice(0, 16) : [];
-    const kpBars = kp.length ? `<div class="skykp">${kp.map(r => { const d = new Date(r[0]); const night = sunAlt(new Date(d.valueOf() + 90 * 60e3)) < -12; return `<i class="${r[1] >= 7 ? 'g3' : r[1] >= 5 ? 'g1' : ''}${night ? ' n' : ''}" style="--h:${Math.max(6, r[1] / 9 * 100)}%" title="${esc(d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric' }))}: Kp ${r[1]}"></i>`; }).join('')}</div><div class="skykpx"><span>Now</span><span>2 days</span></div>` : '';
+    const kpBars = kp.length ? `<div class="skykp">${kp.map(r => { const d = new Date(r[0]); const night = sunAlt(new Date(d.valueOf() + 90 * 60e3)) < -12; return `<i class="${r[1] >= 7 ? 'g3' : r[1] >= 5 ? 'g1' : ''}${night ? ' n' : ''}" style="--h:${Math.max(6, (+r[1] || 0) / 9 * 100)}%" title="${esc(d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric' }))}: Kp ${+r[1] || 0}"></i>`; }).join('')}</div><div class="skykpx"><span>Now</span><span>2 days</span></div>` : '';
     const qs = (S.quakes || []).slice(0, 8);
     const ns = nearStrike(45), nStr = strikes().filter(s => s[2] > Date.now() / 1000 - 45 * 60).length;
     const s = UX.sheet('sky', `<header class="uxh"><div><b>Sky and space</b><small>Haze, stars, northern lights, lightning, planes and earthquakes, live.</small></div><button class="uxx" data-x aria-label="Close">✕</button></header>
@@ -316,7 +316,7 @@
         <p class="uxfine">Score out of 10 from the cloud forecast, the moon and how dark each spot is. Let your eyes adjust for 20 minutes and use a red light.</p></div>
 
       <div class="uxsec"><div class="uxeyebrow">Northern lights</div>
-        <div class="skyaurbig lv${al}"><span class="g"></span><div><b>${esc(AURORA[al][0])}</b><small>${esc(AURORA[al][1])}</small>${a ? `<small class="k">Kp ${a.kp_now ?? '?'} now${a.kp_tonight ? ` · up to ${a.kp_tonight} tonight` : ''}${auroraNote(a) ? ' · ' + esc(auroraNote(a)) : ''}</small>` : ''}${a && a.notice ? `<small class="k">NOAA ${esc(a.notice.kind.toLowerCase())}: ${esc(a.notice.text)}</small>` : ''}</div></div>
+        <div class="skyaurbig lv${al}"><span class="g"></span><div><b>${esc(AURORA[al][0])}</b><small>${esc(AURORA[al][1])}</small>${a ? `<small class="k">Kp ${esc(a.kp_now ?? '?')} now${a.kp_tonight ? ` · up to ${esc(a.kp_tonight)} tonight` : ''}${auroraNote(a) ? ' · ' + esc(auroraNote(a)) : ''}</small>` : ''}${a && a.notice ? `<small class="k">NOAA ${esc(a.notice.kind.toLowerCase())}: ${esc(a.notice.text)}</small>` : ''}</div></div>
         ${kpBars}
         <p class="uxfine">Kp 7 or higher is when the Smokies get a chance. We send a notification if it starts after dark (turn on weather alerts under Notifications). Data from NOAA's Space Weather Prediction Center.</p></div>
 
