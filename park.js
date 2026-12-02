@@ -136,10 +136,24 @@
 
   /* ---------- data ---------- */
   async function jget(u, ms = 12000) { const c = new AbortController(), k = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(k); } }
+  // the feed is ours, but treat it like outside data: numbers must be numbers, lists must be lists
+  const num = v => { const n = typeof v === 'number' ? v : parseFloat(v); return isFinite(n) ? n : null; };
+  const list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const OK_ST = ['open', 'caution', 'closed', 'info'];
+  function tidy(j) {
+    const pt = x => ({ ...x, lng: num(x.lng), lat: num(x.lat), status: OK_ST.includes(x.status) ? x.status : 'info' });
+    const sn = j.snow && typeof j.snow === 'object' ? j.snow : null;
+    return {
+      ...j, roads: list(j.roads).map(r => ({ ...pt(r), why: list([]).concat((Array.isArray(r.why) ? r.why : []).filter(w => typeof w === 'string')) })),
+      trails: list(j.trails).map(pt), bears: list(j.bears).map(pt), bearnews: list(j.bearnews).map(pt), other: list(j.other).map(pt),
+      snow: sn && { ...sn, tonight: !!sn.tonight, headline: typeof sn.headline === 'string' ? sn.headline : null,
+        peaks: list(sn.peaks).map(p => ({ ...p, lng: num(p.lng), lat: num(p.lat), ft: num(p.ft) || 0, depth_in: num(p.depth_in) || 0, temp: num(p.temp), wind: num(p.wind), snow24_in: num(p.snow24_in) || 0, tonight_in: num(p.tonight_in) || 0, tonight: !!p.tonight, nws: p.nws && typeof p.nws === 'object' ? p.nws : null })).filter(p => p.lng != null && p.lat != null) },
+    };
+  }
   async function load() {
     const slot = Math.floor(Date.now() / 300e3);
     const [p, f] = await Promise.allSettled([jget(FEEDS + 'park.json?t=' + slot), jget(FEEDS + 'flow.json?t=' + slot)]);
-    if (p.status === 'fulfilled') S.park = p.value;
+    if (p.status === 'fulfilled' && p.value && typeof p.value === 'object') S.park = tidy(p.value);
     if (f.status === 'fulfilled' && Date.now() - new Date(f.value.updated) < 3 * 3600e3) S.flow = f.value;
     S.loaded = Date.now();
     redraw();
