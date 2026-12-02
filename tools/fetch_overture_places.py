@@ -6,7 +6,7 @@ Overture publishes a new release about once a month; this always takes the lates
 import sys, re, urllib.request, concurrent.futures as cf
 import pyarrow.parquet as pq, pyarrow as pa, pyarrow.compute as pc, fsspec
 
-W, S, E, N = -84.07, 35.41, -82.98, 36.20
+W, S, E, N = -84.20, 35.41, -82.97, 36.20
 B = 'https://overturemaps-us-west-2.s3.amazonaws.com/'
 COLS = ['id', 'geometry', 'names', 'basic_category', 'categories', 'confidence', 'sources', 'addresses', 'websites',
         'socials', 'operating_status']

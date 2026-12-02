@@ -1,4 +1,4 @@
-// Smokies Live send-push, file 2 of 6: shared.ts
+// Smokies Live send-push, file 2 of 7: shared.ts
 // Shared pieces: the database connection and phone-app sign-in (Firebase for Android, Apple for iPhone).
 // In Supabase: this must be its own file named exactly shared.ts next to index.ts.
 // The last line must say END OF shared.ts. If it doesn't, the paste got cut off: paste it again.

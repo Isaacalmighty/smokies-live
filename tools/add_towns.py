@@ -13,7 +13,7 @@ from shapely.geometry import Point
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
 # [name, lng, lat, class]
-TOWNS = [['Kodak', -83.6180, 35.9690, 'town']]
+TOWNS = [['Kodak', -83.6180, 35.9690, 'town'], ['Fountain City', -83.9277, 36.0368, 'village'], ['Karns', -84.1200, 35.9800, 'village']]
 
 def read_pack(p):
     b = open(p, 'rb').read(); n = struct.unpack('<I', b[4:8])[0]; idx = json.loads(b[8:8 + n]); st = 8 + n

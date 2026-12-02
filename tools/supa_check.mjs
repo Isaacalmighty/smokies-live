@@ -37,6 +37,12 @@ say('events going (16)', await rpc('event_people', { ids: ['check'] }));
 say('website notifications (08)', await rpc('register_web_push', { p_sub: {} }).then(r => ({ ...r, s: /bad subscription/.test(r.b) ? 200 : r.s })));
 { const r = await fetch(`${URL_}/functions/v1/send-push?vapid`).catch(e => ({ status: 0, text: async () => String(e) })); const b = (await r.text()).slice(0, 200);
   log(`${r.status === 200 && /"key"/.test(b) ? 'ON ' : 'OFF'}  send-push function has website notifications (redeployed after 08)   [${r.status} ${b.replace(/"key":"[^"]{12}[^"]*"/, '"key":"…"')}]`); }
+say('safety locks (30 part 2)', await rpc('new_invite_code', { gid: '00000000-0000-0000-0000-000000000000' }));
+say('hashtags (22 part 1)', await rpc('find_hashtags', { body: '#smokies', cat: '' }));
+say('notification safety gate + folding (21 part 2)', await rpc('notify_fold', { who: null, act: null, k: 'like', pid: null, words: null, eid: null }));
+say('event reminders + sign-out forget (21 part 3)', await rpc('forget_device', { p_token: 'x' }));
+{ const r = await fetch(`${URL_}/functions/v1/send-push`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"morning":true}' }).catch(e => ({ status: 0, text: async () => String(e) })); const b = (await r.text()).slice(0, 200);
+  log(`${r.status === 200 ? 'ON ' : 'OFF'}  send-push has the come-back notifications (redeployed after 21)   [${r.status} ${b}]`); }
 say('post_feed view has videos', await get('post_feed?select=video_url&limit=1'));
 // edge functions
 for (const [fn, body] of [['send-push', { notification_id: 0 }]]) {

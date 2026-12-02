@@ -252,7 +252,7 @@ const Live = (() => {
   const mapOnScreen = () => !document.hidden && (!document.body.dataset.view || document.body.dataset.view === 'map' || document.body.classList.contains('picking'));
 
   /* ---------- weather and the 3D cloud field ---------- */
-  const GRID = (() => { const pts = []; for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) pts.push([-84.10 + i * (1.22 / 6), 35.33 + j * (0.84 / 5)]); return pts; })();
+  const GRID = (() => { const pts = []; for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) pts.push([-84.22 + i * (1.34 / 6), 35.33 + j * (0.84 / 5)]); return pts; })();
   async function loadWeather() {
     const pts = [...GRID, [-83.4357, 35.6545]];
     const base = 'https://api.open-meteo.com/v1/forecast?';
@@ -305,7 +305,7 @@ const Live = (() => {
       const mpu = O.meterInMercatorCoordinateUnits();
       let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const cover = (lng, lat, key) => { // bilinear over the 7x6 grid
-        const fx = Math.max(0, Math.min(5.999, (lng + 84.10) / (1.22 / 6))), fy = Math.max(0, Math.min(4.999, (lat - 35.33) / (0.84 / 5)));
+        const fx = Math.max(0, Math.min(5.999, (lng + 84.22) / (1.34 / 6))), fy = Math.max(0, Math.min(4.999, (lat - 35.33) / (0.84 / 5)));
         const i = fx | 0, j = fy | 0, tx = fx - i, ty = fy - j; const c = (a, b) => g.cells[b * 7 + a] || g.cells[0];
         const v = (k) => (c(i, j)[k] * (1 - tx) + c(i + 1, j)[k] * tx) * (1 - ty) + (c(i, j + 1)[k] * (1 - tx) + c(i + 1, j + 1)[k] * tx) * ty;
         return typeof key === 'function' ? key(v) : v(key);
@@ -540,7 +540,7 @@ const Live = (() => {
 
   /* ---------- where you are: your phone's location when you allow it, else the town you picked ----------
      The feed only shows weather alerts that cover this spot, and news from this town and close by. */
-  const TOWNS_CO = [['Sevierville', 35.868, -83.562, 'Sevier'], ['Pigeon Forge', 35.788, -83.554, 'Sevier'], ['Gatlinburg', 35.714, -83.510, 'Sevier'], ['Wears Valley', 35.702, -83.665, 'Sevier'], ['Kodak', 35.971, -83.618, 'Sevier'], ['Seymour', 35.886, -83.775, 'Sevier'], ['Strawberry Plains', 36.063, -83.686, 'Jefferson'], ['Dandridge', 36.015, -83.415, 'Jefferson'], ['Jefferson City', 36.122, -83.492, 'Jefferson'], ['New Market', 36.104, -83.553, 'Jefferson'], ['Morristown', 36.214, -83.295, 'Hamblen'], ['Townsend', 35.675, -83.756, 'Blount'], ['Maryville', 35.757, -83.971, 'Blount'], ['Cosby', 35.789, -83.210, 'Cocke'], ['Newport', 35.967, -83.188, 'Cocke'], ['Knoxville', 35.961, -83.921, 'Knox'], ['Cherokee', 35.484, -83.315, 'Swain'], ['Bryson City', 35.431, -83.450, 'Swain'], ['Maggie Valley', 35.518, -83.098, 'Haywood'], ['Waynesville', 35.489, -82.989, 'Haywood']];
+  const TOWNS_CO = [['Sevierville', 35.868, -83.562, 'Sevier'], ['Pigeon Forge', 35.788, -83.554, 'Sevier'], ['Gatlinburg', 35.714, -83.510, 'Sevier'], ['Wears Valley', 35.702, -83.665, 'Sevier'], ['Kodak', 35.971, -83.618, 'Sevier'], ['Seymour', 35.886, -83.775, 'Sevier'], ['Strawberry Plains', 36.063, -83.686, 'Jefferson'], ['Dandridge', 36.015, -83.415, 'Jefferson'], ['Jefferson City', 36.122, -83.492, 'Jefferson'], ['New Market', 36.104, -83.553, 'Jefferson'], ['Morristown', 36.214, -83.295, 'Hamblen'], ['Townsend', 35.675, -83.756, 'Blount'], ['Maryville', 35.757, -83.971, 'Blount'], ['Cosby', 35.789, -83.210, 'Cocke'], ['Newport', 35.967, -83.188, 'Cocke'], ['Parrottsville', 36.008, -83.087, 'Cocke'], ['Knoxville', 35.961, -83.921, 'Knox'], ['Farragut', 35.884, -84.153, 'Knox'], ['Powell', 36.031, -84.030, 'Knox'], ['Halls', 36.085, -83.935, 'Knox'], ['Fountain City', 36.037, -83.928, 'Knox'], ['Cherokee', 35.484, -83.315, 'Swain'], ['Bryson City', 35.431, -83.450, 'Swain'], ['Maggie Valley', 35.518, -83.098, 'Haywood'], ['Waynesville', 35.489, -82.989, 'Haywood']];
   const kmTo = (a, b) => Math.hypot((a.lng - b.lng) * 90.3, (a.lat - b.lat) * 111.2);
   const inArea = p => p && p.lat > 35.25 && p.lat < 36.4 && p.lng > -84.3 && p.lng < -82.7;
   const nearTown = p => TOWNS_CO.reduce((b, t) => { const d = kmTo(p, { lat: t[1], lng: t[2] }); return d < b.d ? { t, d } : b; }, { t: TOWNS_CO[2], d: 1e9 }).t;
@@ -583,7 +583,7 @@ const Live = (() => {
   function setArea(a) { area = a === 'all' ? 'all' : 'near'; try { localStorage.setItem('sl-area', area); } catch (e) { } alertBar(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() })); }
 
   /* ---------- NWS alerts, drawn as glowing outlines ---------- */
-  const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686]];
+  const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686], [35.961, -83.921], [35.967, -83.188]];
   const zoneCache = {};
   async function loadAlerts() {
     const me = here(); // the weather service tells us exactly which alerts cover your spot

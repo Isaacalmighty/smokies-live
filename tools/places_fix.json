@@ -1,6 +1,12 @@
 {
 "drop": [
 [
+"Indian Boundary General Store",
+-84.17006,
+35.41216,
+"not recently confirmed open"
+],
+[
 "Deals Gap, NC",
 -83.94082,
 35.44361,
@@ -16,12 +22,6 @@
 "United States Postal Service",
 -83.82551,
 35.43506,
-"not recently confirmed open"
-],
-[
-"Fontana Dam post office",
--83.82547,
-35.43501,
 "not recently confirmed open"
 ],
 [
@@ -961,9 +961,21 @@
 "not recently confirmed open"
 ],
 [
+"Latest Hunting Land For Sale",
+-84.17897,
+35.53547,
+"not recently confirmed open"
+],
+[
 "Dominion Care",
 -84.02344,
 35.51434,
+"not recently confirmed open"
+],
+[
+"Fibrenew Lenoir City",
+-84.16167,
+35.48722,
 "not recently confirmed open"
 ],
 [
@@ -991,6 +1003,144 @@
 "duplicate of 'Aust Business Solutions' 1.0 km away"
 ],
 [
+"Sew Much More",
+-84.13972,
+35.57996,
+"duplicate of 'Sew Much More' 0.5 km away"
+],
+[
+"A-1 Portables",
+-84.11418,
+35.57958,
+"duplicate of 'A-1 Portables' 0.5 km away"
+],
+[
+"Punkin Center OneStop",
+-84.09595,
+35.58276,
+"not recently confirmed open"
+],
+[
+"The Dragons Den on highway 72",
+-84.10444,
+35.56534,
+"not recently confirmed open"
+],
+[
+"Dragon Pitt BBQ",
+-84.09655,
+35.56626,
+"not recently confirmed open"
+],
+[
+"Diamond B Ranch",
+-84.121,
+35.57806,
+"not recently confirmed open"
+],
+[
+"Sew Much More",
+-84.13891,
+35.57525,
+"not recently confirmed open"
+],
+[
+"Foothills Mechanical Service",
+-84.13386,
+35.57281,
+"not recently confirmed open"
+],
+[
+"Toqua Recreation Area",
+-84.19709,
+35.56723,
+"duplicate of 'Toqua Recreation Area' 0.5 km away"
+],
+[
+"Tellico Marina",
+-84.19542,
+35.60264,
+"duplicate of 'Tellico Marina' 0.5 km away"
+],
+[
+"Cedar Hill Farm Beefmaster",
+-84.18132,
+35.61588,
+"not recently confirmed open"
+],
+[
+"Sonic Drive-In",
+-84.19844,
+35.61654,
+"not recently confirmed open"
+],
+[
+"Genesis Boat Company",
+-84.17724,
+35.62888,
+"not recently confirmed open"
+],
+[
+"Bassett Small Engine",
+-84.1769,
+35.62798,
+"not recently confirmed open"
+],
+[
+"U-Haul Neighborhood Dealer",
+-84.18262,
+35.62741,
+"not recently confirmed open"
+],
+[
+"Hyde Farms",
+-84.18605,
+35.62321,
+"not recently confirmed open"
+],
+[
+"Bakers Creek Storage",
+-84.18098,
+35.62625,
+"not recently confirmed open"
+],
+[
+"Pools Spas & More",
+-84.18095,
+35.62552,
+"not recently confirmed open"
+],
+[
+"Crazy Pop's Fireworks",
+-84.16742,
+35.63229,
+"duplicate of 'Crazy Pop's Fireworks' 3.0 km away"
+],
+[
+"Cutting Edge Woodcraft",
+-84.16294,
+35.63483,
+"not recently confirmed open"
+],
+[
+"Oakmont Farms, Greenback TN",
+-84.13221,
+35.63241,
+"duplicate of 'Oakmont Farms, Greenback TN' 0.5 km away"
+],
+[
+"NAPA Auto Parts",
+-84.1224,
+35.61943,
+"not recently confirmed open"
+],
+[
+"Wendy's",
+-84.08676,
+35.62381,
+"not recently confirmed open"
+],
+[
 "Misty Meadow Farm & Cabin",
 -84.04002,
 35.61917,
@@ -1009,6 +1159,144 @@
 "duplicate of 'Woodpecker Knobs' 1.5 km away"
 ],
 [
+"ProSolutions",
+-84.10652,
+35.65017,
+"duplicate of 'ProSolutions' 1.9 km away"
+],
+[
+"Whole Heart Clogging Studio",
+-84.11511,
+35.65459,
+"not recently confirmed open"
+],
+[
+"Ian's Market #115",
+-84.14706,
+35.6425,
+"not recently confirmed open"
+],
+[
+"U-Haul Neighborhood Dealer",
+-84.14642,
+35.64278,
+"not recently confirmed open"
+],
+[
+"Marathon Gas",
+-84.14713,
+35.64294,
+"not recently confirmed open"
+],
+[
+"City Electric Supply Greenback",
+-84.15053,
+35.64125,
+"not recently confirmed open"
+],
+[
+"Peterson Machine And Design Llc",
+-84.15054,
+35.63974,
+"not recently confirmed open"
+],
+[
+"New Dimension Towers",
+-84.15054,
+35.63974,
+"not recently confirmed open"
+],
+[
+"Intoxalock Ignition Interlock",
+-84.16214,
+35.63632,
+"permanently closed"
+],
+[
+"Superior Auto Services, Llc",
+-84.16214,
+35.63632,
+"permanently closed"
+],
+[
+"Pope's Plant Farm, Inc.",
+-84.15894,
+35.63811,
+"not recently confirmed open"
+],
+[
+"411 Enterprises",
+-84.15342,
+35.64964,
+"not recently confirmed open"
+],
+[
+"Crazy Pop's Fireworks",
+-84.13927,
+35.64667,
+"not recently confirmed open"
+],
+[
+"Area 51 Speed Shop",
+-84.17249,
+35.65818,
+"not recently confirmed open"
+],
+[
+"Genesis Boat Company",
+-84.17149,
+35.65868,
+"not recently confirmed open"
+],
+[
+"Regions Bank (atm)",
+-84.17019,
+35.6613,
+"not recently confirmed open"
+],
+[
+"Finny Farm",
+-84.16303,
+35.66726,
+"not recently confirmed open"
+],
+[
+"Jake's Place",
+-84.09268,
+35.66952,
+"not recently confirmed open"
+],
+[
+"Gilded Mirrors and Glass LLC",
+-84.09141,
+35.66994,
+"not recently confirmed open"
+],
+[
+"DigitalMint Bitcoin ATM",
+-84.09994,
+35.66668,
+"not recently confirmed open"
+],
+[
+"Taylor Construction Equipment",
+-84.10089,
+35.66637,
+"not recently confirmed open"
+],
+[
+"Traders Auto Sales",
+-84.10185,
+35.66607,
+"not recently confirmed open"
+],
+[
+"Orr\u2019s Automotive",
+-84.12341,
+35.65529,
+"not recently confirmed open"
+],
+[
 "U-Haul Neighborhood Dealer",
 -84.06973,
 35.68042,
@@ -1018,6 +1306,150 @@
 "Carpenters Middle School",
 -84.0287,
 35.67703,
+"not recently confirmed open"
+],
+[
+"The Rebels Tree Service",
+-84.07743,
+35.68876,
+"not recently confirmed open"
+],
+[
+"Faces Gone Wild",
+-84.12394,
+35.68373,
+"not recently confirmed open"
+],
+[
+"AMERICAN TAX SERVICE",
+-84.08936,
+35.67841,
+"duplicate of 'American Tax Service' 4.6 km away"
+],
+[
+"Rhea's Diving Services",
+-84.089,
+35.678,
+"duplicate of 'Rhea's Diving Services' 12.4 km away"
+],
+[
+"Randstad Maryville",
+-84.09871,
+35.67559,
+"not recently confirmed open"
+],
+[
+"Creative Remodeling and Design Inc.",
+-84.1934,
+35.68416,
+"not recently confirmed open"
+],
+[
+"Greenback Providers-Satellite",
+-84.17515,
+35.66063,
+"not recently confirmed open"
+],
+[
+"Greenback Emergency & Rescue",
+-84.17503,
+35.66054,
+"not recently confirmed open"
+],
+[
+"Aaa Tax Prep Tn",
+-84.17687,
+35.65852,
+"not recently confirmed open"
+],
+[
+"Windy Hill Farm",
+-84.17878,
+35.72083,
+"not recently confirmed open"
+],
+[
+"Windy Hill Farm",
+-84.18669,
+35.72044,
+"duplicate of 'Windy Hill Farm' 0.7 km away"
+],
+[
+"New Dimension Towers",
+-84.1654,
+35.73784,
+"not recently confirmed open"
+],
+[
+"A D S Metal Roofs LLC",
+-84.1657,
+35.73778,
+"not recently confirmed open"
+],
+[
+"Scott Anthony - Photography",
+-84.13537,
+35.74969,
+"not recently confirmed open"
+],
+[
+"Hooterville",
+-84.15002,
+35.74383,
+"not recently confirmed open"
+],
+[
+"Great Smokey Mountains National Park",
+-84.1582,
+35.74233,
+"named after the region, not a place"
+],
+[
+"Maryville Vineyard",
+-84.13603,
+35.75539,
+"duplicate of 'Maryville Vineyard' 10.1 km away"
+],
+[
+"Foothills Christian Academy Apparel Store - Friendsville, TN",
+-84.13361,
+35.7597,
+"not recently confirmed open"
+],
+[
+"Wild Earth Flower Farm",
+-84.17374,
+35.75884,
+"not recently confirmed open"
+],
+[
+"United States Postal Service",
+-84.13548,
+35.76093,
+"not recently confirmed open"
+],
+[
+"KENJO INC",
+-84.0922,
+35.75615,
+"not recently confirmed open"
+],
+[
+"Dollar General",
+-84.11294,
+35.75752,
+"not recently confirmed open"
+],
+[
+"Brundage Bone Concrete",
+-84.0871,
+35.75478,
+"permanently closed"
+],
+[
+"Bath and Kitchen Idea Center-Winsupply Maryville",
+-84.07945,
+35.75473,
 "not recently confirmed open"
 ],
 [
@@ -1037,6 +1469,18 @@
 -84.06383,
 35.75799,
 "duplicate of 'RIO Missions' 6.8 km away"
+],
+[
+"Public Storage - Friendsville",
+-84.07197,
+35.75665,
+"not recently confirmed open"
+],
+[
+"Burton's Bloomers",
+-84.08722,
+35.76291,
+"duplicate of 'Burton's Bloomers' 4.3 km away"
 ],
 [
 "Farm Credit Mid-America",
@@ -1309,6 +1753,18 @@
 "not recently confirmed open"
 ],
 [
+"Rolling Hills Farm Equestrian Center",
+-84.08128,
+35.74684,
+"duplicate of 'Rolling Hills Farm Equestrian Center' 0.5 km away"
+],
+[
+"865-Customz : Jet Ski Repair | Service & Parts | Powersports",
+-84.08735,
+35.74334,
+"not recently confirmed open"
+],
+[
 "Newell Office Products",
 -84.04611,
 35.73901,
@@ -1552,6 +2008,24 @@
 "Union Grove Elementary School",
 -84.06746,
 35.72682,
+"duplicate of 'Union Grove Elementary School' 2.6 km away"
+],
+[
+"Green High Weed Spot Recreational Cannabis Dispensary",
+-84.10272,
+35.7274,
+"permanently closed"
+],
+[
+"C & D Tire Wholesale",
+-84.07274,
+35.70383,
+"not recently confirmed open"
+],
+[
+"Binfield Elementary School",
+-84.0744,
+35.71026,
 "not recently confirmed open"
 ],
 [
@@ -3553,6 +4027,12 @@
 "not recently confirmed open"
 ],
 [
+"Universal Tire Tire Center (uttc)",
+-83.97106,
+35.76559,
+"old name, current name from OpenStreetMap"
+],
+[
 "Ebizzme Business Solutions",
 -83.97304,
 35.76629,
@@ -4007,6 +4487,12 @@
 -83.93213,
 35.75566,
 "not recently confirmed open"
+],
+[
+"The Shoppes at Homespun",
+-83.95597,
+35.75856,
+"copy of 'The Shoppes at Homespun' (23.2 km away, no street address)"
 ],
 [
 "Timothy Mcconnell",
@@ -5671,6 +6157,12 @@
 "permanently closed"
 ],
 [
+"Travelodge by Wyndham Downtown Gatlinburg",
+-83.51191,
+35.71077,
+"old name, current name from OpenStreetMap"
+],
+[
 "Grandview Cottages & Cabins",
 -83.51405,
 35.70886,
@@ -6508,12 +7000,6 @@
 "Redwood Lodge",
 -83.51251,
 35.71926,
-"not recently confirmed open"
-],
-[
-"Marathon",
--83.51106,
-35.71772,
 "not recently confirmed open"
 ],
 [
@@ -7537,12 +8023,6 @@
 "duplicate of 'A cabin in Gatlinburg.' 1.1 km away"
 ],
 [
-"Mountain Dew",
--83.4728,
-35.74231,
-"copy of 'Mountain View' (17.7 km away, no street address)"
-],
-[
 "Grand View #2",
 -83.48164,
 35.74233,
@@ -8273,6 +8753,12 @@
 -83.00873,
 35.62438,
 "named after the region, not a place"
+],
+[
+"Dream Haven Animal Rescue",
+-82.97305,
+35.61386,
+"duplicate of 'Dream Haven Animal Rescue' 0.2 km away"
 ],
 [
 "Great Smoky Mountains National Park",
@@ -9445,6 +9931,48 @@
 "not recently confirmed open"
 ],
 [
+"Cokesbury Lodge",
+-82.97495,
+35.53204,
+"not recently confirmed open"
+],
+[
+"Junaluska Lodge",
+-82.9752,
+35.5317,
+"not recently confirmed open"
+],
+[
+"Wncserenitycounseling",
+-82.97522,
+35.52864,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-82.97307,
+35.52943,
+"not recently confirmed open"
+],
+[
+"Junaluska Gifts and Grounds",
+-82.97259,
+35.52942,
+"not recently confirmed open"
+],
+[
+"Lake Junaluska Bookstore & Cafe",
+-82.97258,
+35.52931,
+"not recently confirmed open"
+],
+[
+"PS Press Publications",
+-82.97723,
+35.52796,
+"not recently confirmed open"
+],
+[
 "A Plus Chiropractic",
 -82.98912,
 35.52623,
@@ -9538,6 +10066,42 @@
 "Jenni Johnston",
 -82.9817,
 35.52527,
+"not recently confirmed open"
+],
+[
+"Lake Junaluska Fishing Pier and Boat Launch",
+-82.97654,
+35.52578,
+"not recently confirmed open"
+],
+[
+"Lake Junaluska Pool and Aquatic Center",
+-82.97649,
+35.52588,
+"not recently confirmed open"
+],
+[
+"Body Lyrics Belly Dance",
+-82.97696,
+35.51876,
+"not recently confirmed open"
+],
+[
+"Trillium Holistics",
+-82.97696,
+35.51876,
+"duplicate of 'Trillium Holistics' 3.4 km away"
+],
+[
+"Boon Therapeutic Massage at Massage by the Lake",
+-82.97935,
+35.51932,
+"duplicate of 'Boon Therapeutic Massage at Massage by the Lake' 0.8 km away"
+],
+[
+"Good Neighbor Pharmacy",
+-82.97608,
+35.51801,
 "not recently confirmed open"
 ],
 [
@@ -9691,6 +10255,12 @@
 "not recently confirmed open"
 ],
 [
+"Base Camp Waynesville",
+-82.97915,
+35.50497,
+"not recently confirmed open"
+],
+[
 "AudioNova",
 -82.99303,
 35.50542,
@@ -9724,6 +10294,18 @@
 "Suburban Propane",
 -82.98684,
 35.5029,
+"not recently confirmed open"
+],
+[
+"Waynesville Disc Golf Course",
+-82.97767,
+35.50363,
+"not recently confirmed open"
+],
+[
+"Buckner Gallery",
+-82.97422,
+35.49786,
 "not recently confirmed open"
 ],
 [
@@ -9985,6 +10567,18 @@
 "not recently confirmed open"
 ],
 [
+"Insurance Center-Waynesville",
+-82.97577,
+35.49636,
+"not recently confirmed open"
+],
+[
+"John Magee",
+-82.97291,
+35.49551,
+"permanently closed"
+],
+[
 "American Cleaners",
 -82.98578,
 35.49235,
@@ -10006,7 +10600,7 @@
 "Song Law, PLLC",
 -82.98693,
 35.49156,
-"not recently confirmed open"
+"duplicate of 'Song Law, Pllc' 1.3 km away"
 ],
 [
 "Wnc Alarm Inc",
@@ -10501,6 +11095,12 @@
 "not recently confirmed open"
 ],
 [
+"Willy's Cornhole Emporium",
+-82.97461,
+35.481,
+"not recently confirmed open"
+],
+[
 "Inharmony Counseling",
 -83.0005,
 35.47188,
@@ -10684,6 +11284,8202 @@
 "Jeep",
 -83.00991,
 35.4645,
+"not recently confirmed open"
+],
+[
+"Falling Feather Gallery",
+-82.97047,
+35.49714,
+"not recently confirmed open"
+],
+[
+"The Cluttered Kloset Children's Store",
+-82.97121,
+35.49773,
+"duplicate of 'The Cluttered Kloset Children's Store' 1.6 km away"
+],
+[
+"Big Brothers Big Sisters Of Haywood County",
+-82.97238,
+35.49775,
+"not recently confirmed open"
+],
+[
+"Dollar General",
+-84.196,
+35.8669,
+"not recently confirmed open"
+],
+[
+"Fox Den Country Club",
+-84.19051,
+35.87406,
+"duplicate of 'Fox Den Country Club' 0.5 km away"
+],
+[
+"Mr Kool's Heating & Air",
+-84.18733,
+35.87666,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.17628,
+35.87416,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.17623,
+35.87373,
+"not recently confirmed open"
+],
+[
+"Appdriven",
+-84.17749,
+35.87312,
+"not recently confirmed open"
+],
+[
+"Southern Instruments & Software",
+-84.17749,
+35.87312,
+"not recently confirmed open"
+],
+[
+"INGLES #91",
+-84.17769,
+35.87358,
+"not recently confirmed open"
+],
+[
+"Dogtopia of Farragut",
+-84.17974,
+35.87309,
+"not recently confirmed open"
+],
+[
+"Loring Justice",
+-84.18017,
+35.87303,
+"permanently closed"
+],
+[
+"Sarah R. Johnson - Attorney at Law",
+-84.18011,
+35.87338,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.17816,
+35.87461,
+"not recently confirmed open"
+],
+[
+"Coinstar Kiosk - Bitcoin ATM",
+-84.17814,
+35.87498,
+"not recently confirmed open"
+],
+[
+"Robert Scheffer, CIC",
+-84.18077,
+35.87296,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Laura A Mollenhour, CRPC\u2122",
+-84.18027,
+35.87302,
+"not recently confirmed open"
+],
+[
+"Lovell Heights Barbershop",
+-84.18068,
+35.87265,
+"not recently confirmed open"
+],
+[
+"Blue Dress Marketing",
+-84.18085,
+35.87261,
+"not recently confirmed open"
+],
+[
+"CAR FIX FARRAGUT",
+-84.18071,
+35.87209,
+"not recently confirmed open"
+],
+[
+"Service Street Farragut",
+-84.18022,
+35.8716,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.18121,
+35.87176,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #44-1",
+-84.18225,
+35.87141,
+"not recently confirmed open"
+],
+[
+"Willow Creek Golf Club",
+-84.18263,
+35.8717,
+"duplicate of 'Willow Creek Golf Club' 1.4 km away"
+],
+[
+"Edward Jones - Financial Advisor: Joshua W Riley",
+-84.17995,
+35.87259,
+"not recently confirmed open"
+],
+[
+"Shelter Insurance - Shane Salley",
+-84.17995,
+35.87259,
+"not recently confirmed open"
+],
+[
+"Command Performance Canine Training Center",
+-84.17918,
+35.87252,
+"not recently confirmed open"
+],
+[
+"Concord Christian School",
+-84.16823,
+35.86939,
+"duplicate of 'Concord Christian School' 0.7 km away"
+],
+[
+"BP",
+-84.16844,
+35.86729,
+"not recently confirmed open"
+],
+[
+"Balanced Paws K9 Training",
+-84.1641,
+35.85965,
+"copy of 'Balanced Paws K9 Training' (3.2 km away, no street address)"
+],
+[
+"Panda Express Knoxville",
+-84.15033,
+35.86293,
+"not recently confirmed open"
+],
+[
+"International Tire & Services Center",
+-84.14603,
+35.87049,
+"permanently closed"
+],
+[
+"Pleasant Forest Cemetery",
+-84.14922,
+35.87792,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.15475,
+35.87718,
+"not recently confirmed open"
+],
+[
+"Pinnacle Financial Partners",
+-84.15585,
+35.87864,
+"old name, current name from OpenStreetMap"
+],
+[
+"ecoATM",
+-84.15709,
+35.88031,
+"not recently confirmed open"
+],
+[
+"Coinstar Kiosk",
+-84.15716,
+35.88042,
+"not recently confirmed open"
+],
+[
+"Kat's Lash Lounge & Wax Studio",
+-84.15958,
+35.88079,
+"not recently confirmed open"
+],
+[
+"Sparkling View",
+-84.15978,
+35.88009,
+"not recently confirmed open"
+],
+[
+"salon euphoria",
+-84.15922,
+35.88038,
+"copy of 'Salon Euphoria' (2.1 km away, no street address)"
+],
+[
+"Naturally, Jess",
+-84.15922,
+35.88038,
+"not recently confirmed open"
+],
+[
+"Farragut High School Lacrosse Complex",
+-84.16012,
+35.87963,
+"duplicate of 'Farragut High School Lacrosse Complex' 1.3 km away"
+],
+[
+"Hardin Valley Pediatric Dentistry",
+-84.16012,
+35.87963,
+"not recently confirmed open"
+],
+[
+"DaVita Campbell Station Dialysis",
+-84.16015,
+35.87972,
+"not recently confirmed open"
+],
+[
+"Pool Warehouse",
+-84.16203,
+35.87904,
+"not recently confirmed open"
+],
+[
+"Hpc Management Group",
+-84.16218,
+35.87912,
+"not recently confirmed open"
+],
+[
+"David Houghton: Primerica - Financial Services",
+-84.16259,
+35.87967,
+"not recently confirmed open"
+],
+[
+"Allied Universal\u00ae Security Services",
+-84.16255,
+35.88026,
+"copy of 'Allied Universal Security Services' (5.4 km away, no street address)"
+],
+[
+"Farragut Men's Barber Shop",
+-84.16229,
+35.87973,
+"not recently confirmed open"
+],
+[
+"Redmon Family Practice Llc",
+-84.1615,
+35.88023,
+"not recently confirmed open"
+],
+[
+"Performance Medical Inc",
+-84.16165,
+35.88013,
+"not recently confirmed open"
+],
+[
+"Truist - ATM",
+-84.16319,
+35.88073,
+"not recently confirmed open"
+],
+[
+"Blue Ridge Mountain Sports",
+-84.16522,
+35.88093,
+"permanently closed"
+],
+[
+"Dentist Knoxville | Southland Dental & Orthodontics",
+-84.16544,
+35.88011,
+"not recently confirmed open"
+],
+[
+"Knoxville Knife Sharpening",
+-84.16428,
+35.87962,
+"not recently confirmed open"
+],
+[
+"Weekday Early Education Center",
+-84.17139,
+35.87482,
+"permanently closed"
+],
+[
+"Kitchen Innovations",
+-84.17398,
+35.87192,
+"permanently closed"
+],
+[
+"Service Street Farragut",
+-84.17517,
+35.87223,
+"duplicate of 'Service Street Farragut' 0.5 km away"
+],
+[
+"Lean Works",
+-84.17582,
+35.87381,
+"permanently closed"
+],
+[
+"Sales Interactions Llc",
+-84.17582,
+35.87381,
+"not recently confirmed open"
+],
+[
+"MetLife Knoxville",
+-84.1757,
+35.8739,
+"not recently confirmed open"
+],
+[
+"Kelly Clarke Realtor",
+-84.1736,
+35.87464,
+"not recently confirmed open"
+],
+[
+"Woolfson Eye Institute",
+-84.17332,
+35.87484,
+"not recently confirmed open"
+],
+[
+"Americomm, Inc.",
+-84.17305,
+35.87495,
+"permanently closed"
+],
+[
+"ColorAll Technologies",
+-84.17432,
+35.8751,
+"not recently confirmed open"
+],
+[
+"Tn Valley Ortho & Sports Medicine Assoc P.c.",
+-84.17425,
+35.87422,
+"not recently confirmed open"
+],
+[
+"Samantha R. Petty, Apn",
+-84.17425,
+35.87422,
+"not recently confirmed open"
+],
+[
+"ALDI",
+-84.17496,
+35.87436,
+"not recently confirmed open"
+],
+[
+"Bluewater Consulting",
+-84.17531,
+35.876,
+"permanently closed"
+],
+[
+"Elwood Staffing Services",
+-84.1703,
+35.8761,
+"old name of 'Elwood Staffing' (same address and website)"
+],
+[
+"Christ Connection Church",
+-84.16867,
+35.89024,
+"permanently closed"
+],
+[
+"The Lawn Chair Concert Series",
+-84.16966,
+35.8894,
+"not recently confirmed open"
+],
+[
+"Farragut High School",
+-84.15998,
+35.88758,
+"duplicate of 'Farragut High School' 0.4 km away"
+],
+[
+"Wells Auditorium",
+-84.16001,
+35.88651,
+"not recently confirmed open"
+],
+[
+"Lighthouse Outdoor Lighting of Knoxville",
+-84.16429,
+35.88155,
+"not recently confirmed open"
+],
+[
+"Silverstone, Taylor & Klein",
+-84.1643,
+35.88159,
+"not recently confirmed open"
+],
+[
+"Ecogreen Hotel",
+-84.1643,
+35.88159,
+"permanently closed"
+],
+[
+"Dmc Solutions",
+-84.1643,
+35.88159,
+"not recently confirmed open"
+],
+[
+"Expert Auto Consultants",
+-84.1643,
+35.88159,
+"not recently confirmed open"
+],
+[
+"Tri-phase Construction",
+-84.1643,
+35.88159,
+"not recently confirmed open"
+],
+[
+"Pine & Porch",
+-84.16414,
+35.88166,
+"not recently confirmed open"
+],
+[
+"Village Green Shopping Center",
+-84.16381,
+35.88116,
+"not recently confirmed open"
+],
+[
+"Collins Jason MD",
+-84.16061,
+35.88225,
+"not recently confirmed open"
+],
+[
+"Cracker Barrel",
+-84.16045,
+35.88123,
+"not recently confirmed open"
+],
+[
+"Wendell Ellis, D.c.",
+-84.15955,
+35.88129,
+"permanently closed"
+],
+[
+"Marino TherapyCenters",
+-84.15987,
+35.8818,
+"not recently confirmed open"
+],
+[
+"Whit\u2019s Frozen Custard",
+-84.15828,
+35.88132,
+"permanently closed"
+],
+[
+"Sage Dental of Farragut",
+-84.15561,
+35.88243,
+"not recently confirmed open"
+],
+[
+"Azul Tequila Mex Grill",
+-84.15678,
+35.88241,
+"not recently confirmed open"
+],
+[
+"8361 - Nekter Juice Bar",
+-84.15659,
+35.88268,
+"not recently confirmed open"
+],
+[
+"Vinted Go Parcel Shop",
+-84.15576,
+35.88267,
+"not recently confirmed open"
+],
+[
+"J David Bass Pc",
+-84.15796,
+35.88301,
+"permanently closed"
+],
+[
+"Band Office",
+-84.1572,
+35.88432,
+"not recently confirmed open"
+],
+[
+"Farragut Football Fieldhouse",
+-84.1572,
+35.88432,
+"permanently closed"
+],
+[
+"Team 3140 Flagship",
+-84.1572,
+35.88432,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Christina Collins",
+-84.15596,
+35.8859,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Ryan Archer",
+-84.15602,
+35.88595,
+"not recently confirmed open"
+],
+[
+"Mora's live and let \"Dye\"",
+-84.15475,
+35.88634,
+"not recently confirmed open"
+],
+[
+"Edward Jones",
+-84.15548,
+35.88549,
+"not recently confirmed open"
+],
+[
+"The Yarn Haven",
+-84.15546,
+35.88538,
+"permanently closed"
+],
+[
+"Dance Center West Inc.",
+-84.15503,
+35.88521,
+"not recently confirmed open"
+],
+[
+"Smart Views, Llc.",
+-84.15598,
+35.88434,
+"permanently closed"
+],
+[
+"Shelly Renfro CENTURY 21 Legacy",
+-84.15277,
+35.88524,
+"not recently confirmed open"
+],
+[
+"River Valley Home Health",
+-84.15279,
+35.88522,
+"not recently confirmed open"
+],
+[
+"Century 21 Legacy",
+-84.15279,
+35.88522,
+"not recently confirmed open"
+],
+[
+"Totz2Teenz Consignment Shop",
+-84.1543,
+35.88562,
+"not recently confirmed open"
+],
+[
+"Barcino's, Inc",
+-84.15413,
+35.88567,
+"not recently confirmed open"
+],
+[
+"Vannland Limited",
+-84.15419,
+35.88603,
+"not recently confirmed open"
+],
+[
+"Off The Topp Barbershop",
+-84.15463,
+35.88638,
+"not recently confirmed open"
+],
+[
+"Farragut Professional Health Suites",
+-84.15249,
+35.8854,
+"not recently confirmed open"
+],
+[
+"Farragut Quality Alterations",
+-84.15201,
+35.88584,
+"not recently confirmed open"
+],
+[
+"Potrillo's Mexican Restaurant",
+-84.15214,
+35.88567,
+"not recently confirmed open"
+],
+[
+"Drayer Physical Therapy Institute",
+-84.15218,
+35.88481,
+"not recently confirmed open"
+],
+[
+"Bb&t Insurance Services",
+-84.15209,
+35.88465,
+"permanently closed"
+],
+[
+"Andrea L Jones, Ac-pnp",
+-84.15089,
+35.88358,
+"not recently confirmed open"
+],
+[
+"Dairy Queen Grill and Chill",
+-84.15458,
+35.88347,
+"old name, current name from OpenStreetMap"
+],
+[
+"Castle Knight Services",
+-84.14651,
+35.88386,
+"not recently confirmed open"
+],
+[
+"Shelly's House of Hair",
+-84.14466,
+35.88471,
+"not recently confirmed open"
+],
+[
+"Rejoice Fertility",
+-84.1503,
+35.88579,
+"not recently confirmed open"
+],
+[
+"Blj Bus Lines, Inc.",
+-84.14981,
+35.88648,
+"not recently confirmed open"
+],
+[
+"Ellington Llc",
+-84.14981,
+35.88648,
+"not recently confirmed open"
+],
+[
+"Burgers Llc",
+-84.14981,
+35.88648,
+"not recently confirmed open"
+],
+[
+"Helping Houses Of Knoxville Llc",
+-84.14981,
+35.88648,
+"not recently confirmed open"
+],
+[
+"All Seasons Sunrooms",
+-84.14981,
+35.88647,
+"copy of 'All Seasons Sunrooms' (4.3 km away, no street address)"
+],
+[
+"The UPS Store",
+-84.14983,
+35.88624,
+"not recently confirmed open"
+],
+[
+"NerdsToGo Computer Service",
+-84.14923,
+35.88779,
+"not recently confirmed open"
+],
+[
+"Tengasco Pipeline Corporation",
+-84.14984,
+35.88814,
+"permanently closed"
+],
+[
+"Dr. Brent Fry",
+-84.14908,
+35.88885,
+"permanently closed"
+],
+[
+"Calculating Minds Math Learning Center",
+-84.14934,
+35.8885,
+"not recently confirmed open"
+],
+[
+"Soleo Health Infusion Center",
+-84.14936,
+35.8885,
+"not recently confirmed open"
+],
+[
+"Dsi Systems",
+-84.14802,
+35.88859,
+"not recently confirmed open"
+],
+[
+"Construction Edge Inc.",
+-84.14802,
+35.88859,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: John H Gardner, CFP\u00ae|AAMS\u00ae",
+-84.14625,
+35.88898,
+"not recently confirmed open"
+],
+[
+"Angie Cody Team",
+-84.14621,
+35.88889,
+"permanently closed"
+],
+[
+"Alpha Building Solutions",
+-84.14621,
+35.88889,
+"permanently closed"
+],
+[
+"Innovative Risk Management, Llc",
+-84.14621,
+35.88889,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Jennifer M Dickey, ChFC\u00ae|AAMS\u00ae|CRPC\u2122",
+-84.1462,
+35.88896,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Nicholas B Peden",
+-84.1462,
+35.88896,
+"not recently confirmed open"
+],
+[
+"Revvl Health\u2122 & Chiropractic",
+-84.14593,
+35.89076,
+"not recently confirmed open"
+],
+[
+"Golf Trip Finder",
+-84.14346,
+35.89153,
+"not recently confirmed open"
+],
+[
+"Fritts Financial, Llc",
+-84.14318,
+35.89168,
+"permanently closed"
+],
+[
+"Scott Luchsinger",
+-84.14548,
+35.89116,
+"not recently confirmed open"
+],
+[
+"BP",
+-84.14555,
+35.89225,
+"not recently confirmed open"
+],
+[
+"Healing Hands Spa",
+-84.14666,
+35.89134,
+"copy of 'Healing Hands Spa' (6.8 km away, no street address)"
+],
+[
+"Rock Solid Jiu-Jitsu",
+-84.14693,
+35.89074,
+"not recently confirmed open"
+],
+[
+"Salon Les Cheveux",
+-84.14699,
+35.89051,
+"not recently confirmed open"
+],
+[
+"9296 - KINGSTON PIKE",
+-84.14711,
+35.88971,
+"not recently confirmed open"
+],
+[
+"Pure Shine Window Cleaning",
+-84.14696,
+35.89009,
+"not recently confirmed open"
+],
+[
+"Family Matters Counseling",
+-84.1502,
+35.8911,
+"not recently confirmed open"
+],
+[
+"West End Art & Antiques",
+-84.15414,
+35.88736,
+"not recently confirmed open"
+],
+[
+"Farragut Youth Lacrosse",
+-84.15647,
+35.8887,
+"permanently closed"
+],
+[
+"Crafty Bastard West",
+-84.15516,
+35.88702,
+"not recently confirmed open"
+],
+[
+"George C Paris Co Inc",
+-84.15526,
+35.88718,
+"permanently closed"
+],
+[
+"Farragut Family Practice",
+-84.1561,
+35.8868,
+"not recently confirmed open"
+],
+[
+"Otolaryngology Head & Neck Surgery Assoc",
+-84.15614,
+35.88673,
+"not recently confirmed open"
+],
+[
+"The Clothes Studio",
+-84.14532,
+35.8928,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.14606,
+35.89266,
+"not recently confirmed open"
+],
+[
+"U-Haul of Farragut",
+-84.14371,
+35.89294,
+"not recently confirmed open"
+],
+[
+"Dr. James Daniel Watkins D.C.",
+-84.14345,
+35.89249,
+"not recently confirmed open"
+],
+[
+"Shutters & Blinds of Tennessee",
+-84.14251,
+35.8927,
+"not recently confirmed open"
+],
+[
+"Kear Contracting",
+-84.14275,
+35.89282,
+"not recently confirmed open"
+],
+[
+"Bj Swinehart",
+-84.1426,
+35.89278,
+"not recently confirmed open"
+],
+[
+"Construction & Renovations",
+-84.1426,
+35.89278,
+"not recently confirmed open"
+],
+[
+"Designs By Lt",
+-84.1426,
+35.89278,
+"not recently confirmed open"
+],
+[
+"Capstar Bank",
+-84.1426,
+35.89278,
+"permanently closed"
+],
+[
+"Holistic Bodyworks And Esthetics",
+-84.1426,
+35.89278,
+"not recently confirmed open"
+],
+[
+"Direc Consulting Llc",
+-84.1426,
+35.89278,
+"permanently closed"
+],
+[
+"Northglen Healing, Pllc",
+-84.1426,
+35.89278,
+"permanently closed"
+],
+[
+"The Hair Whisperer",
+-84.14262,
+35.89273,
+"not recently confirmed open"
+],
+[
+"L.T. Properties LLC of Knoxville, TN Property Management Company",
+-84.14263,
+35.89299,
+"not recently confirmed open"
+],
+[
+"Salon Euphoria",
+-84.14236,
+35.89324,
+"not recently confirmed open"
+],
+[
+"Gina's Bernina Sewing Center",
+-84.14242,
+35.89343,
+"old name, current name from OpenStreetMap"
+],
+[
+"Health Touch Massage Therapy",
+-84.14295,
+35.89332,
+"not recently confirmed open"
+],
+[
+"CMG Home Loans",
+-84.14284,
+35.8938,
+"not recently confirmed open"
+],
+[
+"Rhonda Thompson - Wallace Real Estate",
+-84.14281,
+35.89381,
+"duplicate of 'Rhonda Thompson Wallace Real Estate' 12.9 km away"
+],
+[
+"Carol Ann Buchanan, Realtor\u00ae",
+-84.14282,
+35.89381,
+"not recently confirmed open"
+],
+[
+"HobbyTown",
+-84.15,
+35.9,
+"not recently confirmed open"
+],
+[
+"DSW Designer Shoe Warehouse",
+-84.14951,
+35.90029,
+"old name, current name from OpenStreetMap"
+],
+[
+"GELZER",
+-84.14903,
+35.90026,
+"not recently confirmed open"
+],
+[
+"FedEx ShipSite",
+-84.14901,
+35.90027,
+"not recently confirmed open"
+],
+[
+"Blimpie",
+-84.14756,
+35.90012,
+"permanently closed"
+],
+[
+"Coinstar Kiosk",
+-84.1476,
+35.90006,
+"not recently confirmed open"
+],
+[
+"MoneyGram",
+-84.1476,
+35.90006,
+"not recently confirmed open"
+],
+[
+"Ms. Anya Zerilla",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Southeastern Surgical Specialists",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"David Hovis, Md",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Hovis Medical Management Llc",
+-84.14434,
+35.89891,
+"permanently closed"
+],
+[
+"Randall D Towne, Md, Facc",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Surgery Center Of Knox County",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Trabalka Mary E",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Mercy Surgical Associates",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"East Tennessee Womens Specialists, P.l.l.c.",
+-84.14434,
+35.89891,
+"permanently closed"
+],
+[
+"East Tennessee Heart Consultants: Malcolm T. Foster Iii, Md, Fac",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Ravi S. Mehta, Md, Facc",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Parkside Internal Medicine",
+-84.14434,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Premier Surgical Turkey Creek",
+-84.14439,
+35.89866,
+"not recently confirmed open"
+],
+[
+"East TN Women's Specialists",
+-84.14438,
+35.89865,
+"not recently confirmed open"
+],
+[
+"Newhopehealth",
+-84.14446,
+35.89861,
+"not recently confirmed open"
+],
+[
+"East Tennessee Colon and Rectal Surgical Associates",
+-84.14431,
+35.89847,
+"not recently confirmed open"
+],
+[
+"Justin Jones, M.D.",
+-84.14303,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Tennova Orthopedics - Turkey Creek",
+-84.14303,
+35.89891,
+"not recently confirmed open"
+],
+[
+"Tennova Urology - Turkey Creek",
+-84.14327,
+35.8988,
+"not recently confirmed open"
+],
+[
+"Tennova Sleep Center",
+-84.14326,
+35.8988,
+"not recently confirmed open"
+],
+[
+"Bruce A Jones, Md",
+-84.14323,
+35.89878,
+"not recently confirmed open"
+],
+[
+"Sean DeLair, M.D.",
+-84.14324,
+35.89878,
+"not recently confirmed open"
+],
+[
+"Adam B. Shrewsberry, M.D.",
+-84.14324,
+35.89878,
+"not recently confirmed open"
+],
+[
+"Dr. Kaneez F. Leonard M.D.",
+-84.14401,
+35.89901,
+"not recently confirmed open"
+],
+[
+"Sleep Number",
+-84.1461,
+35.90261,
+"not recently confirmed open"
+],
+[
+"Clothes Mentor Knoxville, TN",
+-84.14661,
+35.90325,
+"duplicate of 'Clothes Mentor Knoxville, TN' 8.0 km away"
+],
+[
+"Fifth Third Bank",
+-84.14755,
+35.90235,
+"not recently confirmed open"
+],
+[
+"USPS",
+-84.15021,
+35.90255,
+"not recently confirmed open"
+],
+[
+"OshKosh B'gosh OshKosh B'gosh Pavilion Of Turkey Creek",
+-84.15017,
+35.90255,
+"not recently confirmed open"
+],
+[
+"Carter's",
+-84.15017,
+35.90255,
+"not recently confirmed open"
+],
+[
+"Knoxville, TN - Parkside Dr.",
+-84.14908,
+35.90243,
+"not recently confirmed open"
+],
+[
+"The Tee Spot",
+-84.15096,
+35.90295,
+"not recently confirmed open"
+],
+[
+"Oreck and Miele Vacuums of Knoxville",
+-84.15126,
+35.90245,
+"not recently confirmed open"
+],
+[
+"The Vacuum Store",
+-84.15135,
+35.9026,
+"not recently confirmed open"
+],
+[
+"RadioShack",
+-84.1525,
+35.90218,
+"not recently confirmed open"
+],
+[
+"Mattress Firm",
+-84.1534,
+35.90232,
+"not recently confirmed open"
+],
+[
+"Motherhood Maternity",
+-84.15336,
+35.90136,
+"not recently confirmed open"
+],
+[
+"GameStop",
+-84.15335,
+35.90141,
+"not recently confirmed open"
+],
+[
+"Fleming's",
+-84.15349,
+35.90194,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.15168,
+35.9005,
+"not recently confirmed open"
+],
+[
+"Target ATM",
+-84.15165,
+35.89996,
+"not recently confirmed open"
+],
+[
+"Mimi's Cafe",
+-84.15474,
+35.9006,
+"not recently confirmed open"
+],
+[
+"Studio 143",
+-84.15895,
+35.89854,
+"not recently confirmed open"
+],
+[
+"Reverence Hair Studio",
+-84.15891,
+35.89857,
+"duplicate of 'Reverence Hair Studio' 16.2 km away"
+],
+[
+"Finish Line",
+-84.15743,
+35.90031,
+"not recently confirmed open"
+],
+[
+"Abuelo's Mexican Restaurant",
+-84.15787,
+35.90051,
+"not recently confirmed open"
+],
+[
+"International Flair Jewelers",
+-84.15833,
+35.90195,
+"not recently confirmed open"
+],
+[
+"Go! Calendars, Toys & Games",
+-84.15833,
+35.90195,
+"not recently confirmed open"
+],
+[
+"Victoria's Secret PINK",
+-84.15841,
+35.90165,
+"not recently confirmed open"
+],
+[
+"Chili's Grill & Bar",
+-84.15473,
+35.90175,
+"not recently confirmed open"
+],
+[
+"Soft Surroundings",
+-84.15473,
+35.90175,
+"duplicate of 'Soft Surroundings' 0.4 km away"
+],
+[
+"Sola Salon Studios",
+-84.15473,
+35.90175,
+"duplicate of 'Sola Salon Studios' 0.5 km away"
+],
+[
+"Homesense",
+-84.15744,
+35.90204,
+"not recently confirmed open"
+],
+[
+"Natural Alternatives Aveda Salon & Spa",
+-84.15955,
+35.90165,
+"not recently confirmed open"
+],
+[
+"Cindy Kraus Realtor",
+-84.15991,
+35.9015,
+"not recently confirmed open"
+],
+[
+"ATM - Knoxville TVA Employees Credit Union",
+-84.15926,
+35.90127,
+"not recently confirmed open"
+],
+[
+"Alfred Angelo Bridal",
+-84.15939,
+35.90083,
+"permanently closed"
+],
+[
+"Condado Cranberry",
+-84.15969,
+35.90072,
+"not recently confirmed open"
+],
+[
+"rue21",
+-84.15971,
+35.90123,
+"not recently confirmed open"
+],
+[
+"Ta'vie Boutique",
+-84.16024,
+35.90151,
+"permanently closed"
+],
+[
+"University Of Tennessee",
+-84.16017,
+35.90173,
+"not recently confirmed open"
+],
+[
+"Knoxville Christian School",
+-84.16234,
+35.90121,
+"copy of 'Knoxville Christian School' (1.1 km away, no street address)"
+],
+[
+"Turkey Creek Shoping Centers.",
+-84.16406,
+35.90008,
+"not recently confirmed open"
+],
+[
+"Sola Salons",
+-84.16428,
+35.89952,
+"not recently confirmed open"
+],
+[
+"Best Buy Turkey Creek",
+-84.1644,
+35.9002,
+"permanently closed"
+],
+[
+"HomeSense",
+-84.16463,
+35.90029,
+"not recently confirmed open"
+],
+[
+"Geek Squad",
+-84.16656,
+35.89987,
+"permanently closed"
+],
+[
+"Allen & Company Cpas",
+-84.16623,
+35.89829,
+"not recently confirmed open"
+],
+[
+"Johnson PT, Russell C",
+-84.16375,
+35.89873,
+"not recently confirmed open"
+],
+[
+"Pathgroup Inc",
+-84.16382,
+35.89883,
+"not recently confirmed open"
+],
+[
+"LabCorp",
+-84.16392,
+35.89885,
+"not recently confirmed open"
+],
+[
+"Parkside Medical Plaza",
+-84.16374,
+35.89897,
+"not recently confirmed open"
+],
+[
+"Hanna Wahid T MD",
+-84.16368,
+35.89861,
+"not recently confirmed open"
+],
+[
+"Service Provider Group",
+-84.16241,
+35.89887,
+"not recently confirmed open"
+],
+[
+"Payroll Source",
+-84.16241,
+35.89887,
+"permanently closed"
+],
+[
+"The McNamara Group at Keller Williams Realty",
+-84.16235,
+35.89894,
+"not recently confirmed open"
+],
+[
+"Hutch Home Group at Keller Williams",
+-84.16234,
+35.89892,
+"not recently confirmed open"
+],
+[
+"Aston Carter",
+-84.16233,
+35.89897,
+"not recently confirmed open"
+],
+[
+"Byron Lawson Wealth Management of Raymond James",
+-84.16234,
+35.89884,
+"not recently confirmed open"
+],
+[
+"The Hester Financial Group of Raymond James",
+-84.16234,
+35.89884,
+"not recently confirmed open"
+],
+[
+"Hardin Wealth Management",
+-84.16234,
+35.89884,
+"not recently confirmed open"
+],
+[
+"EASTERN REGION OFFICE",
+-84.16239,
+35.89882,
+"not recently confirmed open"
+],
+[
+"The Brandon Hutchison Group",
+-84.16231,
+35.89876,
+"not recently confirmed open"
+],
+[
+"Olive Garden Italian Restaurant",
+-84.16137,
+35.89967,
+"not recently confirmed open"
+],
+[
+"The Lucas Center for Plastic Surgery",
+-84.16146,
+35.89963,
+"not recently confirmed open"
+],
+[
+"Design House Interiors, LLC",
+-84.16146,
+35.89963,
+"not recently confirmed open"
+],
+[
+"By Necessity Interior Design",
+-84.16146,
+35.89963,
+"not recently confirmed open"
+],
+[
+"Zo\u00ebs Kitchen",
+-84.16046,
+35.89935,
+"permanently closed"
+],
+[
+"Sapphire Nails & Spa Inc",
+-84.15951,
+35.89857,
+"not recently confirmed open"
+],
+[
+"The Dw Designs",
+-84.16988,
+35.89773,
+"not recently confirmed open"
+],
+[
+"Burgess Falls",
+-84.17113,
+35.89622,
+"duplicate of 'Burgess Falls' 0.3 km away"
+],
+[
+"La Parrilla Knoxville",
+-84.17119,
+35.89617,
+"permanently closed"
+],
+[
+"At&t Digital Life Home Security",
+-84.17156,
+35.89592,
+"permanently closed"
+],
+[
+"Publix Pharmacy at Turkey Creek",
+-84.17,
+35.89351,
+"not recently confirmed open"
+],
+[
+"Presto! ATM",
+-84.17031,
+35.89335,
+"not recently confirmed open"
+],
+[
+"Farragut, TN",
+-84.17075,
+35.89288,
+"not recently confirmed open"
+],
+[
+"Justice",
+-84.17113,
+35.89438,
+"not recently confirmed open"
+],
+[
+"Authentically Bee Hair Studio",
+-84.17358,
+35.89488,
+"not recently confirmed open"
+],
+[
+"Designs by Ashley",
+-84.17358,
+35.89488,
+"duplicate of 'Designs by Ashley' 1.4 km away"
+],
+[
+"ATM Weigel's #56-1",
+-84.17307,
+35.8943,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.17341,
+35.89397,
+"not recently confirmed open"
+],
+[
+"First Tennessee Bank",
+-84.17181,
+35.8939,
+"not recently confirmed open"
+],
+[
+"Grigsby Chapel United Methodist Church",
+-84.17351,
+35.8934,
+"copy of 'Grigsby Chapel United Methodist Church' (0.7 km away, no street address)"
+],
+[
+"Pure Vanity",
+-84.17446,
+35.89597,
+"not recently confirmed open"
+],
+[
+"Lea's Natural Health Solutions, Llc",
+-84.17403,
+35.89619,
+"permanently closed"
+],
+[
+"American Family Care Farragut",
+-84.17423,
+35.8958,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.17456,
+35.89542,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.17451,
+35.8954,
+"not recently confirmed open"
+],
+[
+"Carter Dave Construction Co.",
+-84.17383,
+35.89528,
+"not recently confirmed open"
+],
+[
+"Dogwood Insurance Group, Llc",
+-84.17289,
+35.89573,
+"not recently confirmed open"
+],
+[
+"Potbelly Sandwich Shop",
+-84.17169,
+35.89553,
+"not recently confirmed open"
+],
+[
+"Senior Financial Group Inc",
+-84.17309,
+35.896,
+"not recently confirmed open"
+],
+[
+"Allstate",
+-84.1738,
+35.89606,
+"not recently confirmed open"
+],
+[
+"La Cabana Cuban Flavor",
+-84.17559,
+35.89701,
+"permanently closed"
+],
+[
+"HealthMarkets Insurance - Ben Clark",
+-84.17583,
+35.89722,
+"not recently confirmed open"
+],
+[
+"Kasumi Japanese Grill",
+-84.17575,
+35.89724,
+"permanently closed"
+],
+[
+"Mellow Mushroom",
+-84.17513,
+35.89883,
+"not recently confirmed open"
+],
+[
+"BenchMark Physical Therapy",
+-84.17513,
+35.89883,
+"not recently confirmed open"
+],
+[
+"DigitalMint",
+-84.17521,
+35.89987,
+"not recently confirmed open"
+],
+[
+"Kisna Hospitality",
+-84.17578,
+35.9004,
+"permanently closed"
+],
+[
+"Smoky Mountains",
+-84.17194,
+35.90046,
+"named after the region, not a place"
+],
+[
+"Newk's Eatery",
+-84.1699,
+35.89789,
+"permanently closed"
+],
+[
+"Gander Mountain",
+-84.16814,
+35.89958,
+"not recently confirmed open"
+],
+[
+"The Cutting Edge",
+-84.17052,
+35.90143,
+"not recently confirmed open"
+],
+[
+"Turkey Creek Kubota",
+-84.1706,
+35.90068,
+"not recently confirmed open"
+],
+[
+"Tas Enterprise, Llc",
+-84.17459,
+35.90213,
+"not recently confirmed open"
+],
+[
+"Trinity United Security Services",
+-84.17459,
+35.90213,
+"not recently confirmed open"
+],
+[
+"Self Storage Management System",
+-84.17799,
+35.90096,
+"permanently closed"
+],
+[
+"Brandywine at Turkey Creek",
+-84.18602,
+35.90261,
+"not recently confirmed open"
+],
+[
+"Easy Outdoor Decor",
+-84.19183,
+35.90044,
+"not recently confirmed open"
+],
+[
+"Brandywine at Turkey Creek",
+-84.18824,
+35.89914,
+"duplicate of 'Brandywine at Turkey Creek' 0.4 km away"
+],
+[
+"Farragut Greenway",
+-84.18521,
+35.89299,
+"not recently confirmed open"
+],
+[
+"HealthMarkets Insurance - Bryan Meisner",
+-84.17602,
+35.8972,
+"not recently confirmed open"
+],
+[
+"HealthMarkets Insurance - Paul Edward Ownby",
+-84.17602,
+35.8972,
+"not recently confirmed open"
+],
+[
+"HealthMarkets Insurance - David Vudragovich",
+-84.17598,
+35.89714,
+"not recently confirmed open"
+],
+[
+"HealthMarkets Insurance Agency",
+-84.17595,
+35.89715,
+"not recently confirmed open"
+],
+[
+"Americas Best Value Inn & Suites - West Knoxville / Turkey Creek",
+-84.17651,
+35.89697,
+"not recently confirmed open"
+],
+[
+"Fostering Hope Tn",
+-84.17879,
+35.89415,
+"not recently confirmed open"
+],
+[
+"LongHorn Steakhouse",
+-84.17915,
+35.8904,
+"not recently confirmed open"
+],
+[
+"Seasons Innovative Bar & Grille",
+-84.17839,
+35.88777,
+"duplicate of 'Seasons Innovative Bar & Grille' 1.2 km away"
+],
+[
+"LightRx - Knoxville",
+-84.17826,
+35.88786,
+"not recently confirmed open"
+],
+[
+"Weigh Station",
+-84.19967,
+35.89297,
+"copy of 'Weigh Station' (0.4 km away, no street address)"
+],
+[
+"New Earth Dirtworks",
+-84.19174,
+35.91272,
+"not recently confirmed open"
+],
+[
+"Harper Collision Center",
+-84.19562,
+35.92273,
+"duplicate of 'Harper Collision Center' 5.2 km away"
+],
+[
+"The Glen at Hardin Valley",
+-84.17799,
+35.93711,
+"not recently confirmed open"
+],
+[
+"Hardin Valley High School Track",
+-84.18261,
+35.93372,
+"not recently confirmed open"
+],
+[
+"U.S. Bank Branch",
+-84.1868,
+35.93138,
+"not recently confirmed open"
+],
+[
+"Diane Knights",
+-84.18639,
+35.93069,
+"not recently confirmed open"
+],
+[
+"FOOD CITY #616",
+-84.18726,
+35.93025,
+"not recently confirmed open"
+],
+[
+"Windermere Trails - Luxury Homes for Rent",
+-84.16997,
+35.94118,
+"not recently confirmed open"
+],
+[
+"Connors Creek",
+-84.17216,
+35.94705,
+"not recently confirmed open"
+],
+[
+"Hardin Valley",
+-84.16429,
+35.94416,
+"not recently confirmed open"
+],
+[
+"Premier Martial Arts",
+-84.16033,
+35.94671,
+"not recently confirmed open"
+],
+[
+"Auntie Anne's",
+-84.16032,
+35.94674,
+"not recently confirmed open"
+],
+[
+"CoinFlip Bitcoin ATM - Secret City Vapor-Hardin Valley (Knoxville)",
+-84.16072,
+35.94701,
+"not recently confirmed open"
+],
+[
+"ROCKY TOP MARKETS #934",
+-84.15905,
+35.94795,
+"not recently confirmed open"
+],
+[
+"Gallian Medical, Pllc",
+-84.16059,
+35.94653,
+"not recently confirmed open"
+],
+[
+"REGIONS #0054",
+-84.16104,
+35.9459,
+"not recently confirmed open"
+],
+[
+"9Round Fitness",
+-84.16076,
+35.94387,
+"not recently confirmed open"
+],
+[
+"The Center For Mindfulness, Llc",
+-84.16434,
+35.94158,
+"not recently confirmed open"
+],
+[
+"Benefitsassist",
+-84.16434,
+35.94158,
+"not recently confirmed open"
+],
+[
+"K&P Remodeling",
+-84.16432,
+35.94151,
+"duplicate of 'K&p Remodeling' 10.4 km away"
+],
+[
+"Kingdom Real Estate",
+-84.15089,
+35.94083,
+"duplicate of 'Kingdom Real Estate' 0.5 km away"
+],
+[
+"Tn-made (university Of Tennessee Manufacturing And Design Enterprise)",
+-84.15362,
+35.94108,
+"not recently confirmed open"
+],
+[
+"Local Motors",
+-84.15383,
+35.941,
+"not recently confirmed open"
+],
+[
+"Innovative Edge Accounting",
+-84.15587,
+35.9446,
+"permanently closed"
+],
+[
+"Innovative Design Inc",
+-84.15587,
+35.9446,
+"not recently confirmed open"
+],
+[
+"Studio 7 Architects",
+-84.15818,
+35.94571,
+"permanently closed"
+],
+[
+"Horton, James W DMD",
+-84.15815,
+35.94712,
+"not recently confirmed open"
+],
+[
+"Contract Health Services",
+-84.15637,
+35.94639,
+"not recently confirmed open"
+],
+[
+"Go Dance Ballroom Studio",
+-84.15269,
+35.94278,
+"not recently confirmed open"
+],
+[
+"O'brien Equipment",
+-84.14655,
+35.93827,
+"not recently confirmed open"
+],
+[
+"Beehive Industries Advanced Manufacturing",
+-84.14761,
+35.93883,
+"not recently confirmed open"
+],
+[
+"D.R. Horton Knoxville Division Office",
+-84.149,
+35.93682,
+"not recently confirmed open"
+],
+[
+"Alliance Facility Services, Llc",
+-84.14756,
+35.93802,
+"not recently confirmed open"
+],
+[
+"Pipe Wrench Plumbing, Heating & Cooling, Inc.",
+-84.14753,
+35.93806,
+"not recently confirmed open"
+],
+[
+"John Fleming NMLS 1850409 New American Funding NMLS 6606",
+-84.14411,
+35.9373,
+"duplicate of 'John Fleming NMLS 1850409 New American Funding NMLS 6606' 7.8 km away"
+],
+[
+"Northpointe Bank - Yvonne Cummings",
+-84.14481,
+35.93728,
+"not recently confirmed open"
+],
+[
+"New American Funding - Kris Hogrefe",
+-84.14481,
+35.93728,
+"not recently confirmed open"
+],
+[
+"New American Funding - Knoxville, TN",
+-84.14481,
+35.93728,
+"not recently confirmed open"
+],
+[
+"New American Funding - Sally Audet",
+-84.14481,
+35.93728,
+"not recently confirmed open"
+],
+[
+"Amazon Locker - Smog",
+-84.14355,
+35.93595,
+"not recently confirmed open"
+],
+[
+"BREADBOX 3474",
+-84.14359,
+35.93589,
+"not recently confirmed open"
+],
+[
+"Health Slide Inc",
+-84.14771,
+35.93271,
+"not recently confirmed open"
+],
+[
+"Performance Design Tech",
+-84.14771,
+35.93271,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #74-2",
+-84.14694,
+35.93168,
+"not recently confirmed open"
+],
+[
+"Covenant Health Employment Services",
+-84.14935,
+35.93467,
+"not recently confirmed open"
+],
+[
+"John R Owen MD",
+-84.14895,
+35.93665,
+"not recently confirmed open"
+],
+[
+"Teamhealth Medical Call Center",
+-84.14911,
+35.93666,
+"not recently confirmed open"
+],
+[
+"Prestigious Properties of Knoxville, Laura Toole, Broker /Owner",
+-84.15216,
+35.92993,
+"not recently confirmed open"
+],
+[
+"Derek Halkett Photography",
+-84.1505,
+35.92688,
+"not recently confirmed open"
+],
+[
+"Blink",
+-84.14868,
+35.92739,
+"not recently confirmed open"
+],
+[
+"Iron Creek Shops",
+-84.14397,
+35.92902,
+"not recently confirmed open"
+],
+[
+"Kinney Surgical Services Inc.",
+-84.14795,
+35.92366,
+"not recently confirmed open"
+],
+[
+"Smith Roofing Service",
+-84.14927,
+35.92282,
+"not recently confirmed open"
+],
+[
+"ANCHOR STUMP REMOVAL, STUMP GRINDING",
+-84.14844,
+35.9221,
+"not recently confirmed open"
+],
+[
+"Chargelab Charging Station",
+-84.14214,
+35.92202,
+"not recently confirmed open"
+],
+[
+"Epri",
+-84.14214,
+35.92202,
+"not recently confirmed open"
+],
+[
+"Sentinel Builders",
+-84.14394,
+35.9158,
+"not recently confirmed open"
+],
+[
+"University Spine and Sports Specialists",
+-84.14462,
+35.91534,
+"not recently confirmed open"
+],
+[
+"Rtl Technologies Inc",
+-84.14522,
+35.91493,
+"permanently closed"
+],
+[
+"Gem Quality",
+-84.14522,
+35.91493,
+"not recently confirmed open"
+],
+[
+"Pilot Flying J Corporate Office",
+-84.14661,
+35.91728,
+"not recently confirmed open"
+],
+[
+"US Cellular Soccer Complex",
+-84.14633,
+35.91681,
+"copy of 'US Cellular Soccer Complex' (0.3 km away, no street address)"
+],
+[
+"Elderfield & Hall",
+-84.14783,
+35.91588,
+"not recently confirmed open"
+],
+[
+"Tec Fab Inc",
+-84.14864,
+35.91522,
+"not recently confirmed open"
+],
+[
+"Water Services Inc",
+-84.14937,
+35.91678,
+"permanently closed"
+],
+[
+"Infotek",
+-84.14984,
+35.91787,
+"not recently confirmed open"
+],
+[
+"Novatech",
+-84.15172,
+35.91749,
+"not recently confirmed open"
+],
+[
+"Lamons Quarry Lane -Knoxville, Tennessee 37932",
+-84.16869,
+35.92438,
+"not recently confirmed open"
+],
+[
+"Derek Halkett Photography",
+-84.16169,
+35.91062,
+"not recently confirmed open"
+],
+[
+"Knoxville Learning Academy",
+-84.16698,
+35.91273,
+"not recently confirmed open"
+],
+[
+"Starting Points Child Care",
+-84.17339,
+35.90354,
+"not recently confirmed open"
+],
+[
+"Derek Halkett Photography",
+-84.16847,
+35.90387,
+"not recently confirmed open"
+],
+[
+"US Brick",
+-84.15734,
+35.90596,
+"not recently confirmed open"
+],
+[
+"Next Level Creative Llc",
+-84.15364,
+35.90524,
+"not recently confirmed open"
+],
+[
+"Goodwill Donation Center",
+-84.15465,
+35.90657,
+"not recently confirmed open"
+],
+[
+"Fellers",
+-84.15161,
+35.90688,
+"not recently confirmed open"
+],
+[
+"Caliber Construction Management",
+-84.15205,
+35.90629,
+"not recently confirmed open"
+],
+[
+"The Habegger Corporation - Knoxville",
+-84.15165,
+35.90706,
+"not recently confirmed open"
+],
+[
+"Abstract Security",
+-84.15164,
+35.90797,
+"not recently confirmed open"
+],
+[
+"Velocity IT Solutions, Inc.",
+-84.15342,
+35.90776,
+"not recently confirmed open"
+],
+[
+"nexAir",
+-84.15576,
+35.90834,
+"not recently confirmed open"
+],
+[
+"Seniors Helping Seniors East Tn",
+-84.1511,
+35.9134,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.15094,
+35.91154,
+"not recently confirmed open"
+],
+[
+"R&S Logistics - KX3 Warehouse & 3PL",
+-84.1537,
+35.91132,
+"not recently confirmed open"
+],
+[
+"C and D Tire",
+-84.14694,
+35.91035,
+"not recently confirmed open"
+],
+[
+"Country Pride Restaurant",
+-84.14756,
+35.90981,
+"permanently closed"
+],
+[
+"Lns Performance Motorcars",
+-84.14862,
+35.913,
+"not recently confirmed open"
+],
+[
+"Colonial Freight Systems",
+-84.14911,
+35.91409,
+"permanently closed"
+],
+[
+"National Resource Management Llc",
+-84.1466,
+35.91409,
+"permanently closed"
+],
+[
+"Brandan Enterprises Inc",
+-84.14626,
+35.91334,
+"not recently confirmed open"
+],
+[
+"Biologic Usa, Llc",
+-84.14612,
+35.91212,
+"not recently confirmed open"
+],
+[
+"Townsend Strategies",
+-84.14346,
+35.91392,
+"not recently confirmed open"
+],
+[
+"Summit View Pharmacy Services",
+-84.14619,
+35.91147,
+"permanently closed"
+],
+[
+"Powermetrix",
+-84.14405,
+35.91029,
+"not recently confirmed open"
+],
+[
+"Tec Materials Testing",
+-84.14405,
+35.91029,
+"not recently confirmed open"
+],
+[
+"Best Western",
+-84.1445,
+35.90721,
+"not recently confirmed open"
+],
+[
+"Econo Lodge Knoxville West - Turkey Creek",
+-84.1454,
+35.90708,
+"not recently confirmed open"
+],
+[
+"ADI Global Distribution - Knoxville",
+-84.14769,
+35.90814,
+"not recently confirmed open"
+],
+[
+"Dream Factory Mattress Outlet",
+-84.14785,
+35.90763,
+"permanently closed"
+],
+[
+"E Solutions For Buildings, Llc",
+-84.1495,
+35.90655,
+"not recently confirmed open"
+],
+[
+"Digital Av Inc",
+-84.14922,
+35.90577,
+"not recently confirmed open"
+],
+[
+"SpringHill Suites by Marriott Knoxville at Turkey Creek",
+-84.14897,
+35.90372,
+"permanently closed"
+],
+[
+"Turkey Creek Wine & Spirits",
+-84.14732,
+35.90401,
+"permanently closed"
+],
+[
+"Salsarita's Fresh Mexican Grill",
+-84.14691,
+35.90349,
+"old name, current name from OpenStreetMap"
+],
+[
+"Western Union",
+-84.14343,
+35.90486,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.14373,
+35.90459,
+"not recently confirmed open"
+],
+[
+"Smurfit Westrock Knoxville Assembly",
+-84.13674,
+35.9057,
+"not recently confirmed open"
+],
+[
+"Kimberly-Clark Parkside",
+-84.13912,
+35.90666,
+"not recently confirmed open"
+],
+[
+"Maha Abdalla",
+-84.1398,
+35.90657,
+"permanently closed"
+],
+[
+"Goody's",
+-84.1398,
+35.90657,
+"permanently closed"
+],
+[
+"Microwave Materials Technologies",
+-84.13859,
+35.91103,
+"not recently confirmed open"
+],
+[
+"Crystal Mountain Water",
+-84.14115,
+35.91073,
+"not recently confirmed open"
+],
+[
+"Tennessee Detailing, Llc",
+-84.14164,
+35.91123,
+"permanently closed"
+],
+[
+"Fairway Greens",
+-84.13742,
+35.91344,
+"not recently confirmed open"
+],
+[
+"Golf & Tennis Express Inc",
+-84.13742,
+35.91344,
+"permanently closed"
+],
+[
+"Keller Group",
+-84.13742,
+35.91344,
+"not recently confirmed open"
+],
+[
+"Kelsan",
+-84.13742,
+35.91344,
+"permanently closed"
+],
+[
+"First Choice Autos",
+-84.13741,
+35.91343,
+"not recently confirmed open"
+],
+[
+"Premier Pet",
+-84.13512,
+35.91372,
+"permanently closed"
+],
+[
+"Caliber Collision",
+-84.13499,
+35.91077,
+"not recently confirmed open"
+],
+[
+"Abra Auto Body Repair of America",
+-84.13462,
+35.91036,
+"not recently confirmed open"
+],
+[
+"Red Barn Foods Llc",
+-84.13719,
+35.91004,
+"permanently closed"
+],
+[
+"Insta Dri, LLC",
+-84.13563,
+35.90916,
+"not recently confirmed open"
+],
+[
+"Knoxville Collision Center",
+-84.13453,
+35.91002,
+"not recently confirmed open"
+],
+[
+"Knoxville, TN",
+-84.12926,
+35.91091,
+"not recently confirmed open"
+],
+[
+"The Deck Store",
+-84.12979,
+35.91121,
+"not recently confirmed open"
+],
+[
+"Fountain Business Park",
+-84.12935,
+35.91152,
+"permanently closed"
+],
+[
+"Mark Of Excellence Automotive Appearance Professionals",
+-84.13169,
+35.91228,
+"not recently confirmed open"
+],
+[
+"Mi Maxx Llc",
+-84.129,
+35.91213,
+"permanently closed"
+],
+[
+"Penguin Chillers",
+-84.12867,
+35.91439,
+"not recently confirmed open"
+],
+[
+"Henry Schein",
+-84.12839,
+35.91096,
+"not recently confirmed open"
+],
+[
+"Southeastern Telecom",
+-84.12809,
+35.91093,
+"permanently closed"
+],
+[
+"Liaisons Corp",
+-84.12547,
+35.9095,
+"permanently closed"
+],
+[
+"Dan Pastor | Real Estate",
+-84.12533,
+35.90866,
+"not recently confirmed open"
+],
+[
+"Brian Yearicks",
+-84.12522,
+35.90869,
+"not recently confirmed open"
+],
+[
+"Knoxville Motor Company BodyWerks",
+-84.12552,
+35.90852,
+"duplicate of 'Knoxville Motor Company BodyWerks' 1.1 km away"
+],
+[
+"Knox Title",
+-84.12529,
+35.90861,
+"not recently confirmed open"
+],
+[
+"Weichert Of Tn Inc",
+-84.12529,
+35.90861,
+"not recently confirmed open"
+],
+[
+"Candlewood Suites Knoxville",
+-84.12596,
+35.90821,
+"permanently closed"
+],
+[
+"LifeStance Therapists & Psychiatrists Knoxville",
+-84.12507,
+35.90818,
+"not recently confirmed open"
+],
+[
+"Phillips & Jordan",
+-84.12506,
+35.90804,
+"not recently confirmed open"
+],
+[
+"Toyota Knoxville",
+-84.13105,
+35.90831,
+"not recently confirmed open"
+],
+[
+"Dirt & Donuts",
+-84.13103,
+35.90756,
+"not recently confirmed open"
+],
+[
+"Granite Garage Floors Knoxville ",
+-84.12684,
+35.90347,
+"copy of 'Granite Garage Floors Knoxville' (78.1 km away, no street address)"
+],
+[
+"John Attaway",
+-84.12163,
+35.90388,
+"not recently confirmed open"
+],
+[
+"Shaffer Medical",
+-84.12183,
+35.90378,
+"not recently confirmed open"
+],
+[
+"Woodpointe",
+-84.12183,
+35.90378,
+"permanently closed"
+],
+[
+"Innovative Restorations",
+-84.12178,
+35.90402,
+"not recently confirmed open"
+],
+[
+"Tasha Kesterson, Remax Preferred Properties Lic 316828",
+-84.12197,
+35.90469,
+"not recently confirmed open"
+],
+[
+"Steve Killian and Associates",
+-84.12204,
+35.90459,
+"not recently confirmed open"
+],
+[
+"Beach Mountain Insurance Group",
+-84.12226,
+35.90517,
+"not recently confirmed open"
+],
+[
+"Digital Investigations",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"It4e",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Tellico Lake Realty",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Dwc Construction",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Vendor Registry",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Drew Fuel Services",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Staffme Net",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Hts International Corporation",
+-84.12225,
+35.90535,
+"permanently closed"
+],
+[
+"Entrust Direct",
+-84.12225,
+35.90535,
+"not recently confirmed open"
+],
+[
+"Advise Finance",
+-84.12225,
+35.90535,
+"not recently confirmed open"
+],
+[
+"PuroClean",
+-84.12157,
+35.90503,
+"not recently confirmed open"
+],
+[
+"Plastic Surgery Consultants",
+-84.12117,
+35.90549,
+"not recently confirmed open"
+],
+[
+"Pixel Range Inc",
+-84.12292,
+35.90632,
+"permanently closed"
+],
+[
+"Jeremy Behrens",
+-84.1242,
+35.90808,
+"not recently confirmed open"
+],
+[
+"Restore Prosthodontics and Implant Center",
+-84.12497,
+35.90845,
+"old name, current name from OpenStreetMap"
+],
+[
+"Our Home of LPT Realty",
+-84.12142,
+35.90747,
+"not recently confirmed open"
+],
+[
+"Professional Temporary Services Inc",
+-84.12161,
+35.90686,
+"not recently confirmed open"
+],
+[
+"Fortier Substance Abuse Testing, Inc.",
+-84.12161,
+35.90686,
+"permanently closed"
+],
+[
+"Stonemill Manufacturing, Inc",
+-84.11778,
+35.90877,
+"permanently closed"
+],
+[
+"Cvs Caremark Distribution Center",
+-84.11704,
+35.90836,
+"not recently confirmed open"
+],
+[
+"Robert W Elliott & Associates Inc",
+-84.11736,
+35.90608,
+"permanently closed"
+],
+[
+"Abilishealth",
+-84.1169,
+35.9049,
+"permanently closed"
+],
+[
+"Kennedy Jason R Dds",
+-84.11844,
+35.90602,
+"not recently confirmed open"
+],
+[
+"Lakeside Tavern",
+-84.11628,
+35.90359,
+"duplicate of 'Lakeside Tavern' 2.4 km away"
+],
+[
+"The Lash Room",
+-84.11461,
+35.90452,
+"not recently confirmed open"
+],
+[
+"The Aesthetic Company",
+-84.11445,
+35.90466,
+"not recently confirmed open"
+],
+[
+"Acntv",
+-84.11501,
+35.90579,
+"not recently confirmed open"
+],
+[
+"Corbitt Wellness Center",
+-84.11502,
+35.9058,
+"permanently closed"
+],
+[
+"Duncan Automotive",
+-84.11267,
+35.90423,
+"permanently closed"
+],
+[
+"Ultimate Kitche & Bath",
+-84.11382,
+35.90435,
+"not recently confirmed open"
+],
+[
+"Aaa",
+-84.11246,
+35.90375,
+"not recently confirmed open"
+],
+[
+"Dave Jordan Construction Co",
+-84.11011,
+35.90519,
+"permanently closed"
+],
+[
+"Connie Cole, Ph.d",
+-84.11011,
+35.90519,
+"not recently confirmed open"
+],
+[
+"Suite Knox",
+-84.10813,
+35.90567,
+"not recently confirmed open"
+],
+[
+"Matt Harper, Financial Advisor - Eagle Strategies",
+-84.11077,
+35.90571,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Bruce Meek",
+-84.11077,
+35.90571,
+"not recently confirmed open"
+],
+[
+"Embrace U",
+-84.11077,
+35.90571,
+"not recently confirmed open"
+],
+[
+"Law Office Of Rebecca A. Bell",
+-84.11081,
+35.90531,
+"permanently closed"
+],
+[
+"Harper Collision",
+-84.11209,
+35.90719,
+"not recently confirmed open"
+],
+[
+"Hearthside Bank - Loan Production Office",
+-84.10827,
+35.90639,
+"permanently closed"
+],
+[
+"Lucky 7's Barber Co",
+-84.10945,
+35.90758,
+"not recently confirmed open"
+],
+[
+"Ole Ben Diesel",
+-84.109,
+35.90792,
+"not recently confirmed open"
+],
+[
+"Radon 1",
+-84.10895,
+35.90823,
+"not recently confirmed open"
+],
+[
+"Window Works",
+-84.11049,
+35.90835,
+"duplicate of 'Window Works' 3.4 km away"
+],
+[
+"American Prosperity Group",
+-84.11129,
+35.90781,
+"permanently closed"
+],
+[
+"Saddlebrook Properties",
+-84.11151,
+35.90857,
+"not recently confirmed open"
+],
+[
+"Machine Automation, Inc.",
+-84.1116,
+35.90892,
+"permanently closed"
+],
+[
+"Flexible Concrete Solutions",
+-84.11205,
+35.90871,
+"not recently confirmed open"
+],
+[
+"American Concrete Concepts",
+-84.11299,
+35.90892,
+"not recently confirmed open"
+],
+[
+"Valor Insulation Llc",
+-84.11299,
+35.90892,
+"not recently confirmed open"
+],
+[
+"101 Mobility of Knoxville",
+-84.11334,
+35.90887,
+"not recently confirmed open"
+],
+[
+"ADS Phoenix",
+-84.11405,
+35.90873,
+"not recently confirmed open"
+],
+[
+"Creekside Technologies Llc",
+-84.11356,
+35.90807,
+"permanently closed"
+],
+[
+"Domino's Pizza",
+-84.11371,
+35.90805,
+"permanently closed"
+],
+[
+"rocketwise, Inc",
+-84.11393,
+35.90789,
+"copy of 'rocketwise, inc.' (3.1 km away, no street address)"
+],
+[
+"CVS Pharmacy",
+-84.11641,
+35.9067,
+"not recently confirmed open"
+],
+[
+"Bitcoin ATM Teller Knoxville - Coinhub",
+-84.1155,
+35.90688,
+"not recently confirmed open"
+],
+[
+"Msp Pump & Trench",
+-84.11607,
+35.90937,
+"permanently closed"
+],
+[
+"Nathan Gort at Parkside Kia",
+-84.11405,
+35.9105,
+"not recently confirmed open"
+],
+[
+"Blink",
+-84.11406,
+35.9114,
+"not recently confirmed open"
+],
+[
+"Benco Dental Supply Co",
+-84.11255,
+35.90905,
+"not recently confirmed open"
+],
+[
+"Afp Industries Parkerstore",
+-84.11173,
+35.90933,
+"not recently confirmed open"
+],
+[
+"Volunteer Building Services",
+-84.1112,
+35.90957,
+"not recently confirmed open"
+],
+[
+"Shoney's Of Knoxville, Inc. Corporate Office",
+-84.10959,
+35.91116,
+"not recently confirmed open"
+],
+[
+"Capital Resource Partners",
+-84.11096,
+35.91071,
+"not recently confirmed open"
+],
+[
+"Lifesteward Ministries",
+-84.11092,
+35.91088,
+"permanently closed"
+],
+[
+"Att Office",
+-84.11145,
+35.91152,
+"permanently closed"
+],
+[
+"Larry Mac at Cadillac Of Knoxville",
+-84.11764,
+35.91043,
+"old name of 'Cadillac of Knoxville Service' (same address and website)"
+],
+[
+"Harper Maserati",
+-84.11889,
+35.90955,
+"not recently confirmed open"
+],
+[
+"Blink",
+-84.12194,
+35.90917,
+"not recently confirmed open"
+],
+[
+"Mercedes-Benz of Knoxville",
+-84.1243,
+35.90958,
+"not recently confirmed open"
+],
+[
+"Steam Pro Mobile Detailing",
+-84.1246,
+35.90906,
+"not recently confirmed open"
+],
+[
+"EnerNex LLC",
+-84.12331,
+35.91861,
+"not recently confirmed open"
+],
+[
+"Insight Strategic Wealth",
+-84.1246,
+35.91935,
+"not recently confirmed open"
+],
+[
+"M5 Solutions, Inc",
+-84.12476,
+35.91913,
+"not recently confirmed open"
+],
+[
+"Visionary Horizons Practice Builder",
+-84.12356,
+35.91987,
+"not recently confirmed open"
+],
+[
+"Daniels Consulting Firm Llc",
+-84.12356,
+35.91987,
+"not recently confirmed open"
+],
+[
+"Wmg Financial Advisors: Bill Bergner",
+-84.12356,
+35.91987,
+"not recently confirmed open"
+],
+[
+"Richard H Perry Cpa Pc",
+-84.12356,
+35.91987,
+"not recently confirmed open"
+],
+[
+"Prognotions",
+-84.12356,
+35.91987,
+"permanently closed"
+],
+[
+"Offices at Water's Edge",
+-84.12322,
+35.91953,
+"permanently closed"
+],
+[
+"Roszell Financial",
+-84.1232,
+35.91945,
+"permanently closed"
+],
+[
+"Star Construction",
+-84.12078,
+35.9174,
+"permanently closed"
+],
+[
+"Scripps Networks Interactive",
+-84.10872,
+35.91521,
+"not recently confirmed open"
+],
+[
+"Discovery Inc.",
+-84.11016,
+35.9154,
+"not recently confirmed open"
+],
+[
+"Foust Football Field @ Webb",
+-84.1192,
+35.92314,
+"not recently confirmed open"
+],
+[
+"Functional Pathways",
+-84.12286,
+35.92014,
+"copy of 'Functional Pathways' (0.5 km away, no street address)"
+],
+[
+"The Coal Creek Company",
+-84.12285,
+35.92017,
+"permanently closed"
+],
+[
+"East Tennessee Emg",
+-84.12285,
+35.92017,
+"not recently confirmed open"
+],
+[
+"Hardin Valley Eyecare & Optical",
+-84.13101,
+35.92309,
+"duplicate of 'Hardin Valley Eyecare & Optical' 3.8 km away"
+],
+[
+"Sun Microsystems",
+-84.13166,
+35.92245,
+"not recently confirmed open"
+],
+[
+"C&J Wealth Advisors",
+-84.13299,
+35.92287,
+"not recently confirmed open"
+],
+[
+"Atchley Cunningham & Shoemaker",
+-84.13284,
+35.92194,
+"permanently closed"
+],
+[
+"Coulter & Justus, P.C.",
+-84.12861,
+35.92079,
+"not recently confirmed open"
+],
+[
+"Ministry Brands",
+-84.12759,
+35.92176,
+"permanently closed"
+],
+[
+"WOW! Internet. Cable. Phone.",
+-84.12578,
+35.92047,
+"not recently confirmed open"
+],
+[
+"CB Roofing Consultants",
+-84.12794,
+35.91886,
+"not recently confirmed open"
+],
+[
+"Shelter Insurance - Ingrid King",
+-84.12783,
+35.9188,
+"not recently confirmed open"
+],
+[
+"Laxmi Ventures Clinton Highway, Inc",
+-84.12763,
+35.91888,
+"not recently confirmed open"
+],
+[
+"Laxmi Ventures Morristown, Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Chapman Hwy. Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Fountain City, Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Bearden Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Turkey Creek Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Cedar Bluff, Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Inc",
+-84.12763,
+35.91888,
+"not recently confirmed open"
+],
+[
+"Laxmi Ventures West Town Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Emory Road Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Hardin Valley, Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Laxmi Ventures Oak Ridge Inc",
+-84.12763,
+35.91888,
+"permanently closed"
+],
+[
+"Peoples Home Equity",
+-84.12771,
+35.91841,
+"permanently closed"
+],
+[
+"Bargain Mart Classifieds",
+-84.12771,
+35.91841,
+"permanently closed"
+],
+[
+"Fortune Personnel Consultants",
+-84.12771,
+35.91841,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Robert Carter",
+-84.12823,
+35.91868,
+"not recently confirmed open"
+],
+[
+"Kent Realty Development",
+-84.1284,
+35.91858,
+"permanently closed"
+],
+[
+"Lw Investments Llc",
+-84.1284,
+35.91858,
+"permanently closed"
+],
+[
+"Auxier & Associates Inc",
+-84.1284,
+35.91858,
+"not recently confirmed open"
+],
+[
+"Fort Sanders School of Nursing",
+-84.12832,
+35.91852,
+"not recently confirmed open"
+],
+[
+"Shelter Insurance - Ingrid King",
+-84.12865,
+35.91785,
+"not recently confirmed open"
+],
+[
+"Exodus Chiropractic",
+-84.12865,
+35.91785,
+"permanently closed"
+],
+[
+"Stressrx Shop",
+-84.12865,
+35.91785,
+"not recently confirmed open"
+],
+[
+"East Tennessee Economic Development",
+-84.12852,
+35.91788,
+"not recently confirmed open"
+],
+[
+"Redeem Chiropractic",
+-84.12848,
+35.91789,
+"not recently confirmed open"
+],
+[
+"Byte Connections",
+-84.1275,
+35.91782,
+"permanently closed"
+],
+[
+"Smartmaps",
+-84.13018,
+35.91717,
+"not recently confirmed open"
+],
+[
+"Consolidated Insurance Services",
+-84.13093,
+35.91693,
+"not recently confirmed open"
+],
+[
+"Summit General Contractors",
+-84.13093,
+35.91693,
+"not recently confirmed open"
+],
+[
+"Cloud Retriever Veterinary Phone System",
+-84.13112,
+35.91697,
+"permanently closed"
+],
+[
+"Construction Plus Inc.",
+-84.13126,
+35.91691,
+"not recently confirmed open"
+],
+[
+"East Tennessee Subway, Llc",
+-84.13098,
+35.91626,
+"not recently confirmed open"
+],
+[
+"Subway Sandwiches & Salads Llc",
+-84.13098,
+35.91626,
+"permanently closed"
+],
+[
+"Tri Cities Subway Llc",
+-84.13098,
+35.91626,
+"permanently closed"
+],
+[
+"Rea, Inc.",
+-84.12963,
+35.91649,
+"not recently confirmed open"
+],
+[
+"Station West Realty Services Inc",
+-84.13013,
+35.91467,
+"permanently closed"
+],
+[
+"Sgm Tactical",
+-84.13304,
+35.91625,
+"not recently confirmed open"
+],
+[
+"Louisville Tile",
+-84.13274,
+35.9169,
+"not recently confirmed open"
+],
+[
+"Southeast Restoration",
+-84.13331,
+35.9174,
+"not recently confirmed open"
+],
+[
+"Top Dog Tool",
+-84.13688,
+35.91921,
+"not recently confirmed open"
+],
+[
+"Keystone Pharmacy Services",
+-84.1352,
+35.91757,
+"not recently confirmed open"
+],
+[
+"Physicians' Pharmaceutical Corporation - Ppc Drx",
+-84.1352,
+35.91757,
+"not recently confirmed open"
+],
+[
+"Agile Engineering",
+-84.13371,
+35.91706,
+"not recently confirmed open"
+],
+[
+"Agile Technologies, Inc.",
+-84.13371,
+35.91706,
+"not recently confirmed open"
+],
+[
+"Truitt Electric",
+-84.13483,
+35.91711,
+"not recently confirmed open"
+],
+[
+"Gvx Ventures",
+-84.13539,
+35.91645,
+"not recently confirmed open"
+],
+[
+"Richardson Turner Construction",
+-84.13391,
+35.91484,
+"not recently confirmed open"
+],
+[
+"Trinity Roofing & Construction",
+-84.13538,
+35.9151,
+"permanently closed"
+],
+[
+"Logo Solutions, Inc.",
+-84.14172,
+35.91553,
+"permanently closed"
+],
+[
+"Emerson Training",
+-84.13994,
+35.92156,
+"not recently confirmed open"
+],
+[
+"4xtechnologies",
+-84.13994,
+35.92156,
+"not recently confirmed open"
+],
+[
+"Lipogen Inc",
+-84.13848,
+35.92134,
+"permanently closed"
+],
+[
+"Siemens Healthcare",
+-84.13764,
+35.92331,
+"not recently confirmed open"
+],
+[
+"Pioneer Heating, Cooling, Plumbing and Electrical",
+-84.13537,
+35.92348,
+"not recently confirmed open"
+],
+[
+"Surgistar Inc",
+-84.13788,
+35.92514,
+"not recently confirmed open"
+],
+[
+"Ophthalmic Solution Inc.",
+-84.13788,
+35.92514,
+"not recently confirmed open"
+],
+[
+"Abs Consulting Inc",
+-84.13903,
+35.92432,
+"not recently confirmed open"
+],
+[
+"Matthew A Williams - Financial Advisor, Ameriprise Financial Services, LLC",
+-84.12746,
+35.92673,
+"not recently confirmed open"
+],
+[
+"LifeStance Therapists & Psychiatrists Knoxville",
+-84.1277,
+35.92712,
+"not recently confirmed open"
+],
+[
+"Maid To Conquer LLC",
+-84.12697,
+35.9295,
+"not recently confirmed open"
+],
+[
+"Simpson's Cafe",
+-84.12684,
+35.93182,
+"not recently confirmed open"
+],
+[
+"Air Scotsman Heating & Cooling",
+-84.13061,
+35.94563,
+"not recently confirmed open"
+],
+[
+"Shannon Osucha - Travel & Vacations An Affiliate of Academy Travel",
+-84.12641,
+35.94136,
+"duplicate of 'Shannon Osucha - Travel & Vacations An Affiliate of Academy Travel' 2.0 km away"
+],
+[
+"Chesney Hills",
+-84.11825,
+35.94396,
+"not recently confirmed open"
+],
+[
+"FOOD CITY #672",
+-84.11277,
+35.94688,
+"not recently confirmed open"
+],
+[
+"Leslie Buck Aesthetics",
+-84.11568,
+35.94193,
+"not recently confirmed open"
+],
+[
+"Asap Rides LLC",
+-84.11945,
+35.93284,
+"not recently confirmed open"
+],
+[
+"YESCO - Knoxville",
+-84.11403,
+35.92798,
+"not recently confirmed open"
+],
+[
+"Clear River, LLC",
+-84.10163,
+35.93023,
+"not recently confirmed open"
+],
+[
+"John A. Diddle, Dds, Pc",
+-84.0968,
+35.9262,
+"permanently closed"
+],
+[
+"Viera Cedar Bluff Apartments",
+-84.09191,
+35.92568,
+"not recently confirmed open"
+],
+[
+"Knox Catholic Sports Complex",
+-84.09195,
+35.93032,
+"not recently confirmed open"
+],
+[
+"Teacher Supply Depot",
+-84.09567,
+35.93359,
+"not recently confirmed open"
+],
+[
+"Sunchase Apartments",
+-84.0943,
+35.9354,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.09758,
+35.94406,
+"not recently confirmed open"
+],
+[
+"Redbox",
+-84.09763,
+35.94402,
+"not recently confirmed open"
+],
+[
+"DG Market",
+-84.09755,
+35.94399,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Devaun Swafford",
+-84.09515,
+35.94343,
+"not recently confirmed open"
+],
+[
+"Elizabeth A Cox Phd",
+-84.09515,
+35.94335,
+"not recently confirmed open"
+],
+[
+"Grace Counseling Associates",
+-84.09515,
+35.94335,
+"not recently confirmed open"
+],
+[
+"Kroger Pharmacy",
+-84.09357,
+35.94274,
+"not recently confirmed open"
+],
+[
+"Kroger",
+-84.09339,
+35.94285,
+"not recently confirmed open"
+],
+[
+"John Mcelligott",
+-84.09162,
+35.94278,
+"permanently closed"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.0922,
+35.9422,
+"not recently confirmed open"
+],
+[
+"ATM - Knoxville TVA Employees Credit Union",
+-84.09227,
+35.9421,
+"not recently confirmed open"
+],
+[
+"Minute Clinic",
+-84.09238,
+35.94212,
+"not recently confirmed open"
+],
+[
+"MinuteClinic at CVS",
+-84.0924,
+35.94213,
+"not recently confirmed open"
+],
+[
+"Cedar Bluff Driver License Station",
+-84.0924,
+35.93987,
+"not recently confirmed open"
+],
+[
+"Knox County Health Department West Clinic",
+-84.09241,
+35.9399,
+"not recently confirmed open"
+],
+[
+"Einstein Bros Bagels",
+-84.09452,
+35.94076,
+"permanently closed"
+],
+[
+"Tennessee Court Services",
+-84.09444,
+35.94103,
+"not recently confirmed open"
+],
+[
+"The Little Clinic",
+-84.09331,
+35.94235,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.09487,
+35.94212,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.09545,
+35.94171,
+"not recently confirmed open"
+],
+[
+"Katherine Birkbeck Photography",
+-84.0954,
+35.9413,
+"not recently confirmed open"
+],
+[
+"Zoe Wellness Center",
+-84.09537,
+35.94122,
+"not recently confirmed open"
+],
+[
+"Pegasus Properties Of East Tennessee, Llc",
+-84.09536,
+35.94098,
+"permanently closed"
+],
+[
+"Cedar Bluff Boarding Kennels",
+-84.08414,
+35.94404,
+"not recently confirmed open"
+],
+[
+"Cedar Bluff Animal Clinic",
+-84.08419,
+35.94416,
+"not recently confirmed open"
+],
+[
+"Promark Window Tinting",
+-84.08517,
+35.94323,
+"not recently confirmed open"
+],
+[
+"Helton & Associates",
+-84.08545,
+35.94253,
+"not recently confirmed open"
+],
+[
+"M&M Barbeque Catering and Takeout",
+-84.0855,
+35.94286,
+"not recently confirmed open"
+],
+[
+"Smoky Mountain Farm",
+-84.08432,
+35.94344,
+"not recently confirmed open"
+],
+[
+"Clickfuneral Home And",
+-84.08137,
+35.94347,
+"not recently confirmed open"
+],
+[
+"Ameri-Dry Waterproofing & Foundation Repair",
+-84.08148,
+35.9427,
+"not recently confirmed open"
+],
+[
+"Paradise Home Improvement",
+-84.07981,
+35.94315,
+"permanently closed"
+],
+[
+"The Super Shine Express",
+-84.08053,
+35.94596,
+"not recently confirmed open"
+],
+[
+"Knoxville Smiles at Malone & Costa Dentistry",
+-84.08379,
+35.93666,
+"not recently confirmed open"
+],
+[
+"Gulf Park Pool.",
+-84.09075,
+35.93236,
+"not recently confirmed open"
+],
+[
+"Cobble Catering",
+-84.08347,
+35.93015,
+"duplicate of 'Cobble Catering' 0.3 km away"
+],
+[
+"Newlon Studio",
+-84.08704,
+35.9301,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #32-2",
+-84.08804,
+35.92922,
+"not recently confirmed open"
+],
+[
+"RemX - Knoxville, TN",
+-84.08595,
+35.92571,
+"not recently confirmed open"
+],
+[
+"Naya African hair braiding",
+-84.08379,
+35.92742,
+"not recently confirmed open"
+],
+[
+"Verizon Authorized Retailer - Cellular Sales",
+-84.08072,
+35.92763,
+"not recently confirmed open"
+],
+[
+"Ray Wells - Medicare Guide",
+-84.08074,
+35.9277,
+"not recently confirmed open"
+],
+[
+"Smith Karen R",
+-84.07766,
+35.92468,
+"permanently closed"
+],
+[
+"Family Foot and Ankle Clinic",
+-84.07855,
+35.92466,
+"not recently confirmed open"
+],
+[
+"Detail squad",
+-84.08192,
+35.92564,
+"duplicate of 'Detail squad' 0.4 km away"
+],
+[
+"Zaxby's",
+-84.0824,
+35.9248,
+"not recently confirmed open"
+],
+[
+"Imagine Real Estate",
+-84.08202,
+35.92292,
+"not recently confirmed open"
+],
+[
+"Vaco Llc",
+-84.08128,
+35.9233,
+"not recently confirmed open"
+],
+[
+"Peoples Manufactured Home Loans",
+-84.08128,
+35.9233,
+"permanently closed"
+],
+[
+"Burns Jr James L Md",
+-84.08025,
+35.92323,
+"not recently confirmed open"
+],
+[
+"ATM Pilot Corporate Cross Park",
+-84.08009,
+35.92406,
+"not recently confirmed open"
+],
+[
+"Mitchell B Reed & Associates",
+-84.07838,
+35.92383,
+"not recently confirmed open"
+],
+[
+"Southeastern Retina Associates, P.c.",
+-84.07902,
+35.92355,
+"permanently closed"
+],
+[
+"ABS National Auto Services, Inc.",
+-84.07993,
+35.92163,
+"not recently confirmed open"
+],
+[
+"Nutritional Support Services Lp",
+-84.08005,
+35.92219,
+"not recently confirmed open"
+],
+[
+"Freeman Webb Co Realtors",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Realty 360 Properties",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Realty Executives Associates -cedar Bluff Office",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"One Call Medical Staffing",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"United Community Bank Loan Office",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"Prolex Medical Services Llc",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Tennessee Urology",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Secure Income Strategy",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Tn Urology Assoc",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"Newark In One",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"Realty Executives Associates Ara Inc",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Electrotek Concepts",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"Strategic Consulting Solutions",
+-84.08167,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Inventure Laboratories Inc",
+-84.08167,
+35.92246,
+"permanently closed"
+],
+[
+"MSA Business Technology Knoxville, TN",
+-84.08169,
+35.92197,
+"not recently confirmed open"
+],
+[
+"University Of Tn",
+-84.08082,
+35.92111,
+"permanently closed"
+],
+[
+"Network Healthcare",
+-84.08082,
+35.92111,
+"not recently confirmed open"
+],
+[
+"Geo Services",
+-84.0825,
+35.92136,
+"permanently closed"
+],
+[
+"Heartland Mortgage Corporation",
+-84.0825,
+35.92136,
+"permanently closed"
+],
+[
+"System 5 Technologies",
+-84.0825,
+35.92136,
+"not recently confirmed open"
+],
+[
+"Appalachian Assurance Co",
+-84.08196,
+35.92083,
+"permanently closed"
+],
+[
+"Damian Garbiras- First Community Mortgage - NMLS # 149889",
+-84.07747,
+35.92191,
+"not recently confirmed open"
+],
+[
+"Marite Perez- First Community Mortgage - NMLS # 1646126",
+-84.07747,
+35.92191,
+"not recently confirmed open"
+],
+[
+"Smoky Mountain Candles",
+-84.0781,
+35.92225,
+"permanently closed"
+],
+[
+"KNOXVILLE (PROSPERITY PLACE)",
+-84.07683,
+35.92215,
+"not recently confirmed open"
+],
+[
+"Ameri-Dry Waterproofing and Foundation Repair",
+-84.07681,
+35.92215,
+"duplicate of 'Ameri-Dry Waterproofing & Foundation Repair' 2.3 km away"
+],
+[
+"Lexitas",
+-84.07681,
+35.92214,
+"not recently confirmed open"
+],
+[
+"Roofing By JMJ",
+-84.07681,
+35.92214,
+"not recently confirmed open"
+],
+[
+"Joel Searfoss - Thrivent",
+-84.07679,
+35.92215,
+"permanently closed"
+],
+[
+"CMG Home Loans",
+-84.07693,
+35.92212,
+"not recently confirmed open"
+],
+[
+"First Community Mortgage",
+-84.07705,
+35.92208,
+"not recently confirmed open"
+],
+[
+"J.S. Held",
+-84.07705,
+35.92208,
+"not recently confirmed open"
+],
+[
+"Integrity Business Brokerage",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Construction Strategies",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"Tennessee Home Loans",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"Teamwork Staffing Llc",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"Case Revenue Consulting, Llc",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Pf Cpa Firm",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Main Street Renewal - Knoxville",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"Foothills Title",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Dental Management Group",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Time Worthy Property Solutions",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Pledge Property Management, Llc",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Outsoft",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"At-net Services - Managed It Services Company Knoxville",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"It Skilled Llc",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Profit Won Tax And Financial Services",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Ortho Link Physicians Corporation",
+-84.07705,
+35.922,
+"permanently closed"
+],
+[
+"Law Offices Of Sean Lewis, Pllc",
+-84.07705,
+35.922,
+"not recently confirmed open"
+],
+[
+"Cordell & Cordell",
+-84.07704,
+35.92199,
+"not recently confirmed open"
+],
+[
+"Street Hope TN",
+-84.07701,
+35.92196,
+"copy of 'Street Hope Tn' (13.2 km away, no street address)"
+],
+[
+"Great Smoky Mountain National Park",
+-84.07495,
+35.92075,
+"named after the region, not a place"
+],
+[
+"The Pouch Place, Inc.",
+-84.07471,
+35.91734,
+"not recently confirmed open"
+],
+[
+"Newlon Studio",
+-84.07421,
+35.91709,
+"not recently confirmed open"
+],
+[
+"Enterprise",
+-84.076,
+35.9167,
+"not recently confirmed open"
+],
+[
+"Regions Bank",
+-84.07558,
+35.91617,
+"not recently confirmed open"
+],
+[
+"ATM Walgreens",
+-84.07606,
+35.9158,
+"not recently confirmed open"
+],
+[
+"U.S. Bank-Mortgage Branch Manager-Pat Walden",
+-84.07739,
+35.91543,
+"not recently confirmed open"
+],
+[
+"Spirit Halloween",
+-84.0809,
+35.91582,
+"not recently confirmed open"
+],
+[
+"iCode Knoxville, Tn",
+-84.08104,
+35.91469,
+"not recently confirmed open"
+],
+[
+"rocketwise, inc.",
+-84.08107,
+35.915,
+"not recently confirmed open"
+],
+[
+"Knoxville SEO Services",
+-84.08107,
+35.915,
+"not recently confirmed open"
+],
+[
+"Sirena Cleaning Services Inc.",
+-84.08107,
+35.9151,
+"permanently closed"
+],
+[
+"Lyle Property Group, Llc",
+-84.08107,
+35.9151,
+"permanently closed"
+],
+[
+"Bright Star Amusement Inc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Redanchorcompany",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Rand Partners Llc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Knoxville Integrative Medical Center",
+-84.08107,
+35.9151,
+"permanently closed"
+],
+[
+"Pst Enterprises Llc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Reach Them To Teach Them",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"A Powerful Place, Inc.",
+-84.08107,
+35.9151,
+"permanently closed"
+],
+[
+"Adept Practices, Inc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Pro View Systems Inc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Preferred Properties Tennessee Llc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Safe Tech Inc",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Nine Consult",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Cash 4 My Strips",
+-84.08107,
+35.9151,
+"not recently confirmed open"
+],
+[
+"Encore Interiors Consignment Gallery",
+-84.08108,
+35.91521,
+"permanently closed"
+],
+[
+"TITLE Boxing Club Knoxville",
+-84.08182,
+35.91455,
+"not recently confirmed open"
+],
+[
+"Town & Country Commons",
+-84.08241,
+35.91585,
+"not recently confirmed open"
+],
+[
+"Bargain Hunt",
+-84.08203,
+35.91664,
+"old name, current name from OpenStreetMap"
+],
+[
+"minuteKEY",
+-84.08226,
+35.9187,
+"not recently confirmed open"
+],
+[
+"Staples",
+-84.0856,
+35.91779,
+"not recently confirmed open"
+],
+[
+"Residential And Commercial Concrete Polishing LLC",
+-84.08567,
+35.91777,
+"not recently confirmed open"
+],
+[
+"UPS Alliance Shipping Partner",
+-84.08536,
+35.91782,
+"not recently confirmed open"
+],
+[
+"The Restoration House",
+-84.08377,
+35.91726,
+"not recently confirmed open"
+],
+[
+"Michael R. Williams, DMD - Cornerstone Dental",
+-84.08395,
+35.91708,
+"not recently confirmed open"
+],
+[
+"Joshua J. Kimrey, DDS - Cornerstone Dental",
+-84.08393,
+35.91708,
+"not recently confirmed open"
+],
+[
+"Dwayne Allen Salon",
+-84.08328,
+35.91461,
+"permanently closed"
+],
+[
+"Melvin Covington at Southland Realtors",
+-84.08481,
+35.91559,
+"not recently confirmed open"
+],
+[
+"Fsi Agents",
+-84.08529,
+35.91571,
+"permanently closed"
+],
+[
+"W Allen Mcdonald",
+-84.08565,
+35.91548,
+"not recently confirmed open"
+],
+[
+"Citizens National Bank",
+-84.08565,
+35.91548,
+"not recently confirmed open"
+],
+[
+"Southland Companies",
+-84.08666,
+35.9161,
+"not recently confirmed open"
+],
+[
+"Southland Realtors",
+-84.08667,
+35.91611,
+"not recently confirmed open"
+],
+[
+"Title Professionals",
+-84.08678,
+35.91622,
+"not recently confirmed open"
+],
+[
+"Southland Properties",
+-84.08671,
+35.91621,
+"not recently confirmed open"
+],
+[
+"Southland Landscapes",
+-84.08671,
+35.91621,
+"not recently confirmed open"
+],
+[
+"Wingstop",
+-84.08508,
+35.91643,
+"permanently closed"
+],
+[
+"Kitchen Sales - West Knoxville Gallery",
+-84.0853,
+35.91665,
+"not recently confirmed open"
+],
+[
+"AAA West Knoxville",
+-84.08535,
+35.91717,
+"not recently confirmed open"
+],
+[
+"Ryan K. Peters, Lpc",
+-84.08782,
+35.91727,
+"not recently confirmed open"
+],
+[
+"Riskexec, Llc.",
+-84.08782,
+35.91727,
+"permanently closed"
+],
+[
+"Kattina Bryant",
+-84.08782,
+35.91727,
+"permanently closed"
+],
+[
+"Prestige Cleaners Inc",
+-84.0885,
+35.91632,
+"not recently confirmed open"
+],
+[
+"Brandi Crass",
+-84.08685,
+35.91591,
+"duplicate of 'Brandi Crass' 7.9 km away"
+],
+[
+"Brown & Roberto, Pllc",
+-84.08801,
+35.9148,
+"not recently confirmed open"
+],
+[
+"Southern Surgical Arts Beauty Bar",
+-84.08801,
+35.9148,
+"not recently confirmed open"
+],
+[
+"Kana Hotel Group",
+-84.09079,
+35.91518,
+"not recently confirmed open"
+],
+[
+"Oral Arts Dental Lab",
+-84.08811,
+35.91736,
+"permanently closed"
+],
+[
+"Safe-Dry Carpet Cleaning Of Knoxville",
+-84.08694,
+35.91811,
+"not recently confirmed open"
+],
+[
+"State Farm",
+-84.09077,
+35.92037,
+"not recently confirmed open"
+],
+[
+"Lambert Engineers Inc",
+-84.09097,
+35.92045,
+"permanently closed"
+],
+[
+"Knoxville Services Llc",
+-84.09097,
+35.92045,
+"not recently confirmed open"
+],
+[
+"Kindred at Home",
+-84.09087,
+35.92047,
+"not recently confirmed open"
+],
+[
+"Suntrust Mortgage",
+-84.09103,
+35.92059,
+"not recently confirmed open"
+],
+[
+"Truist - ATM",
+-84.09079,
+35.92074,
+"not recently confirmed open"
+],
+[
+"Scott A Bye",
+-84.0908,
+35.92057,
+"not recently confirmed open"
+],
+[
+"ATM Cedar Bluff Shell",
+-84.08992,
+35.9203,
+"not recently confirmed open"
+],
+[
+"Danielle's Dining and Drinks",
+-84.089,
+35.92025,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.08978,
+35.92099,
+"not recently confirmed open"
+],
+[
+"Deb Applegate",
+-84.0908,
+35.92138,
+"not recently confirmed open"
+],
+[
+"Polished Studios",
+-84.09031,
+35.9216,
+"not recently confirmed open"
+],
+[
+"University of Tennessee-Knoxville",
+-84.09051,
+35.92204,
+"not recently confirmed open"
+],
+[
+"Ashley Wade",
+-84.08945,
+35.92234,
+"permanently closed"
+],
+[
+"Dr. William Hall, M.d.",
+-84.08945,
+35.92234,
+"not recently confirmed open"
+],
+[
+"Prisma Renewable Composites",
+-84.08945,
+35.92233,
+"not recently confirmed open"
+],
+[
+"AMS",
+-84.08837,
+35.92253,
+"not recently confirmed open"
+],
+[
+"Analysis And Measurement Services Corporation",
+-84.0884,
+35.92244,
+"not recently confirmed open"
+],
+[
+"New Horizons Computer Learning Center Knoxville Tennessee",
+-84.08746,
+35.9223,
+"duplicate of 'New Horizons Computer Learning Center Knoxville Tennessee' 0.5 km away"
+],
+[
+"Rescue Roofing & Exteriors",
+-84.08734,
+35.92256,
+"not recently confirmed open"
+],
+[
+"Quality Vision Films Llc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Tpg Inc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"American National Insurance Co.",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Health & Aesthetics Llc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Home Traders Group Llc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"J. Sidney Alexander, Md, Pc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Olive & Olive Pc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Transition Team",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Knox Office Realty",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Ailf Llc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Law Office Of James W. Friauf",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Parkway Dental Office Pc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Lifeonaire Promotions Llc",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Socap Llc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"The Bell Law Firm, Pllc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Ameriphysics, Llc",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"Environmental Consulting & Technology, Inc. (knoxville)",
+-84.08723,
+35.92261,
+"permanently closed"
+],
+[
+"Bh Mental Health",
+-84.08723,
+35.92261,
+"not recently confirmed open"
+],
+[
+"SG Communities",
+-84.08726,
+35.92277,
+"duplicate of 'SG Communities' 5.4 km away"
+],
+[
+"Professional Insurance Alliance",
+-84.08722,
+35.92288,
+"not recently confirmed open"
+],
+[
+"Alex Brown Law Firm",
+-84.08714,
+35.92232,
+"not recently confirmed open"
+],
+[
+"Sensory Puzzles Inc.",
+-84.08758,
+35.92179,
+"not recently confirmed open"
+],
+[
+"mamamiaknoxville",
+-84.08769,
+35.92127,
+"not recently confirmed open"
+],
+[
+"Lemon Grass Thai Cuisine & Sushi Bar",
+-84.08796,
+35.92147,
+"old name of 'Lemongrass Knoxville' (same address and website)"
+],
+[
+"Blink",
+-84.08712,
+35.92057,
+"not recently confirmed open"
+],
+[
+"Far East Market",
+-84.08645,
+35.92147,
+"not recently confirmed open"
+],
+[
+"Knoxville Family Hypnosis",
+-84.08611,
+35.92082,
+"duplicate of 'Knoxville Family Hypnosis' 0.4 km away"
+],
+[
+"CrossCountry Mortgage, LLC - Laura Fritts",
+-84.08611,
+35.92082,
+"not recently confirmed open"
+],
+[
+"STACEY MALTMAN",
+-84.08472,
+35.92135,
+"not recently confirmed open"
+],
+[
+"Shell Oil Co",
+-84.08383,
+35.92103,
+"not recently confirmed open"
+],
+[
+"Tennessee Trust Title Co",
+-84.08383,
+35.92103,
+"permanently closed"
+],
+[
+"Biologic Usa",
+-84.08383,
+35.92103,
+"not recently confirmed open"
+],
+[
+"Disability Rights of TN",
+-84.08419,
+35.9209,
+"not recently confirmed open"
+],
+[
+"Abundance Management Group, Inc.",
+-84.08375,
+35.9219,
+"permanently closed"
+],
+[
+"Signtronix Sign Company",
+-84.08375,
+35.9219,
+"not recently confirmed open"
+],
+[
+"Schematic Design, Inc.",
+-84.08375,
+35.9219,
+"not recently confirmed open"
+],
+[
+"Heights Finance",
+-84.08378,
+35.92184,
+"not recently confirmed open"
+],
+[
+"Southeast Food Services Corporation",
+-84.08273,
+35.9228,
+"permanently closed"
+],
+[
+"Dream House Realty",
+-84.08485,
+35.92176,
+"permanently closed"
+],
+[
+"Southwest Funding",
+-84.08485,
+35.92176,
+"duplicate of 'Southwest Funding' 0.6 km away"
+],
+[
+"Quest Diagnostics - Knoxville",
+-84.08484,
+35.92163,
+"not recently confirmed open"
+],
+[
+"Irs Wage Garnishment Page | Jim Stiles, Cpa, Pllc",
+-84.08484,
+35.92162,
+"permanently closed"
+],
+[
+"Sarah Norman",
+-84.08484,
+35.92162,
+"permanently closed"
+],
+[
+"Crossland Title",
+-84.08484,
+35.92162,
+"not recently confirmed open"
+],
+[
+"Recycling Center City of Knoxville",
+-84.08656,
+35.92194,
+"not recently confirmed open"
+],
+[
+"Henry J. Davis, CPA, PLLC",
+-84.08291,
+35.9229,
+"not recently confirmed open"
+],
+[
+"United States Postal Service",
+-84.08291,
+35.92409,
+"not recently confirmed open"
+],
+[
+"Parkvillage Holdings",
+-84.08789,
+35.92524,
+"not recently confirmed open"
+],
+[
+"Windrock",
+-84.08786,
+35.92556,
+"not recently confirmed open"
+],
+[
+"DirectBuy of Greater Knoxville",
+-84.08786,
+35.92555,
+"not recently confirmed open"
+],
+[
+"Aire Serv of Knoxville",
+-84.08814,
+35.92568,
+"duplicate of 'Aire Serv Of Knoxville' 15.8 km away"
+],
+[
+"Restie Dagley - TurboTax Full Service",
+-84.0876,
+35.9237,
+"not recently confirmed open"
+],
+[
+"TeamLogic IT",
+-84.0876,
+35.9237,
+"not recently confirmed open"
+],
+[
+"Starr Price - TurboTax Full Service",
+-84.0876,
+35.9237,
+"not recently confirmed open"
+],
+[
+"TurboTax Full Service Knoxville",
+-84.0876,
+35.9237,
+"not recently confirmed open"
+],
+[
+"Churchill Mortgage - Knoxville",
+-84.0876,
+35.9237,
+"not recently confirmed open"
+],
+[
+"Knoxville Executive Suites",
+-84.08768,
+35.92336,
+"not recently confirmed open"
+],
+[
+"Knoxville Auto Shipping Group",
+-84.08744,
+35.92341,
+"not recently confirmed open"
+],
+[
+"CMIT Solutions of Knoxville",
+-84.08744,
+35.92341,
+"permanently closed"
+],
+[
+"Lush Marketing Companies",
+-84.08745,
+35.92339,
+"not recently confirmed open"
+],
+[
+"Atlus Pest Solutions",
+-84.08753,
+35.92338,
+"not recently confirmed open"
+],
+[
+"Wesco Distribution Inc.",
+-84.08792,
+35.924,
+"not recently confirmed open"
+],
+[
+"The Insite Group, Llc",
+-84.09043,
+35.92341,
+"not recently confirmed open"
+],
+[
+"Concord Insurance Llc",
+-84.09043,
+35.92341,
+"not recently confirmed open"
+],
+[
+"Kana Hotel Group",
+-84.09043,
+35.92341,
+"not recently confirmed open"
+],
+[
+"Jeff Marzolf - Raymond James",
+-84.09016,
+35.92402,
+"not recently confirmed open"
+],
+[
+"SCORE",
+-84.09013,
+35.92408,
+"not recently confirmed open"
+],
+[
+"Service Corps Of Retired Executives (score)",
+-84.0902,
+35.92409,
+"not recently confirmed open"
+],
+[
+"Agi",
+-84.0902,
+35.92409,
+"not recently confirmed open"
+],
+[
+"Metron Corporation",
+-84.0902,
+35.92409,
+"permanently closed"
+],
+[
+"Architectural Graphics Inc",
+-84.09009,
+35.92413,
+"not recently confirmed open"
+],
+[
+"Trendsetterz, Inc.",
+-84.09337,
+35.92505,
+"not recently confirmed open"
+],
+[
+"Vaxxe Interactive",
+-84.09337,
+35.92505,
+"permanently closed"
+],
+[
+"Jd Noles Consulting",
+-84.09337,
+35.92505,
+"not recently confirmed open"
+],
+[
+"Crystals Comforts",
+-84.09337,
+35.92505,
+"not recently confirmed open"
+],
+[
+"English Rose Farms",
+-84.09337,
+35.92505,
+"not recently confirmed open"
+],
+[
+"Product Development Inc",
+-84.09337,
+35.92505,
+"not recently confirmed open"
+],
+[
+"Metro by T-Mobile",
+-84.09329,
+35.92476,
+"not recently confirmed open"
+],
+[
+"Old Mill Bread Company",
+-84.0933,
+35.92469,
+"old name, current name from OpenStreetMap"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.09361,
+35.92359,
+"not recently confirmed open"
+],
+[
+"Pace Probity Asset Management - Christy Cj Pace Broker",
+-84.0929,
+35.92308,
+"not recently confirmed open"
+],
+[
+"Yourgrowthexpert",
+-84.09201,
+35.92291,
+"permanently closed"
+],
+[
+"Investors Title Insurance Co",
+-84.09201,
+35.92291,
+"not recently confirmed open"
+],
+[
+"John C Wardell - Nationwide Insurance",
+-84.09201,
+35.92291,
+"not recently confirmed open"
+],
+[
+"Integrity Employee Leasing",
+-84.09201,
+35.92291,
+"permanently closed"
+],
+[
+"Monumental Life Insurance Co",
+-84.09189,
+35.92291,
+"not recently confirmed open"
+],
+[
+"Aston Carter",
+-84.09167,
+35.92295,
+"not recently confirmed open"
+],
+[
+"SmartBank",
+-84.09119,
+35.92228,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #23-1",
+-84.09225,
+35.92189,
+"not recently confirmed open"
+],
+[
+"First Tennessee Bank",
+-84.09214,
+35.92157,
+"not recently confirmed open"
+],
+[
+"Dale's Winning Edge Golf",
+-84.09113,
+35.9215,
+"not recently confirmed open"
+],
+[
+"Mutual of Omaha",
+-84.09213,
+35.92055,
+"not recently confirmed open"
+],
+[
+"Firestone Complete Auto Care",
+-84.09395,
+35.92146,
+"not recently confirmed open"
+],
+[
+"Quest Hotel and Waterpark",
+-84.0936,
+35.92058,
+"not recently confirmed open"
+],
+[
+"Educational Outfitters",
+-84.09525,
+35.92216,
+"not recently confirmed open"
+],
+[
+"Burger King",
+-84.09344,
+35.92217,
+"not recently confirmed open"
+],
+[
+"Kameo Cleaners",
+-84.09479,
+35.9226,
+"not recently confirmed open"
+],
+[
+"Duncan Management Group, Inc",
+-84.09524,
+35.92235,
+"permanently closed"
+],
+[
+"Kids N Stuff Child Care Center",
+-84.09518,
+35.92238,
+"permanently closed"
+],
+[
+"Weigh To Go Weight Loss Center",
+-84.09507,
+35.92246,
+"not recently confirmed open"
+],
+[
+"Tennessee Inventors Association",
+-84.09538,
+35.92191,
+"permanently closed"
+],
+[
+"CAK Fine Arts",
+-84.10426,
+35.92405,
+"duplicate of 'CAK Fine Arts' 0.2 km away"
+],
+[
+"CAK Homeschool",
+-84.10426,
+35.92405,
+"not recently confirmed open"
+],
+[
+"Mujeeb Khan , Md",
+-84.10109,
+35.91744,
+"not recently confirmed open"
+],
+[
+"Colin D Booth, MD",
+-84.10253,
+35.91736,
+"not recently confirmed open"
+],
+[
+"Paul T. Naylor, M.d.",
+-84.10255,
+35.91734,
+"permanently closed"
+],
+[
+"Tennessee Orthopaedic Alliance",
+-84.10273,
+35.91744,
+"not recently confirmed open"
+],
+[
+"Conrad B. Ivie, MD",
+-84.10286,
+35.9178,
+"not recently confirmed open"
+],
+[
+"Physicians Hearing Care",
+-84.10275,
+35.91745,
+"not recently confirmed open"
+],
+[
+"Westside Medical Arts Building",
+-84.10278,
+35.91734,
+"not recently confirmed open"
+],
+[
+"East Tennessee Neurology",
+-84.10278,
+35.91734,
+"not recently confirmed open"
+],
+[
+"Dr. Lionel D. Mccollum, Md",
+-84.10278,
+35.91734,
+"not recently confirmed open"
+],
+[
+"TOC Spine",
+-84.10278,
+35.91734,
+"not recently confirmed open"
+],
+[
+"Pilot Truck Stop",
+-84.10429,
+35.91517,
+"not recently confirmed open"
+],
+[
+"Seals M Taite MD",
+-84.10275,
+35.91731,
+"not recently confirmed open"
+],
+[
+"Knoxville Shoulder",
+-84.10275,
+35.9173,
+"not recently confirmed open"
+],
+[
+"Parkwest Sleep Disorders Center",
+-84.10047,
+35.91665,
+"not recently confirmed open"
+],
+[
+"Pilot Flying J Corporate Office",
+-84.09965,
+35.91516,
+"not recently confirmed open"
+],
+[
+"Blink",
+-84.09704,
+35.91477,
+"not recently confirmed open"
+],
+[
+"The Family Center Of Knoxville",
+-84.09729,
+35.91723,
+"not recently confirmed open"
+],
+[
+"The Benefits Group (tbg), Llc",
+-84.09729,
+35.91723,
+"permanently closed"
+],
+[
+"Smokey Mountain Chalet Rentals",
+-84.09744,
+35.91664,
+"copy of 'Smokey Mountain Chalet Rentals' (54.0 km away, no street address)"
+],
+[
+"Covenant Health Credit Union, A Division Of Consumer Credit Union",
+-84.09955,
+35.91701,
+"not recently confirmed open"
+],
+[
+"Jeffrey Boruff, MD",
+-84.09896,
+35.91753,
+"not recently confirmed open"
+],
+[
+"Stephanie Becker, MD",
+-84.09896,
+35.91753,
+"not recently confirmed open"
+],
+[
+"Fort Sanders Ob Gyn Group",
+-84.09749,
+35.91764,
+"not recently confirmed open"
+],
+[
+"Contemporary Womens Health",
+-84.09748,
+35.91784,
+"not recently confirmed open"
+],
+[
+"Tennessee Orthopaedic Clinics Podiatry",
+-84.09756,
+35.91787,
+"not recently confirmed open"
+],
+[
+"Neurosurgery & Spine Consultants Of East Tennessee, P.c.",
+-84.09746,
+35.91786,
+"permanently closed"
+],
+[
+"Tennessee Eye Ctr",
+-84.09746,
+35.91786,
+"not recently confirmed open"
+],
+[
+"West Knoxville Heart",
+-84.09746,
+35.91786,
+"not recently confirmed open"
+],
+[
+"Harper, J. Michael Md",
+-84.09837,
+35.91811,
+"not recently confirmed open"
+],
+[
+"Stallings, Ted M.d.",
+-84.09831,
+35.91883,
+"not recently confirmed open"
+],
+[
+"Robert N Montgomery Md",
+-84.09831,
+35.91883,
+"permanently closed"
+],
+[
+"Neurology Rehabilitation",
+-84.09552,
+35.9196,
+"not recently confirmed open"
+],
+[
+"Timothy LeRoy, M.D.",
+-84.09555,
+35.91881,
+"not recently confirmed open"
+],
+[
+"Walter W. Chiles, M.D.",
+-84.09555,
+35.91881,
+"not recently confirmed open"
+],
+[
+"C Doyle. Maull, MD",
+-84.09555,
+35.91881,
+"not recently confirmed open"
+],
+[
+"Knoxville Urology Clinic PC",
+-84.09549,
+35.91879,
+"not recently confirmed open"
+],
+[
+"Mabry Carl Don Dds",
+-84.09627,
+35.91869,
+"not recently confirmed open"
+],
+[
+"Sandberg Foot Health Center Pc",
+-84.09627,
+35.91869,
+"permanently closed"
+],
+[
+"Clinic For Productive Living",
+-84.09627,
+35.91869,
+"not recently confirmed open"
+],
+[
+"Quiznos",
+-84.09356,
+35.91854,
+"permanently closed"
+],
+[
+"Sri Hari Om Namoh Shivai, Inc",
+-84.09456,
+35.9181,
+"permanently closed"
+],
+[
+"Dr Sevilla Neurology Clinic",
+-84.09348,
+35.91935,
+"not recently confirmed open"
+],
+[
+"Quest Diagnostics",
+-84.09359,
+35.91905,
+"not recently confirmed open"
+],
+[
+"Pizza Hut",
+-84.09264,
+35.91941,
+"permanently closed"
+],
+[
+"DaVita Knoxville Central Dialysis",
+-84.09297,
+35.91917,
+"not recently confirmed open"
+],
+[
+"Home Federal Bank - Cedar Bluff Mortgage Office",
+-84.09301,
+35.91935,
+"not recently confirmed open"
+],
+[
+"Baymont by Wyndham Knoxville Cedar Bluff",
+-84.09372,
+35.91587,
+"old name, current name from OpenStreetMap"
+],
+[
+"Van Edom Home Group",
+-84.09172,
+35.91533,
+"not recently confirmed open"
+],
+[
+"Jordan Ungaro, Bankers Life Agent",
+-84.09165,
+35.91548,
+"not recently confirmed open"
+],
+[
+"James Granda, Bankers Life Agent and Bankers Life Securities Financial Representative",
+-84.09169,
+35.91553,
+"not recently confirmed open"
+],
+[
+"Trent Herrell, Bankers Life Agent",
+-84.09166,
+35.91556,
+"not recently confirmed open"
+],
+[
+"Katherine Garland Bankers Life Agent",
+-84.09164,
+35.91555,
+"not recently confirmed open"
+],
+[
+"James(Ashton) Treischmann, Bankers Life Agent",
+-84.09163,
+35.91556,
+"not recently confirmed open"
+],
+[
+"Cody Williams, Bankers Life Agent",
+-84.09161,
+35.91557,
+"not recently confirmed open"
+],
+[
+"Zachary Harris, Bankers Life Agent and Bankers Life Securities Financial Representative",
+-84.09164,
+35.91557,
+"not recently confirmed open"
+],
+[
+"Alyssa Lawrence, Bankers Life Agent",
+-84.09167,
+35.91555,
+"not recently confirmed open"
+],
+[
+"Alex Clapp, Bankers Life Agent",
+-84.09138,
+35.91558,
+"not recently confirmed open"
+],
+[
+"John Bunt, Bankers Life Agent and Bankers Life Securities Financial Representative",
+-84.09138,
+35.91558,
+"not recently confirmed open"
+],
+[
+"In Hwang, Bankers Life Agent and Bankers Life Securities Financial Representative",
+-84.09158,
+35.91558,
+"not recently confirmed open"
+],
+[
+"Bankers Life",
+-84.09159,
+35.91558,
+"not recently confirmed open"
+],
+[
+"Peyton Ratcliff, Bankers Life Agent",
+-84.09146,
+35.91491,
+"not recently confirmed open"
+],
+[
+"Trevail Minefield, Bankers Life Agent",
+-84.09146,
+35.91491,
+"not recently confirmed open"
+],
+[
+"Takota Byard, Bankers Life Agent",
+-84.09146,
+35.91491,
+"not recently confirmed open"
+],
+[
+"Carr Insurance Group",
+-84.09158,
+35.91429,
+"not recently confirmed open"
+],
+[
+"American Mortgage Service Company",
+-84.09125,
+35.91338,
+"permanently closed"
+],
+[
+"Carpenter Wright Engineers",
+-84.09112,
+35.91325,
+"not recently confirmed open"
+],
+[
+"The Mason Center",
+-84.09164,
+35.91366,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Adam Truch",
+-84.09239,
+35.9137,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Martin Ward",
+-84.09229,
+35.91361,
+"not recently confirmed open"
+],
+[
+"Green's Tavern",
+-84.09298,
+35.91339,
+"not recently confirmed open"
+],
+[
+"Interstate All Battery Center",
+-84.09421,
+35.91306,
+"not recently confirmed open"
+],
+[
+"Lennys Grill & Subs",
+-84.09513,
+35.91281,
+"not recently confirmed open"
+],
+[
+"Tool & Truck Rental at The Home Depot",
+-84.09531,
+35.91224,
+"not recently confirmed open"
+],
+[
+"Metro Family Care",
+-84.09163,
+35.91306,
+"permanently closed"
+],
+[
+"JAIRO FORTICHMD",
+-84.0916,
+35.91286,
+"not recently confirmed open"
+],
+[
+"Shipstream",
+-84.09158,
+35.91308,
+"not recently confirmed open"
+],
+[
+"Funyl Commerce",
+-84.09158,
+35.91308,
+"not recently confirmed open"
+],
+[
+"Witec Instruments",
+-84.09109,
+35.91301,
+"permanently closed"
+],
+[
+"Level Up Games & Hobbies",
+-84.09271,
+35.91131,
+"not recently confirmed open"
+],
+[
+"Cellular Sales",
+-84.09156,
+35.91064,
+"not recently confirmed open"
+],
+[
+"AT&T Store",
+-84.0915,
+35.91028,
+"not recently confirmed open"
+],
+[
+"Knox Aesthetics",
+-84.09372,
+35.90981,
+"not recently confirmed open"
+],
+[
+"Market Place",
+-84.09358,
+35.91127,
+"not recently confirmed open"
+],
+[
+"Southeast Bank",
+-84.09697,
+35.91048,
+"not recently confirmed open"
+],
+[
+"Education Loan Finance",
+-84.09748,
+35.91007,
+"permanently closed"
+],
+[
+"Knoxville West",
+-84.0979,
+35.91021,
+"not recently confirmed open"
+],
+[
+"Windsor Square",
+-84.09881,
+35.91059,
+"not recently confirmed open"
+],
+[
+"Medfinancial",
+-84.09743,
+35.91261,
+"not recently confirmed open"
+],
+[
+"Burlington Coat Factory Knoxville",
+-84.09866,
+35.91336,
+"old name, current name from OpenStreetMap"
+],
+[
+"Foundever\u2122",
+-84.10009,
+35.91438,
+"not recently confirmed open"
+],
+[
+"TTJC Karate of Knoxville",
+-84.10017,
+35.91192,
+"not recently confirmed open"
+],
+[
+"Sims-Lohman Knoxville Kitchen Showroom",
+-84.10066,
+35.91178,
+"not recently confirmed open"
+],
+[
+"Cars Specialists",
+-84.10437,
+35.91136,
+"permanently closed"
+],
+[
+"Business Furniture Services",
+-84.10606,
+35.91102,
+"not recently confirmed open"
+],
+[
+"Trible's, Inc.",
+-84.10601,
+35.91011,
+"not recently confirmed open"
+],
+[
+"Harvest Direct",
+-84.10616,
+35.90972,
+"permanently closed"
+],
+[
+"National Auto Parts",
+-84.10616,
+35.90972,
+"permanently closed"
+],
+[
+"Wesco Distribution Inc.",
+-84.107,
+35.90958,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #33-2",
+-84.10262,
+35.90908,
+"not recently confirmed open"
+],
+[
+"Fellowship Bible Church",
+-84.10272,
+35.9097,
+"permanently closed"
+],
+[
+"Basic Resources Inc",
+-84.10258,
+35.9101,
+"permanently closed"
+],
+[
+"Sergeant Pepperoni's Pizzeria",
+-84.10041,
+35.91152,
+"permanently closed"
+],
+[
+"LCK Nails",
+-84.10008,
+35.9116,
+"not recently confirmed open"
+],
+[
+"US Marine Corps Recruiting Station SOUTH KNOXVILLE",
+-84.10532,
+35.90798,
+"not recently confirmed open"
+],
+[
+"Little Miss Fancy Plants & Tea",
+-84.10514,
+35.90758,
+"not recently confirmed open"
+],
+[
+"US Navy Enlisted Recruiting",
+-84.10515,
+35.90757,
+"not recently confirmed open"
+],
+[
+"Paris to Rome",
+-84.1053,
+35.90758,
+"not recently confirmed open"
+],
+[
+"US Air Force Recruiting Office",
+-84.10548,
+35.90771,
+"not recently confirmed open"
+],
+[
+"Knox Area Rescue Ministries",
+-84.10769,
+35.90831,
+"not recently confirmed open"
+],
+[
+"Closet Solutions Warehouse",
+-84.10746,
+35.90815,
+"not recently confirmed open"
+],
+[
+"Knoxville Weight And Wellness",
+-84.1078,
+35.90783,
+"not recently confirmed open"
+],
+[
+"State Farm",
+-84.10725,
+35.90663,
+"not recently confirmed open"
+],
+[
+"Schlotzsky's",
+-84.10515,
+35.90601,
+"permanently closed"
+],
+[
+"The TH Boutique",
+-84.1064,
+35.90597,
+"not recently confirmed open"
+],
+[
+"Northwestern Mutual: Jim Lapinska",
+-84.10745,
+35.90537,
+"permanently closed"
+],
+[
+"Childhelp, Inc. Tennessee Relative Care Giver Agency",
+-84.08415,
+35.90675,
+"duplicate of 'Childhelp, Inc. Tennessee Relative Care Giver Agency' 1.9 km away"
+],
+[
+"Truist ATM",
+-84.08798,
+35.91051,
+"not recently confirmed open"
+],
+[
+"Akino Solar",
+-84.08779,
+35.91052,
+"not recently confirmed open"
+],
+[
+"PostalAnnex",
+-84.08781,
+35.91063,
+"not recently confirmed open"
+],
+[
+"Forensics Accounting Corp",
+-84.0874,
+35.91046,
+"permanently closed"
+],
+[
+"Grace To Glory Llc",
+-84.0874,
+35.91046,
+"permanently closed"
+],
+[
+"Postalannex",
+-84.0874,
+35.91046,
+"not recently confirmed open"
+],
+[
+"Digital Investigations",
+-84.0874,
+35.91046,
+"not recently confirmed open"
+],
+[
+"Ihome Improvements",
+-84.0874,
+35.91046,
+"not recently confirmed open"
+],
+[
+"Concord School of Grooming",
+-84.0872,
+35.91054,
+"permanently closed"
+],
+[
+"Knox County Teachers Federal Credit Union",
+-84.08741,
+35.91098,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot | Bitcoin ATM",
+-84.08697,
+35.91127,
+"not recently confirmed open"
+],
+[
+"KROGER #684",
+-84.08757,
+35.91154,
+"not recently confirmed open"
+],
+[
+"Grateful Care ABA Therapy In Tennessee | ABA Therapy Tennessee",
+-84.08803,
+35.91138,
+"not recently confirmed open"
+],
+[
+"KEST Salon",
+-84.08818,
+35.91129,
+"not recently confirmed open"
+],
+[
+"UPS Access Point location",
+-84.09105,
+35.91161,
+"not recently confirmed open"
+],
+[
+"TN Members 1st FCU - Knoxville Branch",
+-84.09095,
+35.91233,
+"not recently confirmed open"
+],
+[
+"ATM Tennessee Members 1st FCU",
+-84.09091,
+35.91231,
+"not recently confirmed open"
+],
+[
+"Golden Wok",
+-84.08985,
+35.91215,
+"not recently confirmed open"
+],
+[
+"Christopher R. Brown, Dmd",
+-84.09018,
+35.91253,
+"not recently confirmed open"
+],
+[
+"Coinstar Kiosk - Bitcoin ATM",
+-84.08914,
+35.91353,
+"not recently confirmed open"
+],
+[
+"Kroger Fuel Center",
+-84.08923,
+35.91363,
+"not recently confirmed open"
+],
+[
+"Kroger Money",
+-84.08929,
+35.91365,
+"not recently confirmed open"
+],
+[
+"Kroger Pharmacy",
+-84.08928,
+35.91336,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.08902,
+35.9132,
+"not recently confirmed open"
+],
+[
+"Zaxbys Chicken Fingers & Buffalo Wings",
+-84.08721,
+35.91424,
+"old name, current name from OpenStreetMap"
+],
+[
+"LaRosa's Pizzeria",
+-84.08689,
+35.91324,
+"permanently closed"
+],
+[
+"CVS Beauty",
+-84.08621,
+35.9125,
+"not recently confirmed open"
+],
+[
+"Naf Naf Middle Eastern Grill",
+-84.08644,
+35.91333,
+"old name, current name from OpenStreetMap"
+],
+[
+"Knoxville, TN - Peters Rd",
+-84.0829,
+35.91297,
+"not recently confirmed open"
+],
+[
+"International Delicacies",
+-84.0868,
+35.91064,
+"not recently confirmed open"
+],
+[
+"Family Life Center",
+-84.08525,
+35.91059,
+"not recently confirmed open"
+],
+[
+"Rachel Lockard",
+-84.07976,
+35.90927,
+"not recently confirmed open"
+],
+[
+"Jenny Grimes Designs",
+-84.08005,
+35.91083,
+"not recently confirmed open"
+],
+[
+"Knoxville Land Design",
+-84.08005,
+35.91083,
+"not recently confirmed open"
+],
+[
+"Drone Visions, Llc",
+-84.08005,
+35.91083,
+"not recently confirmed open"
+],
+[
+"Shout Out Llc",
+-84.08005,
+35.91083,
+"permanently closed"
+],
+[
+"Almadiem Office And Salon Suites",
+-84.08005,
+35.91083,
+"not recently confirmed open"
+],
+[
+"Courtney Wilson, stylist at Salon Yeager",
+-84.0801,
+35.91081,
+"not recently confirmed open"
+],
+[
+"Good Time Moving And Storage Knoxville",
+-84.0803,
+35.91123,
+"not recently confirmed open"
+],
+[
+"American Insurance Services Inc",
+-84.0803,
+35.91123,
+"not recently confirmed open"
+],
+[
+"Chris Burleson - Knoxville Mortgage Brokers",
+-84.08023,
+35.91123,
+"not recently confirmed open"
+],
+[
+"Greg Scealf Insurance",
+-84.08023,
+35.91123,
+"not recently confirmed open"
+],
+[
+"Astute Realty",
+-84.08023,
+35.91123,
+"not recently confirmed open"
+],
+[
+"Philip J. Bryce Pc",
+-84.08062,
+35.91142,
+"not recently confirmed open"
+],
+[
+"Ross Computer Systems",
+-84.08062,
+35.91142,
+"permanently closed"
+],
+[
+"The King Group Inc.",
+-84.08062,
+35.91142,
+"permanently closed"
+],
+[
+"Knoxpokerclub",
+-84.08096,
+35.91216,
+"not recently confirmed open"
+],
+[
+"Big Monster Subs & Deli",
+-84.08086,
+35.9121,
+"permanently closed"
+],
+[
+"WALGREENS #3209",
+-84.08117,
+35.91308,
+"not recently confirmed open"
+],
+[
+"REGIONS #5279",
+-84.08139,
+35.91301,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.08128,
+35.91305,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.08128,
+35.91305,
+"not recently confirmed open"
+],
+[
+"Knoxville, TN",
+-84.07956,
+35.91413,
+"not recently confirmed open"
+],
+[
+"Diversified Energy Inc",
+-84.0788,
+35.91345,
+"permanently closed"
+],
+[
+"Title Specialists, Inc.",
+-84.07746,
+35.91203,
+"not recently confirmed open"
+],
+[
+"Red Rock",
+-84.07644,
+35.91242,
+"not recently confirmed open"
+],
+[
+"K Ray Pinkstaff Pc",
+-84.07644,
+35.91242,
+"not recently confirmed open"
+],
+[
+"Tennessee Dental Plan",
+-84.07693,
+35.91264,
+"permanently closed"
+],
+[
+"D&l Safety Services",
+-84.07474,
+35.90653,
+"not recently confirmed open"
+],
+[
+"Collins & Company, Inc",
+-84.07494,
+35.90668,
+"not recently confirmed open"
+],
+[
+"Lindsey Chandler, Lcsw",
+-84.0748,
+35.90655,
+"not recently confirmed open"
+],
+[
+"Summit Accounting Services",
+-84.07766,
+35.90689,
+"not recently confirmed open"
+],
+[
+"Family Life Worship Center",
+-84.07815,
+35.90777,
+"permanently closed"
+],
+[
+"Dentists Near Knoxville Local Area",
+-84.07908,
+35.90868,
+"not recently confirmed open"
+],
+[
+"Parham Engineering Consultants",
+-84.07926,
+35.90795,
+"not recently confirmed open"
+],
+[
+"Kimberly Barnett Cpa Pllc",
+-84.07979,
+35.908,
+"not recently confirmed open"
+],
+[
+"Skin Care Learning Center",
+-84.07625,
+35.90604,
+"not recently confirmed open"
+],
+[
+"Beards & Shears salon TN",
+-84.0762,
+35.90603,
+"not recently confirmed open"
+],
+[
+"The Colorist Studio",
+-84.07587,
+35.90603,
+"not recently confirmed open"
+],
+[
+"American First Contractors",
+-84.08269,
+35.89659,
+"not recently confirmed open"
+],
+[
+"Gettysvue Polo, Golf And Country Club",
+-84.08143,
+35.89063,
+"not recently confirmed open"
+],
+[
+"Village of Roefield Pool House",
+-84.07457,
+35.88931,
+"not recently confirmed open"
+],
+[
+"Always Best Care of Knoxville",
+-84.08014,
+35.88401,
+"not recently confirmed open"
+],
+[
+"The English Law Firm",
+-84.08318,
+35.88519,
+"not recently confirmed open"
+],
+[
+"Downtown Knoxville, TN",
+-84.10692,
+35.89072,
+"duplicate of 'Downtown Knoxville, TN' 3.0 km away"
+],
+[
+"California Nails of West Town Mall",
+-84.09768,
+35.89537,
+"not recently confirmed open"
+],
+[
+"The Gates at Franklin",
+-84.10679,
+35.89945,
+"not recently confirmed open"
+],
+[
+"Baptist Eye Institute MD",
+-84.11178,
+35.90216,
+"not recently confirmed open"
+],
+[
+"Tennessee Valley Laser Center",
+-84.11184,
+35.90217,
+"not recently confirmed open"
+],
+[
+"D. Wayne Hughart Dds, Ms Pllc",
+-84.11438,
+35.90256,
+"not recently confirmed open"
+],
+[
+"D. Wayne Hughart",
+-84.11439,
+35.90258,
+"not recently confirmed open"
+],
+[
+"Pathology Partners Network",
+-84.115,
+35.90093,
+"not recently confirmed open"
+],
+[
+"Tennessee Home Loans",
+-84.11494,
+35.90095,
+"permanently closed"
+],
+[
+"Etsell Inc",
+-84.11494,
+35.90095,
+"not recently confirmed open"
+],
+[
+"Azure Medical Innovation Corporation",
+-84.11518,
+35.901,
+"not recently confirmed open"
+],
+[
+"Waters-edge Properties",
+-84.11382,
+35.90158,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.11427,
+35.89973,
+"not recently confirmed open"
+],
+[
+"Audrie Pleasant - The A-Team",
+-84.11445,
+35.9001,
+"duplicate of 'Audrie Pleasant - The A-Team' 1.0 km away"
+],
+[
+"Dr. Franklin J. Prout, Dds",
+-84.11487,
+35.89688,
+"not recently confirmed open"
+],
+[
+"Long John Silver's",
+-84.12497,
+35.8985,
+"permanently closed"
+],
+[
+"Trek Radiology",
+-84.12483,
+35.89846,
+"not recently confirmed open"
+],
+[
+"The Eloy Group",
+-84.12432,
+35.89819,
+"not recently confirmed open"
+],
+[
+"Ravenwood Pool",
+-84.12361,
+35.89814,
+"not recently confirmed open"
+],
+[
+"Big South Restoration & Construction",
+-84.12485,
+35.89853,
+"not recently confirmed open"
+],
+[
+"Covenant Health Credit Union",
+-84.12436,
+35.89952,
+"not recently confirmed open"
+],
+[
+"Smith & Nephew Orthopedics",
+-84.12237,
+35.89968,
+"permanently closed"
+],
+[
+"Consolidated Technologies Inc",
+-84.12288,
+35.90031,
+"permanently closed"
+],
+[
+"Jay Lucas MD",
+-84.12152,
+35.89942,
+"not recently confirmed open"
+],
+[
+"Trinity Medical Assoc",
+-84.12121,
+35.89929,
+"permanently closed"
+],
+[
+"Katherine Gresham",
+-84.12121,
+35.89929,
+"not recently confirmed open"
+],
+[
+"Sportblue Orthopedic & Sports Rehabilitation",
+-84.12121,
+35.89929,
+"not recently confirmed open"
+],
+[
+"Dr. Edwin Spencer",
+-84.1183,
+35.89814,
+"not recently confirmed open"
+],
+[
+"Cameron J. Sears, M.D.",
+-84.11847,
+35.89803,
+"not recently confirmed open"
+],
+[
+"Jay H Lucas",
+-84.11947,
+35.89979,
+"permanently closed"
+],
+[
+"Sanders West",
+-84.11947,
+35.89979,
+"not recently confirmed open"
+],
+[
+"Haynes Amy E",
+-84.12018,
+35.89982,
+"not recently confirmed open"
+],
+[
+"Covenant Health Diagnostics - West",
+-84.12042,
+35.89937,
+"not recently confirmed open"
+],
+[
+"Fort Sanders West Outpatient Surgery Center",
+-84.12052,
+35.89945,
+"not recently confirmed open"
+],
+[
+"University Eye Specialists",
+-84.1203,
+35.90002,
+"not recently confirmed open"
+],
+[
+"Jason Reeves",
+-84.12066,
+35.90289,
+"not recently confirmed open"
+],
+[
+"Laura Slyman Team",
+-84.12182,
+35.90305,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.122,
+35.90304,
+"not recently confirmed open"
+],
+[
+"Summit Insurance Llc",
+-84.12199,
+35.90302,
+"not recently confirmed open"
+],
+[
+"Privett Insurance Group",
+-84.12199,
+35.90302,
+"not recently confirmed open"
+],
+[
+"Slyman Real Estate",
+-84.12199,
+35.90301,
+"not recently confirmed open"
+],
+[
+"KENJO MARKET 29",
+-84.12206,
+35.90213,
+"not recently confirmed open"
+],
+[
+"Covenant Health & Properties",
+-84.12117,
+35.90122,
+"not recently confirmed open"
+],
+[
+"Citizen Agency",
+-84.12303,
+35.90217,
+"permanently closed"
+],
+[
+"Meredith T. Overholt, Md, Faad",
+-84.12319,
+35.90265,
+"not recently confirmed open"
+],
+[
+"Klein & Associates Attorneys At Law",
+-84.12658,
+35.9011,
+"permanently closed"
+],
+[
+"Knoxville Real Estate Group",
+-84.12557,
+35.90131,
+"not recently confirmed open"
+],
+[
+"Karli Pritchard Realtors",
+-84.12567,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Rene Jenkins Realty Executives Associates",
+-84.12567,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Julie Ford, Realtor",
+-84.12566,
+35.90145,
+"duplicate of 'Julie Ford, Realtor' 1.8 km away"
+],
+[
+"Kathy Leveille, Realtor\u00ae",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Realty Executives: Bo Caldwell",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Dave Moore, Broker With Realty Executives Associates",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Jeff Linginfelter - Married To Real Estate",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Realty Executives Associates: Jackie Price",
+-84.1257,
+35.90145,
+"permanently closed"
+],
+[
+"Hmh Development",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Robin Butler-realtor Gri, Sres",
+-84.1257,
+35.90145,
+"not recently confirmed open"
+],
+[
+"Realty Executives Associates: Mac Tobler",
+-84.12568,
+35.90144,
+"not recently confirmed open"
+],
+[
+"Linda Meese - Realty Executive Associates",
+-84.12579,
+35.90147,
+"not recently confirmed open"
+],
+[
+"TN Homes by Karen Terry",
+-84.12607,
+35.90168,
+"not recently confirmed open"
+],
+[
+"Tms Of East Tennessee Pllc",
+-84.12503,
+35.90078,
+"permanently closed"
+],
+[
+"Cameron Lauree D",
+-84.12683,
+35.90027,
+"not recently confirmed open"
+],
+[
+"Dobbins Accounting & Tax Services",
+-84.12581,
+35.89877,
+"not recently confirmed open"
+],
+[
+"Tennessee Medicare Advisors",
+-84.12604,
+35.8984,
+"not recently confirmed open"
+],
+[
+"Landstar Express America Inc",
+-84.12676,
+35.89817,
+"not recently confirmed open"
+],
+[
+"Explosive Specialists Inc",
+-84.12676,
+35.89817,
+"permanently closed"
+],
+[
+"Robert P. Phillips Builders",
+-84.12702,
+35.89843,
+"not recently confirmed open"
+],
+[
+"National Marine Distributors Association",
+-84.12702,
+35.89843,
+"not recently confirmed open"
+],
+[
+"Outdoor Power Equipment And Engine Service Association",
+-84.12702,
+35.89843,
+"not recently confirmed open"
+],
+[
+"Jones Family Counseling Center, PLLC",
+-84.12692,
+35.89857,
+"not recently confirmed open"
+],
+[
+"Mary Katherine Roberts, Np",
+-84.12662,
+35.89883,
+"not recently confirmed open"
+],
+[
+"The Fertility Center",
+-84.12667,
+35.8988,
+"not recently confirmed open"
+],
+[
+"Summit General Contractors",
+-84.12617,
+35.89862,
+"not recently confirmed open"
+],
+[
+"Mpi Construction",
+-84.12626,
+35.89876,
+"permanently closed"
+],
+[
+"Shannon Warden",
+-84.12653,
+35.89872,
+"not recently confirmed open"
+],
+[
+"J D Powers Financial Services",
+-84.12717,
+35.89845,
+"permanently closed"
+],
+[
+"Alternative Concepts",
+-84.12717,
+35.89845,
+"not recently confirmed open"
+],
+[
+"Shae Design Studio",
+-84.12845,
+35.89804,
+"not recently confirmed open"
+],
+[
+"Kim at Salon Haven",
+-84.12828,
+35.89802,
+"not recently confirmed open"
+],
+[
+"Kim at Salon Haven",
+-84.12842,
+35.89793,
+"not recently confirmed open"
+],
+[
+"NTY Clothing Exchange Knoxville",
+-84.12871,
+35.89808,
+"not recently confirmed open"
+],
+[
+"Willow Mae Boutique",
+-84.12856,
+35.89807,
+"not recently confirmed open"
+],
+[
+"Vip Selfie Studio",
+-84.12879,
+35.89816,
+"permanently closed"
+],
+[
+"Doctorslegal",
+-84.1276,
+35.89974,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Christopher Mahoney",
+-84.12776,
+35.90003,
+"not recently confirmed open"
+],
+[
+"Target Optical Knoxville, TN",
+-84.13026,
+35.89941,
+"not recently confirmed open"
+],
+[
+"All My Sons Moving & Storage",
+-84.13026,
+35.89852,
+"duplicate of 'All My Sons Moving & Storage' 1.9 km away"
+],
+[
+"Nutritional Wellness",
+-84.13753,
+35.90091,
+"not recently confirmed open"
+],
+[
+"Baskin-Robbins",
+-84.13745,
+35.90215,
+"not recently confirmed open"
+],
+[
+"Parts Pro Automotive Warehouse",
+-84.13827,
+35.90327,
+"not recently confirmed open"
+],
+[
+"Southeastern Communication",
+-84.14086,
+35.90224,
+"permanently closed"
+],
+[
+"ATM Target",
+-84.13995,
+35.90071,
+"not recently confirmed open"
+],
+[
+"Christopher King at Genesis of West Knoxville",
+-84.13889,
+35.90183,
+"duplicate of 'Christopher King at Genesis of West Knoxville' 6.2 km away"
+],
+[
+"Master Booe's Karate Kidz",
+-84.13846,
+35.90081,
+"duplicate of 'Master Booe's Karate Kidz' 5.4 km away"
+],
+[
+"Rosarito's Mexican Cantina",
+-84.1393,
+35.89972,
+"permanently closed"
+],
+[
+"ATM Weigels #103-2",
+-84.13928,
+35.89966,
+"not recently confirmed open"
+],
+[
+"Target Optical Knoxville, TN",
+-84.13939,
+35.90053,
+"duplicate of 'Target Optical Knoxville, TN' 0.8 km away"
+],
+[
+"Movement Mortgage - Tony Delmonico",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Makenzie Partida",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Roland Courtney",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - John C Winters",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Michael Hodges",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Justin Harvey",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Vicki Williams",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Preston Fenoglio",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - John Sanchez",
+-84.13982,
+35.90056,
+"not recently confirmed open"
+],
+[
+"Knoxville Dental Group",
+-84.13875,
+35.89907,
+"not recently confirmed open"
+],
+[
+"Barillaro Speed Emporium",
+-84.13579,
+35.89824,
+"not recently confirmed open"
+],
+[
+"Best Packaging Inc",
+-84.13674,
+35.90061,
+"not recently confirmed open"
+],
+[
+"Shutters & Blinds and Tint of Tennessee",
+-84.13493,
+35.89851,
+"not recently confirmed open"
+],
+[
+"G P Instruments",
+-84.135,
+35.89789,
+"permanently closed"
+],
+[
+"HMS Cleaning",
+-84.13497,
+35.8979,
+"not recently confirmed open"
+],
+[
+"Kinney Sharpening",
+-84.13448,
+35.89768,
+"not recently confirmed open"
+],
+[
+"Keystone Realty Services",
+-84.13471,
+35.8976,
+"not recently confirmed open"
+],
+[
+"The Citrine Salon",
+-84.13423,
+35.89652,
+"copy of 'The Citrine Salon' (4.8 km away, no street address)"
+],
+[
+"Flamenco dance academy Knoxville",
+-84.13428,
+35.8971,
+"duplicate of 'Flamenco dance academy Knoxville' 1.9 km away"
+],
+[
+"CoinFlip Bitcoin ATM, Rocky Top Markets",
+-84.13376,
+35.89673,
+"not recently confirmed open"
+],
+[
+"Eleanor + Hope Hair Lounge",
+-84.13382,
+35.89642,
+"not recently confirmed open"
+],
+[
+"KEST Salon",
+-84.13416,
+35.89625,
+"duplicate of 'KEST Salon' 4.5 km away"
+],
+[
+"Movement Mortgage - Lauren Smith",
+-84.13822,
+35.89717,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Rob Breckenridge",
+-84.13822,
+35.89717,
+"not recently confirmed open"
+],
+[
+"Movement Mortgage - Roland Courtney",
+-84.13822,
+35.89717,
+"duplicate of 'Movement Mortgage - Roland Courtney' 0.4 km away"
+],
+[
+"Movement Mortgage - Tony Delmonico",
+-84.13877,
+35.89692,
+"duplicate of 'Movement Mortgage - Tony Delmonico' 0.4 km away"
+],
+[
+"Roll-Em-Up Taquitos",
+-84.13907,
+35.89652,
+"permanently closed"
+],
+[
+"PayMore West Knoxville",
+-84.13919,
+35.89648,
+"not recently confirmed open"
+],
+[
+"Just Vision Optometry",
+-84.14085,
+35.89599,
+"not recently confirmed open"
+],
+[
+"Costco Pharmacy",
+-84.14116,
+35.8964,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.14095,
+35.8958,
+"not recently confirmed open"
+],
+[
+"The Egg & I Restaurants",
+-84.13922,
+35.89638,
+"permanently closed"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.13859,
+35.89554,
+"not recently confirmed open"
+],
+[
+"Honeybee Brewery",
+-84.1391,
+35.89467,
+"not recently confirmed open"
+],
+[
+"MAHIN BEAUTY STORE",
+-84.14125,
+35.89432,
+"not recently confirmed open"
+],
+[
+"Primerica Financial Services",
+-84.13643,
+35.89303,
+"not recently confirmed open"
+],
+[
+"Farragut",
+-84.13747,
+35.89373,
+"not recently confirmed open"
+],
+[
+"Community Change Foundation",
+-84.13368,
+35.89456,
+"permanently closed"
+],
+[
+"United States Postal Service (service Center)",
+-84.13198,
+35.89503,
+"not recently confirmed open"
+],
+[
+"DAS Acquisition Company, LLC - Dean Marshall",
+-84.13233,
+35.89459,
+"not recently confirmed open"
+],
+[
+"Zarb Homes",
+-84.13211,
+35.89542,
+"permanently closed"
+],
+[
+"Petro's Chili & Chips",
+-84.13339,
+35.89629,
+"old name, current name from OpenStreetMap"
+],
+[
+"Car-Mart",
+-84.1313,
+35.89696,
+"not recently confirmed open"
+],
+[
+"Pleasant Hill Nursery",
+-84.13103,
+35.89718,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.13119,
+35.89743,
+"not recently confirmed open"
+],
+[
+"Cedar Valley Tack & Farm",
+-84.12967,
+35.89522,
+"not recently confirmed open"
+],
+[
+"Weatherstone",
+-84.11776,
+35.88978,
+"not recently confirmed open"
+],
+[
+"Aqua Pure Water System",
+-84.11318,
+35.88873,
+"not recently confirmed open"
+],
+[
+"Bama Point, Farragut, Tn",
+-84.12477,
+35.87222,
+"not recently confirmed open"
+],
+[
+"greatday2dye",
+-84.12279,
+35.87658,
+"not recently confirmed open"
+],
+[
+"Metropolis",
+-84.1385,
+35.87199,
+"not recently confirmed open"
+],
+[
+"Century Flooring Inc",
+-84.13432,
+35.87262,
+"not recently confirmed open"
+],
+[
+"Sun Life Marinas Concord",
+-84.12565,
+35.86799,
+"not recently confirmed open"
+],
+[
+"Riverside Tavern",
+-84.13158,
+35.86974,
+"not recently confirmed open"
+],
+[
+"Summit Medical Group At Northshore",
+-84.1205,
+35.8613,
+"not recently confirmed open"
+],
+[
+"Marketplace Simulations",
+-84.11616,
+35.86081,
+"not recently confirmed open"
+],
+[
+"Garage Door Knoxville",
+-84.10098,
+35.86064,
+"not recently confirmed open"
+],
+[
+"5 Star Carpet Cleaning Service",
+-84.10125,
+35.8605,
+"not recently confirmed open"
+],
+[
+"5 Star Carpet Cleaning Knoxville",
+-84.10125,
+35.8605,
+"not recently confirmed open"
+],
+[
+"Amramp",
+-84.09324,
+35.85969,
+"not recently confirmed open"
+],
+[
+"Jill Salyards, DO",
+-84.10139,
+35.87226,
+"duplicate of 'Jill Salyards, DO' 3.5 km away"
+],
+[
+"Rocky Top Academy - West Town",
+-84.10175,
+35.87165,
+"duplicate of 'Rocky Top Academy - West Town' 4.0 km away"
+],
+[
+"Medispa At Choto",
+-84.10175,
+35.87165,
+"duplicate of 'Medispa At Choto' 7.5 km away"
+],
+[
+"Village at Westland Cove",
+-84.09444,
+35.87884,
+"not recently confirmed open"
+],
+[
+"Brown And Roberto Pllc",
+-84.0951,
+35.875,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.09545,
+35.87512,
+"not recently confirmed open"
+],
+[
+"Little Caesars Pizza",
+-84.09557,
+35.87464,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #52-2",
+-84.09612,
+35.8743,
+"not recently confirmed open"
+],
+[
+"Children's Hospital Urgent Care - West",
+-84.09806,
+35.87509,
+"not recently confirmed open"
+],
+[
+"East Tennessee Children's Hospital Rehabilitation Services - West Knox",
+-84.09819,
+35.87499,
+"not recently confirmed open"
+],
+[
+"ETCH Pediatric Physiatry",
+-84.09832,
+35.87477,
+"not recently confirmed open"
+],
+[
+"Xterior Prowash Services",
+-84.08683,
+35.87764,
+"not recently confirmed open"
+],
+[
+"Goodwill",
+-84.08444,
+35.87688,
+"not recently confirmed open"
+],
+[
+"EZ Heating & Cooling, LLC",
+-84.08661,
+35.86957,
+"not recently confirmed open"
+],
+[
+"NAPA Auto Parts",
+-84.09072,
+35.86814,
+"not recently confirmed open"
+],
+[
+"CVS Beauty",
+-84.07899,
+35.86241,
+"not recently confirmed open"
+],
+[
+"ATM Target",
+-84.07961,
+35.86237,
+"not recently confirmed open"
+],
+[
+"Pitts Lake, Llc",
+-84.07482,
+35.86239,
+"not recently confirmed open"
+],
+[
+"The White Stone Group Inc.",
+-84.07482,
+35.86239,
+"not recently confirmed open"
+],
+[
+"Kouser Hina Md",
+-84.07482,
+35.86239,
+"permanently closed"
+],
+[
+"WSP USA",
+-84.07481,
+35.86234,
+"not recently confirmed open"
+],
+[
+"Presto! ATM",
+-84.07639,
+35.86055,
+"not recently confirmed open"
+],
+[
+"Dr. Tavis Sisson",
+-84.07669,
+35.85986,
+"permanently closed"
+],
+[
+"JAK Consulting Services",
+-84.07636,
+35.85921,
+"not recently confirmed open"
+],
+[
+"Uncle Maddio's Pizza Joint",
+-84.07598,
+35.85921,
+"not recently confirmed open"
+],
+[
+"Blue Earth Resources",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Integrity Insource Group",
+-84.07622,
+35.85931,
+"permanently closed"
+],
+[
+"Healing Arts Garden",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Hrt Associates Llc",
+-84.07622,
+35.85931,
+"permanently closed"
+],
+[
+"Downrange Outfitter",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Certified Training Solutions",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Vision Financial Consulting",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Ai Inspection",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"National Low T Clinic",
+-84.07622,
+35.85931,
+"not recently confirmed open"
+],
+[
+"Froyoz",
+-84.07616,
+35.8593,
+"not recently confirmed open"
+],
+[
+"First Tennessee Bank",
+-84.07524,
+35.85879,
+"not recently confirmed open"
+],
+[
+"7, Llc - Mortgage | Title | Insurance",
+-84.07667,
+35.85809,
+"not recently confirmed open"
+],
+[
+"Temple Human Performance",
+-84.07955,
+35.85711,
+"not recently confirmed open"
+],
+[
+"Trey Alley - Realtor, Auctioneer",
+-84.07947,
+35.85709,
+"not recently confirmed open"
+],
+[
+"Blue Media Boutique",
+-84.07947,
+35.85709,
+"permanently closed"
+],
+[
+"Bodysmith",
+-84.07947,
+35.8571,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Kevin P Denning",
+-84.0794,
+35.85717,
+"not recently confirmed open"
+],
+[
+"Admiral Farragut Disc Golf",
+-84.0875,
+35.85556,
+"not recently confirmed open"
+],
+[
+"Service Street Tire & Auto Repair",
+-84.09678,
+35.85355,
+"not recently confirmed open"
+],
+[
+"Edible Arrangements",
+-84.10095,
+35.85601,
+"copy of 'Edible Arrangements' (6.4 km away, no street address)"
+],
+[
+"Girl on the Roof",
+-84.10474,
+35.853,
+"not recently confirmed open"
+],
+[
+"Service Street - Northshore",
+-84.09676,
+35.85319,
+"not recently confirmed open"
+],
+[
+"Lowes Ferry Loa",
+-84.08806,
+35.84612,
+"not recently confirmed open"
+],
+[
+"Lowes Ferry Subdivision",
+-84.07829,
+35.84025,
+"not recently confirmed open"
+],
+[
+"Osprey Point",
+-84.09739,
+35.83029,
+"not recently confirmed open"
+],
+[
+"Randy Kitts Construction",
+-84.11047,
+35.81478,
+"not recently confirmed open"
+],
+[
+"Blinds & More E. TN",
+-84.10862,
+35.85657,
+"not recently confirmed open"
+],
+[
+"Spray-Net Knoxville",
+-84.11637,
+35.85613,
+"not recently confirmed open"
+],
+[
+"Choto Family Dentistry",
+-84.1186,
+35.85788,
+"duplicate of 'Choto Family Dentistry' 5.3 km away"
+],
+[
+"Law Office of Lisa Collins Werner",
+-84.11998,
+35.85861,
+"not recently confirmed open"
+],
+[
+"CBFO Softball Field",
+-84.15398,
+35.8489,
+"not recently confirmed open"
+],
+[
+"Lakeside Stables",
+-84.1626,
+35.83897,
+"not recently confirmed open"
+],
+[
+"Advanced Massage & Bodywork",
+-84.16388,
+35.84042,
+"not recently confirmed open"
+],
+[
+"Janna Meredith ABR, e-PRO, Crye-Leike, Realtors",
+-84.17347,
+35.84852,
+"not recently confirmed open"
+],
+[
+"Project Worx",
+-84.18268,
+35.82586,
+"not recently confirmed open"
+],
+[
+"Copperstone Group Clubhouse",
+-84.18455,
+35.83249,
+"not recently confirmed open"
+],
+[
+"Steadman Creative",
+-84.18781,
+35.83472,
+"not recently confirmed open"
+],
+[
+"Westside Nurseries",
+-84.19239,
+35.81983,
+"duplicate of 'Westside Nurseries' 0.3 km away"
+],
+[
+"Silver Oak",
+-84.18396,
+35.82232,
+"not recently confirmed open"
+],
+[
+"Concord United Methodist Preschool",
+-84.17395,
+35.81582,
+"not recently confirmed open"
+],
+[
+"Byrds Eye View Productions",
+-84.17149,
+35.82378,
+"not recently confirmed open"
+],
+[
+"Weigel's",
+-84.16624,
+35.83043,
+"not recently confirmed open"
+],
+[
+"Good Neighbor Pharmacy",
+-84.16599,
+35.82995,
+"not recently confirmed open"
+],
+[
+"RiverView Family Farm Market",
+-84.14953,
+35.82986,
+"not recently confirmed open"
+],
+[
+"Riverview Decks",
+-84.1499,
+35.81748,
+"not recently confirmed open"
+],
+[
+"Freedom Boat Club Knoxville",
+-84.14698,
+35.80686,
+"not recently confirmed open"
+],
+[
+"Carefree Boat Club of Knoxville",
+-84.14426,
+35.80507,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot - Bitcoin ATM",
+-84.19722,
+35.79365,
+"not recently confirmed open"
+],
+[
+"Highland Lodge",
+-84.18322,
+35.79567,
+"not recently confirmed open"
+],
+[
+"Knox Arms",
+-84.15677,
+35.79146,
+"duplicate of 'Knox Arms' 0.4 km away"
+],
+[
+"Tennessee Marble Company",
+-84.11456,
+35.77137,
+"not recently confirmed open"
+],
+[
+"Spectrum Louisville",
+-84.07767,
+35.80877,
+"not recently confirmed open"
+],
+[
+"Sixteen Peaks Cattle Company",
+-84.07829,
+35.78498,
+"duplicate of 'Sixteen Peaks Cattle Company' 0.4 km away"
+],
+[
+"Ian's Market #2",
+-84.10212,
+35.78959,
+"not recently confirmed open"
+],
+[
+"BIG ALS MARKET",
+-84.10211,
+35.78938,
+"not recently confirmed open"
+],
+[
+"865-customz",
+-84.08873,
+35.77361,
 "not recently confirmed open"
 ],
 [
@@ -11845,6 +20641,12 @@
 "not recently confirmed open"
 ],
 [
+"Harper Auto Wash",
+-83.95038,
+35.84632,
+"copy of 'Harper Auto Wash' (16.3 km away, no street address)"
+],
+[
 "U-Haul Moving & Storage of Alcoa Hwy",
 -83.97071,
 35.83849,
@@ -12223,9 +21025,21 @@
 "duplicate of 'Native Construction' 7.2 km away"
 ],
 [
-"Mini Storage Depot",
--84.06836,
-35.8593,
+"Cedar Valley Storage",
+-84.07082,
+35.81558,
+"not recently confirmed open"
+],
+[
+"Chevy square repair shop",
+-84.07223,
+35.81481,
+"not recently confirmed open"
+],
+[
+"Sherwin-Williams Paint Store",
+-84.07239,
+35.85786,
 "not recently confirmed open"
 ],
 [
@@ -12256,6 +21070,12 @@
 "Western Union",
 -84.06893,
 35.86026,
+"not recently confirmed open"
+],
+[
+"Truist - ATM",
+-84.07146,
+35.86029,
 "not recently confirmed open"
 ],
 [
@@ -12293,12 +21113,6 @@
 -84.06717,
 35.86167,
 "old name, current name from OpenStreetMap"
-],
-[
-"US Cleaners",
--84.06695,
-35.86182,
-"copy of 'US Cleaners' (7.3 km away, no street address)"
 ],
 [
 "CMG Home Loans",
@@ -12739,6 +21553,60 @@
 "not recently confirmed open"
 ],
 [
+"Wesley Shotwell",
+-84.07212,
+35.89506,
+"not recently confirmed open"
+],
+[
+"Christopher S Finley",
+-84.07175,
+35.89444,
+"not recently confirmed open"
+],
+[
+"The Production Hive, Llc",
+-84.07148,
+35.89451,
+"permanently closed"
+],
+[
+"Proforce Equipment Inc",
+-84.07215,
+35.89509,
+"not recently confirmed open"
+],
+[
+"Investors Management Services Inc",
+-84.07197,
+35.89523,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Mike Nelson",
+-84.07204,
+35.89511,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Keith White",
+-84.07204,
+35.89511,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Zachary L Parkison",
+-84.07204,
+35.89511,
+"not recently confirmed open"
+],
+[
+"Scenic View Realty",
+-84.07194,
+35.89709,
+"not recently confirmed open"
+],
+[
 "Federal and Forensic Testing Center",
 -84.0679,
 35.89705,
@@ -12781,6 +21649,108 @@
 "not recently confirmed open"
 ],
 [
+"Rocky Top Pet Services",
+-84.07108,
+35.89793,
+"not recently confirmed open"
+],
+[
+"Marissa French",
+-84.07398,
+35.90199,
+"not recently confirmed open"
+],
+[
+"Salon de eventos ebenezer",
+-84.07197,
+35.90105,
+"not recently confirmed open"
+],
+[
+"Mandala Recovery Services Mandala House",
+-84.07185,
+35.90096,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot | Bitcoin ATM",
+-84.07212,
+35.90423,
+"not recently confirmed open"
+],
+[
+"Weigel's #34",
+-84.07213,
+35.90438,
+"old name, current name from OpenStreetMap"
+],
+[
+"Care Petroleum Inc",
+-84.07204,
+35.9043,
+"not recently confirmed open"
+],
+[
+"Asymmetry Fund Management, LP",
+-84.07263,
+35.90439,
+"not recently confirmed open"
+],
+[
+"Brittany Forrester \u2014 Benchmark Home Loans",
+-84.0741,
+35.90618,
+"not recently confirmed open"
+],
+[
+"Benchmark Home Loans- Brittany Forrester",
+-84.07378,
+35.90622,
+"not recently confirmed open"
+],
+[
+"Tennessee Mediation School",
+-84.07337,
+35.90599,
+"permanently closed"
+],
+[
+"Stiles Jim Cpa",
+-84.07337,
+35.90599,
+"not recently confirmed open"
+],
+[
+"Metlife",
+-84.07337,
+35.90599,
+"not recently confirmed open"
+],
+[
+"Day Wealth Management Inc",
+-84.07338,
+35.9059,
+"not recently confirmed open"
+],
+[
+"Day And Company A Professional Accountancy Corporation",
+-84.07338,
+35.9059,
+"not recently confirmed open"
+],
+[
+"Metro Management",
+-84.07314,
+35.90562,
+"permanently closed"
+],
+[
+"Marsh Professional Group",
+-84.07309,
+35.90555,
+"permanently closed"
+],
+[
 "Westland Court",
 -84.03638,
 35.90772,
@@ -12820,7 +21790,7 @@
 "HukariAscendent, Inc.",
 -84.0333,
 35.92228,
-"not recently confirmed open"
+"duplicate of 'HukariAscendent, Inc.' 8.2 km away"
 ],
 [
 "Truist - ATM",
@@ -13747,6 +22717,18 @@
 "not recently confirmed open"
 ],
 [
+"Service King Collision Repair of Knoxville",
+-84.07397,
+35.91654,
+"not recently confirmed open"
+],
+[
+"Public Storage - Knoxville",
+-84.07346,
+35.91724,
+"not recently confirmed open"
+],
+[
 "Resonance Systems",
 -84.06984,
 35.91961,
@@ -13762,6 +22744,48 @@
 "Donnie Dean Dds Dr",
 -84.06984,
 35.91961,
+"permanently closed"
+],
+[
+"Stephen Strouss Taekwondo",
+-84.07256,
+35.91955,
+"not recently confirmed open"
+],
+[
+"Cyber Ce",
+-84.07396,
+35.9203,
+"not recently confirmed open"
+],
+[
+"Bloom Into Parenting",
+-84.07396,
+35.9203,
+"not recently confirmed open"
+],
+[
+"Emotional Healing Institute",
+-84.07396,
+35.9203,
+"not recently confirmed open"
+],
+[
+"Senior Insurance Specialty Group",
+-84.07396,
+35.9203,
+"not recently confirmed open"
+],
+[
+"Transcend Health Care",
+-84.07347,
+35.92064,
+"permanently closed"
+],
+[
+"As The World Tours",
+-84.07386,
+35.92111,
 "permanently closed"
 ],
 [
@@ -13861,9 +22885,21 @@
 "not recently confirmed open"
 ],
 [
+"Bridgewater Church",
+-84.07125,
+35.92334,
+"not recently confirmed open"
+],
+[
 "Woodlands West Apartments",
 -84.0685,
 35.92634,
+"not recently confirmed open"
+],
+[
+"Taco Bell",
+-84.07137,
+35.92847,
 "not recently confirmed open"
 ],
 [
@@ -14011,9 +23047,27 @@
 "not recently confirmed open"
 ],
 [
+"Crestwood Hills Rec Center",
+-84.07375,
+35.93749,
+"not recently confirmed open"
+],
+[
 "Mark's Cabinets and Remodeling LLC",
 -84.06591,
 35.94179,
+"not recently confirmed open"
+],
+[
+"Digitalmint Bitcoin Atm",
+-84.07185,
+35.94464,
+"permanently closed"
+],
+[
+"Bitcoin Depot - Bitcoin ATM",
+-84.07186,
+35.94459,
 "not recently confirmed open"
 ],
 [
@@ -14455,6 +23509,12 @@
 "permanently closed"
 ],
 [
+"Dragonfly Relics",
+-84.02716,
+35.93006,
+"old name, current name from OpenStreetMap"
+],
+[
 "Diverse Concepts",
 -84.02571,
 35.93074,
@@ -14584,7 +23644,7 @@
 "Resource MFG - Knoxville, TN",
 -84.01083,
 35.92616,
-"not recently confirmed open"
+"duplicate of 'Resource MFG - Knoxville, TN' 6.9 km away"
 ],
 [
 "Galyon Timber And Glulam, Inc.",
@@ -14896,7 +23956,7 @@
 "Erica Tipton - Century 21 Legacy",
 -83.99962,
 35.92983,
-"not recently confirmed open"
+"duplicate of 'Erica Tipton - Century 21 Legacy' 14.7 km away"
 ],
 [
 "Crescent Bend Development",
@@ -15545,6 +24605,12 @@
 -84.01339,
 35.93406,
 "not recently confirmed open"
+],
+[
+"Melissa Moree, Realtor",
+-84.01396,
+35.93393,
+"duplicate of 'Melissa Moree, Realtor' 7.3 km away"
 ],
 [
 "Basis Health Group",
@@ -16471,6 +25537,12 @@
 "not recently confirmed open"
 ],
 [
+"Western Union",
+-83.98015,
+35.94084,
+"old name, current name from OpenStreetMap"
+],
+[
 "Regions Mortgage",
 -83.98018,
 35.94058,
@@ -16865,6 +25937,12 @@
 -84.01097,
 35.92548,
 "not recently confirmed open"
+],
+[
+"Paramount Wellness, LLC",
+-84.01182,
+35.92562,
+"duplicate of 'Paramount Wellness, LLC' 10.8 km away"
 ],
 [
 "Cityview Publishing, Inc.",
@@ -17297,6 +26375,12 @@
 -83.94533,
 35.93994,
 "permanently closed"
+],
+[
+"Hanna Cancer Associates",
+-83.94584,
+35.93978,
+"copy of 'Hanna Cancer Associates' (20.2 km away, no street address)"
 ],
 [
 "Sarah J Campbell",
@@ -19495,6 +28579,516 @@
 "not recently confirmed open"
 ],
 [
+"Rogers Group",
+-84.19908,
+36.01451,
+"not recently confirmed open"
+],
+[
+"Fairview Technology Center",
+-84.18958,
+35.96852,
+"not recently confirmed open"
+],
+[
+"Service Street Tire & Auto Repair",
+-84.18536,
+35.98375,
+"not recently confirmed open"
+],
+[
+"DG Market",
+-84.1848,
+35.9832,
+"not recently confirmed open"
+],
+[
+"First Choice Automotive Solway",
+-84.18531,
+35.98383,
+"old name, current name from OpenStreetMap"
+],
+[
+"RockItCoin Bitcoin ATM",
+-84.18446,
+35.98419,
+"not recently confirmed open"
+],
+[
+"Oakridge Hwy.",
+-84.18444,
+35.9842,
+"not recently confirmed open"
+],
+[
+"Greenbrook Pool",
+-84.18369,
+35.96771,
+"not recently confirmed open"
+],
+[
+"Fellowship West",
+-84.18173,
+35.97809,
+"old name, current name from OpenStreetMap"
+],
+[
+"Chandler Landscaping Llc",
+-84.18024,
+35.98076,
+"not recently confirmed open"
+],
+[
+"Bitstop Bitcoin ATM",
+-84.18221,
+35.98028,
+"not recently confirmed open"
+],
+[
+"First Horizon Bank ATM",
+-84.18203,
+35.98045,
+"not recently confirmed open"
+],
+[
+"KENJO MARKET 21",
+-84.18187,
+35.9803,
+"not recently confirmed open"
+],
+[
+"Dagg International",
+-84.17038,
+35.96642,
+"permanently closed"
+],
+[
+"Banyan Global Technologies Llc",
+-84.17119,
+35.96685,
+"not recently confirmed open"
+],
+[
+"SERVPRO of Northwest Knoxville",
+-84.17197,
+35.96643,
+"not recently confirmed open"
+],
+[
+"Sec Radcon Alliance Llc",
+-84.17082,
+35.96014,
+"permanently closed"
+],
+[
+"North Wind Group",
+-84.17082,
+35.96014,
+"not recently confirmed open"
+],
+[
+"Bellevue University",
+-84.1688,
+35.94833,
+"not recently confirmed open"
+],
+[
+"Pellissippi State Foundation, Alumni & Friends",
+-84.16727,
+35.9485,
+"duplicate of 'Pellissippi State Foundation, Alumni & Friends' 0.5 km away"
+],
+[
+"The Collective Trading Co., LLC.",
+-84.16648,
+35.94807,
+"duplicate of 'The Collective Trading Co., LLC.' 9.9 km away"
+],
+[
+"Hardin Valley Soccer Complex",
+-84.15909,
+35.95019,
+"not recently confirmed open"
+],
+[
+"Sean Wilson",
+-84.15721,
+35.95004,
+"not recently confirmed open"
+],
+[
+"Vetcelerator",
+-84.15542,
+35.95086,
+"not recently confirmed open"
+],
+[
+"ATM Weigels #71-2",
+-84.15488,
+35.95151,
+"not recently confirmed open"
+],
+[
+"Noble Mint, LLC",
+-84.1548,
+35.95117,
+"not recently confirmed open"
+],
+[
+"U.S. Bank",
+-84.15433,
+35.95056,
+"permanently closed"
+],
+[
+"PIRTEK",
+-84.15576,
+35.95132,
+"duplicate of 'PIRTEK' 5.7 km away"
+],
+[
+"J&b Metallurgy, Inc.",
+-84.15564,
+35.95123,
+"permanently closed"
+],
+[
+"Maxwell Reed And Ryne",
+-84.15564,
+35.95123,
+"not recently confirmed open"
+],
+[
+"Team Britton",
+-84.15564,
+35.95123,
+"permanently closed"
+],
+[
+"Beacon Sleep Services Pllc",
+-84.15564,
+35.95123,
+"not recently confirmed open"
+],
+[
+"Green River Llc",
+-84.15564,
+35.95123,
+"not recently confirmed open"
+],
+[
+"Knox Discount Goods Llc",
+-84.15564,
+35.95123,
+"permanently closed"
+],
+[
+"Next Level Concepts",
+-84.15564,
+35.95123,
+"not recently confirmed open"
+],
+[
+"Summit Medical Group Hardin",
+-84.15674,
+35.95072,
+"old name, current name from OpenStreetMap"
+],
+[
+"Don Gallo Mexican Grill",
+-84.15689,
+35.95112,
+"old name, current name from OpenStreetMap"
+],
+[
+"SafeShine Car Wash Hardin Valley",
+-84.15206,
+35.95287,
+"not recently confirmed open"
+],
+[
+"E C Corporation",
+-84.15127,
+35.95348,
+"permanently closed"
+],
+[
+"Salsarita\u2019s Fresh Cantina",
+-84.15282,
+35.95254,
+"copy of 'Salsarita's Fresh Cantina' (54.1 km away, no street address)"
+],
+[
+"First Tennessee Bank",
+-84.15336,
+35.95149,
+"not recently confirmed open"
+],
+[
+"Your CBD Store (Knoxville, TN)",
+-84.15388,
+35.95129,
+"not recently confirmed open"
+],
+[
+"Click Funeral Home and Cremations",
+-84.14669,
+35.95486,
+"not recently confirmed open"
+],
+[
+"Hardin Valley Free Will Baptist Church",
+-84.14675,
+35.95476,
+"old name, current name from OpenStreetMap"
+],
+[
+"Comfort Keepers Home Care",
+-84.15024,
+35.96175,
+"not recently confirmed open"
+],
+[
+"Beach Bums Shaved Ice",
+-84.15079,
+35.97706,
+"not recently confirmed open"
+],
+[
+"Mmdi Knoxville",
+-84.15633,
+35.98098,
+"not recently confirmed open"
+],
+[
+"A-1 Finchum Heating & Cooling",
+-84.14456,
+35.98703,
+"duplicate of 'A-1 Finchum Heating & Cooling' 10.9 km away"
+],
+[
+"Bull Run Bridge",
+-84.16246,
+36.01797,
+"not recently confirmed open"
+],
+[
+"Bull Run Bridge",
+-84.16429,
+36.01964,
+"duplicate of 'Bull Run Bridge' 0.2 km away"
+],
+[
+"BIR Luxury Landing ",
+-84.16774,
+36.01968,
+"duplicate of 'BIR Luxury Landing ' 0.6 km away"
+],
+[
+"Ridge Safety Sales Inc",
+-84.17611,
+36.01273,
+"not recently confirmed open"
+],
+[
+"Berthold Detection Systems",
+-84.17387,
+36.01347,
+"permanently closed"
+],
+[
+"Hanger Orthopedic Group",
+-84.17369,
+36.01365,
+"not recently confirmed open"
+],
+[
+"East Tennessee Machine",
+-84.18876,
+35.98895,
+"permanently closed"
+],
+[
+"Solway Food Mart",
+-84.18853,
+35.98812,
+"not recently confirmed open"
+],
+[
+"Appalachia Outdoor Center",
+-84.19349,
+36.03287,
+"not recently confirmed open"
+],
+[
+"Appalachia Outdoor Center",
+-84.19332,
+36.03299,
+"not recently confirmed open"
+],
+[
+"Centennial Village Apartments",
+-84.19358,
+36.05338,
+"not recently confirmed open"
+],
+[
+"J&M Automotive",
+-84.14482,
+36.03044,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.15788,
+36.05611,
+"not recently confirmed open"
+],
+[
+"Kenneth Harbin Builders Inc.",
+-84.16753,
+36.05007,
+"not recently confirmed open"
+],
+[
+"Scream Ink Tattoo & Body Piercing",
+-84.16509,
+36.07674,
+"not recently confirmed open"
+],
+[
+"Brown's Upholstery",
+-84.16531,
+36.07649,
+"permanently closed"
+],
+[
+"CoinFlip Bitcoin ATM - Rocky Top Markets #938 (Clinton)",
+-84.16628,
+36.07491,
+"not recently confirmed open"
+],
+[
+"ROCKY TOP MARKETS #938",
+-84.16602,
+36.07482,
+"not recently confirmed open"
+],
+[
+"Southern Homes Realty",
+-84.16573,
+36.07467,
+"duplicate of 'Southern Homes Realty' 3.2 km away"
+],
+[
+"Bear Claw Deer Processing",
+-84.1479,
+36.07277,
+"not recently confirmed open"
+],
+[
+"Retro Hair Studio",
+-84.14967,
+36.08786,
+"not recently confirmed open"
+],
+[
+"ATM UNITED COMMUNITY BANK 06",
+-84.15059,
+36.08791,
+"not recently confirmed open"
+],
+[
+"Forrester, Burrell & Varsalona",
+-84.15013,
+36.08815,
+"not recently confirmed open"
+],
+[
+"Forrester and Varsalona",
+-84.14924,
+36.08886,
+"not recently confirmed open"
+],
+[
+"Bryant & Mauri Home Solutions",
+-84.14528,
+36.09172,
+"duplicate of 'Bryant & Mauri Home Solutions' 1.5 km away"
+],
+[
+"Ain't Worth a Dime",
+-84.14603,
+36.09837,
+"old name, current name from OpenStreetMap"
+],
+[
+"NAPA Auto Parts",
+-84.16462,
+36.09957,
+"not recently confirmed open"
+],
+[
+"S. Brooke Lucas, DO",
+-84.1718,
+36.08881,
+"not recently confirmed open"
+],
+[
+"Keenum, Amy J. DO",
+-84.1718,
+36.08881,
+"not recently confirmed open"
+],
+[
+"Kiddie Korner Daycare",
+-84.1847,
+36.07019,
+"not recently confirmed open"
+],
+[
+"The Creative Wedding Shop",
+-84.18954,
+36.0876,
+"not recently confirmed open"
+],
+[
+"Black Oak Mobile Home and RV Park",
+-84.19843,
+36.08582,
+"not recently confirmed open"
+],
+[
+"Pop Hollow County Store",
+-84.15002,
+36.11384,
+"not recently confirmed open"
+],
+[
+"Formall Inc",
+-84.1552,
+36.13859,
+"not recently confirmed open"
+],
+[
+"The Sweet Shop",
+-84.15927,
+36.18807,
+"not recently confirmed open"
+],
+[
+"Unlimited Fluid Power",
+-84.14544,
+36.19393,
+"not recently confirmed open"
+],
+[
+"Old Lake City Highway",
+-84.15512,
+36.19709,
+"not recently confirmed open"
+],
+[
 "Norton Garage",
 -83.96318,
 36.17002,
@@ -19651,6 +29245,738 @@
 "not recently confirmed open"
 ],
 [
+"Sweet Cafe",
+-84.0709,
+36.1965,
+"not recently confirmed open"
+],
+[
+"ATM (Regions Bank)",
+-84.07191,
+36.19593,
+"not recently confirmed open"
+],
+[
+"Underwood Paving",
+-84.14441,
+36.19661,
+"not recently confirmed open"
+],
+[
+"Rocky Top Golf Carts",
+-84.14397,
+36.19217,
+"not recently confirmed open"
+],
+[
+"Guilding Star Baptist",
+-84.12412,
+36.18012,
+"duplicate of 'Guilding Star Baptist' 0.9 km away"
+],
+[
+"Great Smokey Mountains",
+-84.10874,
+36.19276,
+"named after the region, not a place"
+],
+[
+"Open Road Auto",
+-84.09709,
+36.17224,
+"not recently confirmed open"
+],
+[
+"Anderson County High School Baseball Field",
+-84.09641,
+36.16321,
+"not recently confirmed open"
+],
+[
+"ATM Walgreens",
+-84.09537,
+36.15694,
+"not recently confirmed open"
+],
+[
+"Victory Only",
+-84.09813,
+36.15229,
+"not recently confirmed open"
+],
+[
+"Mary's Pointe by D.R. Horton",
+-84.09698,
+36.1484,
+"not recently confirmed open"
+],
+[
+"Confidence Construction",
+-84.1045,
+36.13933,
+"not recently confirmed open"
+],
+[
+"Bullock Heating and Cooling",
+-84.13617,
+36.13058,
+"not recently confirmed open"
+],
+[
+"Swan Financial Services",
+-84.14355,
+36.13632,
+"not recently confirmed open"
+],
+[
+"Weld It Shop",
+-84.14245,
+36.11124,
+"not recently confirmed open"
+],
+[
+"HealthMarkets Insurance - Linda Varnadore",
+-84.13213,
+36.10593,
+"not recently confirmed open"
+],
+[
+"Unique Jewelry & Gifts Llc",
+-84.13263,
+36.10314,
+"permanently closed"
+],
+[
+"Education Foundation",
+-84.13369,
+36.10282,
+"not recently confirmed open"
+],
+[
+"Clinton City Schools Central Office",
+-84.1337,
+36.1027,
+"not recently confirmed open"
+],
+[
+"Gary A Disney Cpa / Disney Office Supply / Clinton Office Su",
+-84.13385,
+36.102,
+"permanently closed"
+],
+[
+"Masters Title Inc",
+-84.1339,
+36.1009,
+"not recently confirmed open"
+],
+[
+"The Real Estate Firm",
+-84.13347,
+36.10093,
+"not recently confirmed open"
+],
+[
+"Anderson County Community Action - Food Distribution Center",
+-84.13283,
+36.10073,
+"not recently confirmed open"
+],
+[
+"Collins Artworks",
+-84.13295,
+36.10139,
+"not recently confirmed open"
+],
+[
+"REGIONS #5295",
+-84.13244,
+36.10219,
+"not recently confirmed open"
+],
+[
+"Bruce D. Fox, Attorney At Law",
+-84.1326,
+36.10284,
+"not recently confirmed open"
+],
+[
+"Pearl City Creamery",
+-84.132,
+36.10301,
+"old name, current name from OpenStreetMap"
+],
+[
+"Clinch River Title",
+-84.13154,
+36.10087,
+"not recently confirmed open"
+],
+[
+"Bertie Bakes",
+-84.13142,
+36.10295,
+"permanently closed"
+],
+[
+"Gondolier Restaurant",
+-84.13184,
+36.1033,
+"not recently confirmed open"
+],
+[
+"Waffle House",
+-84.13186,
+36.10341,
+"not recently confirmed open"
+],
+[
+"Jd's Realty & Auction",
+-84.1317,
+36.10344,
+"not recently confirmed open"
+],
+[
+"The Little Boutique",
+-84.13138,
+36.10359,
+"old name, current name from OpenStreetMap"
+],
+[
+"McGuire's Home Market On Market",
+-84.13137,
+36.10358,
+"not recently confirmed open"
+],
+[
+"\u1d00\u029f\u1d1b\u1d07\u0280\u1d07\u1d05 \u0299\u1d07\u1d00\u1d1c\u1d1b\u028f \u029f\u029f\u1d04",
+-84.13045,
+36.1046,
+"named after the region, not a place"
+],
+[
+"Market Street Ministries",
+-84.13041,
+36.1041,
+"not recently confirmed open"
+],
+[
+"Elizabeth Claire's - Upstaires",
+-84.1306,
+36.10384,
+"not recently confirmed open"
+],
+[
+"RLF Anitques",
+-84.13071,
+36.10345,
+"not recently confirmed open"
+],
+[
+"Norfolk Southern",
+-84.13014,
+36.10402,
+"not recently confirmed open"
+],
+[
+"Michael J Schaffer",
+-84.12941,
+36.10451,
+"not recently confirmed open"
+],
+[
+"Lerissas",
+-84.12922,
+36.10403,
+"not recently confirmed open"
+],
+[
+"Burger King",
+-84.13007,
+36.10233,
+"not recently confirmed open"
+],
+[
+"Staffing Solutions",
+-84.12646,
+36.10943,
+"permanently closed"
+],
+[
+"Exxon",
+-84.13112,
+36.10648,
+"not recently confirmed open"
+],
+[
+"Smartserv",
+-84.13127,
+36.11754,
+"old name, current name from OpenStreetMap"
+],
+[
+"Metro Bonding Company",
+-84.12946,
+36.11859,
+"not recently confirmed open"
+],
+[
+"J.c.m. Enterprises, Inc.",
+-84.12428,
+36.11097,
+"permanently closed"
+],
+[
+"Charles G Seivers Blvd",
+-84.12449,
+36.11054,
+"not recently confirmed open"
+],
+[
+"Liberty Tax Service",
+-84.124,
+36.11111,
+"not recently confirmed open"
+],
+[
+"Frank's RV Park",
+-84.12402,
+36.11132,
+"not recently confirmed open"
+],
+[
+"Resharp",
+-84.12336,
+36.11105,
+"not recently confirmed open"
+],
+[
+"Club345 at Antioch Clinton",
+-84.12383,
+36.11265,
+"not recently confirmed open"
+],
+[
+"Sit Bark and Relax",
+-84.12542,
+36.1136,
+"not recently confirmed open"
+],
+[
+"Remotec",
+-84.1199,
+36.11754,
+"not recently confirmed open"
+],
+[
+"R & Co Salon",
+-84.12083,
+36.11283,
+"not recently confirmed open"
+],
+[
+"BenchMark Physical Therapy",
+-84.12107,
+36.11429,
+"not recently confirmed open"
+],
+[
+"Cooper Gary Insurance",
+-84.12452,
+36.11003,
+"not recently confirmed open"
+],
+[
+"East Tennessee Tool Inc",
+-84.10981,
+36.1082,
+"not recently confirmed open"
+],
+[
+"Grand Steel Processing-TN",
+-84.10934,
+36.10995,
+"not recently confirmed open"
+],
+[
+"Mckamey Electric",
+-84.11242,
+36.11327,
+"not recently confirmed open"
+],
+[
+"Dura-line",
+-84.1073,
+36.11232,
+"not recently confirmed open"
+],
+[
+"United States Postal Service",
+-84.11589,
+36.11886,
+"not recently confirmed open"
+],
+[
+"Bull Run Metal Fabricators Inc",
+-84.11309,
+36.11498,
+"permanently closed"
+],
+[
+"Food Lion",
+-84.11456,
+36.11273,
+"not recently confirmed open"
+],
+[
+"Fastenal Company",
+-84.11355,
+36.11322,
+"not recently confirmed open"
+],
+[
+"Advanced Security Systems",
+-84.11518,
+36.11199,
+"not recently confirmed open"
+],
+[
+"GIT N GO #1",
+-84.11887,
+36.11658,
+"not recently confirmed open"
+],
+[
+"Clinton Home Center",
+-84.11638,
+36.11625,
+"not recently confirmed open"
+],
+[
+"Metro by T-Mobile",
+-84.11633,
+36.1173,
+"not recently confirmed open"
+],
+[
+"Cis Physical Therapy",
+-84.11728,
+36.11724,
+"not recently confirmed open"
+],
+[
+"The Hollingsworth Companies",
+-84.11755,
+36.11757,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot - Bitcoin ATM",
+-84.11693,
+36.11754,
+"not recently confirmed open"
+],
+[
+"Casa Don Pedro",
+-84.11684,
+36.11859,
+"permanently closed"
+],
+[
+"Vinted Go Parcel Shop",
+-84.11737,
+36.11964,
+"not recently confirmed open"
+],
+[
+"R&Co. Salon (Ross the Boss) Clinton",
+-84.11814,
+36.11751,
+"not recently confirmed open"
+],
+[
+"SunTrust Banks",
+-84.11835,
+36.1178,
+"not recently confirmed open"
+],
+[
+"Pizza Hut",
+-84.11818,
+36.11819,
+"not recently confirmed open"
+],
+[
+"Anderson County Commissioner Office",
+-84.11787,
+36.12314,
+"not recently confirmed open"
+],
+[
+"Clinton Soccer Complex",
+-84.11668,
+36.12205,
+"not recently confirmed open"
+],
+[
+"Rent-A-Center",
+-84.11457,
+36.12107,
+"not recently confirmed open"
+],
+[
+"Fw Forestry Services",
+-84.1119,
+36.13005,
+"not recently confirmed open"
+],
+[
+"Rexnord Link Belt",
+-84.10674,
+36.10797,
+"permanently closed"
+],
+[
+"Famous Hair",
+-84.08215,
+36.15631,
+"not recently confirmed open"
+],
+[
+"Sunbelt Rentals Flooring Solutions",
+-84.08477,
+36.1568,
+"not recently confirmed open"
+],
+[
+"Sunbelt Rentals Climate Control",
+-84.08527,
+36.15619,
+"not recently confirmed open"
+],
+[
+"Baskin-Robbins",
+-84.0939,
+36.15792,
+"not recently confirmed open"
+],
+[
+"The Hollingsworth Foundation",
+-84.09178,
+36.16039,
+"not recently confirmed open"
+],
+[
+"Community Trust Bank",
+-84.09033,
+36.15975,
+"not recently confirmed open"
+],
+[
+"Speedy Caf\u00e9",
+-84.08941,
+36.16018,
+"not recently confirmed open"
+],
+[
+"Baskin-Robbins",
+-84.08835,
+36.16149,
+"permanently closed"
+],
+[
+"7-ELEVEN/SPEEDWAY #45900",
+-84.0897,
+36.1606,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.09019,
+36.16069,
+"not recently confirmed open"
+],
+[
+"WALGREENS #12311",
+-84.09038,
+36.16126,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.09028,
+36.1609,
+"not recently confirmed open"
+],
+[
+"Franklin Pointe",
+-84.09276,
+36.16442,
+"not recently confirmed open"
+],
+[
+"SmartStyle",
+-84.08728,
+36.16906,
+"not recently confirmed open"
+],
+[
+"WALMART #004635",
+-84.08693,
+36.16971,
+"not recently confirmed open"
+],
+[
+"MoneyGram",
+-84.08693,
+36.16969,
+"not recently confirmed open"
+],
+[
+"FSNB",
+-84.0869,
+36.16976,
+"not recently confirmed open"
+],
+[
+"minuteKEY",
+-84.0869,
+36.16976,
+"not recently confirmed open"
+],
+[
+"McDonald's",
+-84.0869,
+36.16975,
+"not recently confirmed open"
+],
+[
+"PetVet Vaccination Clinic",
+-84.08404,
+36.17195,
+"not recently confirmed open"
+],
+[
+"ATM Git 'N Go 4-1",
+-84.08462,
+36.16417,
+"not recently confirmed open"
+],
+[
+"Starbucks",
+-84.08429,
+36.16577,
+"permanently closed"
+],
+[
+"Coinstar Kiosk",
+-84.08559,
+36.16745,
+"not recently confirmed open"
+],
+[
+"Lee's Food Mart",
+-84.08656,
+36.16439,
+"not recently confirmed open"
+],
+[
+"Pizza Hut Express",
+-84.0863,
+36.16302,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.08608,
+36.16394,
+"not recently confirmed open"
+],
+[
+"Clinton Tenn.",
+-84.08597,
+36.1648,
+"not recently confirmed open"
+],
+[
+"Clinton, TN",
+-84.08522,
+36.16362,
+"not recently confirmed open"
+],
+[
+"Glen Alpine Junior High School",
+-84.08575,
+36.16091,
+"not recently confirmed open"
+],
+[
+"Auto Connection",
+-84.08706,
+36.16249,
+"not recently confirmed open"
+],
+[
+"Hicks Construction",
+-84.0849,
+36.15832,
+"not recently confirmed open"
+],
+[
+"Saddle Creek Logistics Services",
+-84.08401,
+36.16087,
+"permanently closed"
+],
+[
+"LEES FOOD MART 1122",
+-84.08036,
+36.16783,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #64-1",
+-84.07864,
+36.16957,
+"not recently confirmed open"
+],
+[
+"Habaneros III Mexican Restaurant",
+-84.07737,
+36.17118,
+"old name, current name from OpenStreetMap"
+],
+[
+"Cottrell, Amy Md",
+-84.07455,
+36.17273,
+"not recently confirmed open"
+],
+[
+"Clinch Valley Title Llc",
+-84.07281,
+36.17427,
+"not recently confirmed open"
+],
+[
+"Mother and Son Homes - Wallace Real Estate",
+-84.07277,
+36.17428,
+"not recently confirmed open"
+],
+[
+"Paws Pet Salon",
+-84.07371,
+36.17368,
+"not recently confirmed open"
+],
+[
+"Appalachia Family Dentistry",
+-84.07331,
+36.17356,
+"not recently confirmed open"
+],
+[
 "Robinson's Country Pleasantrees Inc.",
 -84.04935,
 36.13493,
@@ -19729,6 +30055,810 @@
 "not recently confirmed open"
 ],
 [
+"Bank of America ATM",
+-84.07019,
+36.03345,
+"not recently confirmed open"
+],
+[
+"Global Imperial Auto Sales",
+-84.07342,
+36.02749,
+"permanently closed"
+],
+[
+"Ridge Runners",
+-84.07889,
+36.02545,
+"not recently confirmed open"
+],
+[
+"Trend Motors LLC",
+-84.08911,
+36.02607,
+"not recently confirmed open"
+],
+[
+"Thriving to a New You",
+-84.09101,
+36.0276,
+"not recently confirmed open"
+],
+[
+"Ethan Allen",
+-84.09246,
+36.0278,
+"not recently confirmed open"
+],
+[
+"Hwy 25 Market",
+-84.09359,
+36.03021,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot - Bitcoin ATM",
+-84.09337,
+36.03051,
+"not recently confirmed open"
+],
+[
+"Stringfield Farms",
+-84.09112,
+36.08302,
+"not recently confirmed open"
+],
+[
+"Peraton",
+-84.10604,
+36.09841,
+"not recently confirmed open"
+],
+[
+"Remotec",
+-84.10604,
+36.09841,
+"duplicate of 'Remotec' 2.5 km away"
+],
+[
+"865 Autos of Knoxville",
+-84.13044,
+36.08411,
+"not recently confirmed open"
+],
+[
+"Queens motors",
+-84.13048,
+36.08406,
+"not recently confirmed open"
+],
+[
+"Nail Pro",
+-84.13115,
+36.09032,
+"permanently closed"
+],
+[
+"Goodwill",
+-84.13129,
+36.09104,
+"not recently confirmed open"
+],
+[
+"B&a Lawn Equipment",
+-84.12997,
+36.09265,
+"permanently closed"
+],
+[
+"INGLES #9",
+-84.12993,
+36.09204,
+"not recently confirmed open"
+],
+[
+"Jose Malagon, Md",
+-84.13163,
+36.09879,
+"not recently confirmed open"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.13151,
+36.0994,
+"not recently confirmed open"
+],
+[
+"ATM CVS",
+-84.13139,
+36.09938,
+"not recently confirmed open"
+],
+[
+"Hoskins Drug Store #2",
+-84.1332,
+36.10002,
+"old name, current name from OpenStreetMap"
+],
+[
+"Good Neighbor Pharmacy",
+-84.13306,
+36.10002,
+"not recently confirmed open"
+],
+[
+"Anderson County Chancery Court",
+-84.13386,
+36.10065,
+"not recently confirmed open"
+],
+[
+"UT TSU Extension Anderson County",
+-84.13378,
+36.10052,
+"not recently confirmed open"
+],
+[
+"Clinton, TN Stormwater",
+-84.13466,
+36.10052,
+"not recently confirmed open"
+],
+[
+"ESS East Tennessee",
+-84.13432,
+36.09972,
+"not recently confirmed open"
+],
+[
+"Chevrolet Service Center",
+-84.13448,
+36.09704,
+"not recently confirmed open"
+],
+[
+"Chevrolet Parts Center",
+-84.13448,
+36.09704,
+"not recently confirmed open"
+],
+[
+"Amy Suzanne Allen - Financial Advisor, Ameriprise Financial Services, Llc",
+-84.13337,
+36.09772,
+"permanently closed"
+],
+[
+"Anderson County Adult Education",
+-84.13348,
+36.09801,
+"not recently confirmed open"
+],
+[
+"Erie Insurance",
+-84.1376,
+36.09278,
+"not recently confirmed open"
+],
+[
+"SUBWAY",
+-84.13721,
+36.09384,
+"not recently confirmed open"
+],
+[
+"KFC",
+-84.1359,
+36.09673,
+"permanently closed"
+],
+[
+"ORNL Federal Credit Union - Clinton Food City",
+-84.13991,
+36.09171,
+"not recently confirmed open"
+],
+[
+"Starbucks Coffee Company",
+-84.1399,
+36.0918,
+"not recently confirmed open"
+],
+[
+"Carriage Hill & Carriage Trace Apartments",
+-84.14117,
+36.09483,
+"not recently confirmed open"
+],
+[
+"BriteTax",
+-84.1382,
+36.09296,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.13916,
+36.09135,
+"not recently confirmed open"
+],
+[
+"FOOD CITY #654",
+-84.14031,
+36.09066,
+"not recently confirmed open"
+],
+[
+"Truist ATM",
+-84.1406,
+36.09085,
+"not recently confirmed open"
+],
+[
+"Good Neighbor Pharmacy",
+-84.13228,
+36.08292,
+"not recently confirmed open"
+],
+[
+"Grease Monkey Garage",
+-84.13343,
+36.07271,
+"not recently confirmed open"
+],
+[
+"South Clinton Chargers Football & Cheer",
+-84.13808,
+36.07636,
+"not recently confirmed open"
+],
+[
+"Wolfe Firestop Llc",
+-84.13167,
+36.07543,
+"not recently confirmed open"
+],
+[
+"Little China",
+-84.13175,
+36.07785,
+"permanently closed"
+],
+[
+"GIT N GO #3",
+-84.1316,
+36.0807,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.1316,
+36.08072,
+"not recently confirmed open"
+],
+[
+"ATM Git 'N Go 3-2",
+-84.13154,
+36.08126,
+"not recently confirmed open"
+],
+[
+"3M",
+-84.12291,
+36.07822,
+"not recently confirmed open"
+],
+[
+"Wolf Valley Convenient Center",
+-84.12093,
+36.06294,
+"not recently confirmed open"
+],
+[
+"Afconde",
+-84.12133,
+36.06316,
+"permanently closed"
+],
+[
+"Mac's Edgemoor Pharmacy",
+-84.133,
+36.03469,
+"not recently confirmed open"
+],
+[
+"E10 Hot Rods",
+-84.13358,
+36.03539,
+"not recently confirmed open"
+],
+[
+"Lost & Found Fellowship",
+-84.14024,
+36.02857,
+"not recently confirmed open"
+],
+[
+"Western Union",
+-84.13106,
+36.03621,
+"not recently confirmed open"
+],
+[
+"U-Haul Neighborhood Dealer",
+-84.13045,
+36.03596,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #82-2",
+-84.10944,
+36.04028,
+"not recently confirmed open"
+],
+[
+"Street Dealz Llc",
+-84.10832,
+36.0419,
+"permanently closed"
+],
+[
+"Coker Waste Solutions",
+-84.10988,
+36.04185,
+"not recently confirmed open"
+],
+[
+"Mc Millan Roofing & Hvac",
+-84.11864,
+36.05133,
+"not recently confirmed open"
+],
+[
+"Painters Local Union 437",
+-84.11218,
+36.04403,
+"not recently confirmed open"
+],
+[
+"Premium Motor Oil",
+-84.10097,
+36.03423,
+"not recently confirmed open"
+],
+[
+"CubeSmart of 2629 Clinton Hwy Powell",
+-84.09934,
+36.03371,
+"not recently confirmed open"
+],
+[
+"Cubesmart",
+-84.0987,
+36.03359,
+"not recently confirmed open"
+],
+[
+"Used Tire Depot",
+-84.09461,
+36.02333,
+"not recently confirmed open"
+],
+[
+"Premier Martial Arts North Knoxville",
+-84.09637,
+36.00899,
+"not recently confirmed open"
+],
+[
+"Fawcett Concrete LLC",
+-84.10886,
+35.98949,
+"not recently confirmed open"
+],
+[
+"Tom the Plumber",
+-84.11414,
+35.99082,
+"not recently confirmed open"
+],
+[
+"Volunteer Storage",
+-84.12374,
+35.96915,
+"not recently confirmed open"
+],
+[
+"Ecco Ride Of Tennessee",
+-84.12374,
+35.96915,
+"not recently confirmed open"
+],
+[
+"P M Construction & Rehab Lp",
+-84.12374,
+35.96915,
+"permanently closed"
+],
+[
+"865 Fulfillment Llc",
+-84.12553,
+35.96736,
+"not recently confirmed open"
+],
+[
+"Petro Choice",
+-84.12569,
+35.96956,
+"not recently confirmed open"
+],
+[
+"Curb Appeal of Knoxville, Inc.",
+-84.12692,
+35.98433,
+"not recently confirmed open"
+],
+[
+"Ben Atchley State Veterans Home",
+-84.14307,
+35.97009,
+"not recently confirmed open"
+],
+[
+"Smith River Sales, Inc.",
+-84.13509,
+35.97044,
+"permanently closed"
+],
+[
+"Knox Hydrovac Llc",
+-84.13509,
+35.97044,
+"not recently confirmed open"
+],
+[
+"Dega Catering",
+-84.13508,
+35.9709,
+"permanently closed"
+],
+[
+"Knoxville Rugby",
+-84.13483,
+35.97666,
+"not recently confirmed open"
+],
+[
+"Pavilion Farmer's Market",
+-84.13808,
+35.9595,
+"not recently confirmed open"
+],
+[
+"H3 Sports Performance Center",
+-84.13757,
+35.96026,
+"permanently closed"
+],
+[
+"PODS (Portable On Demand Storage)",
+-84.13791,
+35.96295,
+"not recently confirmed open"
+],
+[
+"Clayton Machine Works",
+-84.14239,
+35.96366,
+"not recently confirmed open"
+],
+[
+"Tri-went Inc",
+-84.14109,
+35.9598,
+"not recently confirmed open"
+],
+[
+"Swiss Technologies Inc.",
+-84.14062,
+35.96003,
+"not recently confirmed open"
+],
+[
+"Teledyne Brown Engineering Inc",
+-84.13977,
+35.96153,
+"permanently closed"
+],
+[
+"Shield Systems Accademy",
+-84.13928,
+35.95796,
+"old name of 'Shield Systems Academy' (same address and website)"
+],
+[
+"B&l Company Llc",
+-84.13933,
+35.958,
+"not recently confirmed open"
+],
+[
+"Collect Recovery Bureau",
+-84.13897,
+35.95841,
+"not recently confirmed open"
+],
+[
+"The Producer's Faction",
+-84.14184,
+35.95548,
+"not recently confirmed open"
+],
+[
+"Jose R. Santos | Casa Collective | Max House Exp",
+-84.14364,
+35.95458,
+"not recently confirmed open"
+],
+[
+"Fulghum, MacIndoe, & Associates, Inc.",
+-84.1437,
+35.95456,
+"not recently confirmed open"
+],
+[
+"Club Pilates",
+-84.14149,
+35.95508,
+"not recently confirmed open"
+],
+[
+"Qualpro",
+-84.13177,
+35.96654,
+"not recently confirmed open"
+],
+[
+"Nationwide Insurance: Ashlee Rebecca Wright",
+-84.12492,
+35.95879,
+"not recently confirmed open"
+],
+[
+"InXpress Knoxville Central",
+-84.12501,
+35.96021,
+"not recently confirmed open"
+],
+[
+"Mower Genius - Knoxville West",
+-84.12334,
+35.96402,
+"not recently confirmed open"
+],
+[
+"Celestial Photography",
+-84.12343,
+35.96341,
+"duplicate of 'Celestial Photography' 0.2 km away"
+],
+[
+"ORNL Federal Credit Union - Middlebrook Pike",
+-84.11232,
+35.94876,
+"not recently confirmed open"
+],
+[
+"Trials End Pool",
+-84.11248,
+35.9498,
+"not recently confirmed open"
+],
+[
+"The Next Stop Co.",
+-84.10909,
+35.9525,
+"not recently confirmed open"
+],
+[
+"SERVPRO\u00ae of West Knoxville/Concord",
+-84.11074,
+35.96091,
+"not recently confirmed open"
+],
+[
+"SERVPRO of West Knoxville",
+-84.11041,
+35.96042,
+"not recently confirmed open"
+],
+[
+"Profiles Marketing Group",
+-84.11642,
+35.97879,
+"not recently confirmed open"
+],
+[
+"Edward Jones - Financial Advisor: Will McDavid",
+-84.11677,
+35.97882,
+"not recently confirmed open"
+],
+[
+"Tony's Pizza & Grill",
+-84.11668,
+35.97881,
+"permanently closed"
+],
+[
+"On Top Roofing & Guttering",
+-84.11684,
+35.97879,
+"not recently confirmed open"
+],
+[
+"Doctor's Orders",
+-84.11442,
+35.98181,
+"not recently confirmed open"
+],
+[
+"Hardee's",
+-84.11398,
+35.97961,
+"permanently closed"
+],
+[
+"Kibkab Deli",
+-84.1146,
+35.97943,
+"permanently closed"
+],
+[
+"LibertyX Bitcoin ATM",
+-84.11549,
+35.97921,
+"not recently confirmed open"
+],
+[
+"ATM Weigel's #45-2",
+-84.11556,
+35.97873,
+"not recently confirmed open"
+],
+[
+"Goosehead Insurance - Grimes Agency",
+-84.10963,
+35.9793,
+"not recently confirmed open"
+],
+[
+"Tec-com",
+-84.10517,
+35.97928,
+"permanently closed"
+],
+[
+"U-Haul Moving & Storage of Karns",
+-84.10403,
+35.98045,
+"not recently confirmed open"
+],
+[
+"Archers BBQ",
+-84.10517,
+35.98029,
+"permanently closed"
+],
+[
+"Chen Jia Yuan Inc",
+-84.10561,
+35.98027,
+"permanently closed"
+],
+[
+"Stethen-smith Construction",
+-84.10672,
+35.98062,
+"not recently confirmed open"
+],
+[
+"First Horizon Bank ATM",
+-84.1009,
+35.97996,
+"not recently confirmed open"
+],
+[
+"Dollar General",
+-84.10156,
+35.98036,
+"not recently confirmed open"
+],
+[
+"United States Post Office",
+-84.10139,
+35.9804,
+"not recently confirmed open"
+],
+[
+"Special Care Incorporated",
+-84.10222,
+35.98015,
+"not recently confirmed open"
+],
+[
+"Little Volunteer Child Care - Karns, LLC",
+-84.09851,
+35.97999,
+"not recently confirmed open"
+],
+[
+"Rustic Knox Boutique",
+-84.10018,
+35.98185,
+"duplicate of 'Rustic Knox Boutique' 0.2 km away"
+],
+[
+"Cawood Farm on Beaver Creek",
+-84.10029,
+35.98193,
+"not recently confirmed open"
+],
+[
+"Coinstar Kiosk - Bitcoin ATM",
+-84.09556,
+35.98357,
+"not recently confirmed open"
+],
+[
+"INGLES #304",
+-84.09513,
+35.98307,
+"not recently confirmed open"
+],
+[
+"MBS diesel shop",
+-84.09994,
+35.96464,
+"not recently confirmed open"
+],
+[
+"Friendship Church",
+-84.09796,
+35.96504,
+"copy of 'Friendship Church' (45.5 km away, no street address)"
+],
+[
+"Chips Crossing",
+-84.1013,
+35.95906,
+"not recently confirmed open"
+],
+[
+"Sparks Proposal Writing and Business Development",
+-84.09179,
+35.95383,
+"not recently confirmed open"
+],
+[
+"Cascade Falls Waterfall",
+-84.08695,
+35.96156,
+"not recently confirmed open"
+],
+[
+"Jenkins Creek",
+-84.07752,
+35.95308,
+"duplicate of 'Jenkins Creek' 0.5 km away"
+],
+[
+"A Place of the Heart",
+-84.07724,
+35.95372,
+"not recently confirmed open"
+],
+[
 "The Gypsy's Stall",
 -84.06971,
 35.95312,
@@ -19738,6 +30868,168 @@
 "Fehl's Bar",
 -84.06971,
 35.95312,
+"not recently confirmed open"
+],
+[
+"Aubrey's Cedar Bluff",
+-84.06971,
+35.95312,
+"copy of 'Aubrey's Cedar Bluff' (2.6 km away, no street address)"
+],
+[
+"Open Arms Care Inc",
+-84.0798,
+35.96437,
+"not recently confirmed open"
+],
+[
+"Makline",
+-84.08595,
+35.98497,
+"not recently confirmed open"
+],
+[
+"Southeast Institute of Biblical Studies",
+-84.09339,
+35.98118,
+"old name, current name from OpenStreetMap"
+],
+[
+"Karns Lions Pool",
+-84.09328,
+35.97969,
+"not recently confirmed open"
+],
+[
+"Beaver Ridge Lodge FAAM",
+-84.09087,
+35.98321,
+"not recently confirmed open"
+],
+[
+"Pipkin & Associates",
+-84.09135,
+35.98286,
+"not recently confirmed open"
+],
+[
+"Farmers Insurance - Jeffrey Cornelius",
+-84.08354,
+35.98682,
+"not recently confirmed open"
+],
+[
+"Amazon Counter - Health Mart Pharmacy",
+-84.08225,
+35.9866,
+"not recently confirmed open"
+],
+[
+"UPS Authorized Shipping Provider",
+-84.08217,
+35.98656,
+"not recently confirmed open"
+],
+[
+"Mini Storage Depot",
+-84.08167,
+35.98818,
+"not recently confirmed open"
+],
+[
+"Lynch Bethel Cemetery",
+-84.08613,
+36.00058,
+"not recently confirmed open"
+],
+[
+"Bitcoin Depot - Bitcoin ATM",
+-84.08897,
+35.99973,
+"not recently confirmed open"
+],
+[
+"Reclamation Farm",
+-84.09237,
+36.0141,
+"not recently confirmed open"
+],
+[
+"Nyhut",
+-84.08045,
+35.987,
+"not recently confirmed open"
+],
+[
+"D'Vine Ice",
+-84.08052,
+35.98703,
+"not recently confirmed open"
+],
+[
+"Hancock Florist & D'Vine Boutique",
+-84.08052,
+35.98703,
+"not recently confirmed open"
+],
+[
+"Emerald Coast Auto Spa",
+-84.07928,
+35.98722,
+"not recently confirmed open"
+],
+[
+"Jdc Masonry",
+-84.07926,
+35.98727,
+"permanently closed"
+],
+[
+"Knox Properties",
+-84.07926,
+35.98727,
+"permanently closed"
+],
+[
+"La Petite Academy",
+-84.07765,
+35.98995,
+"old name, current name from OpenStreetMap"
+],
+[
+"Shell",
+-84.0764,
+35.98981,
+"not recently confirmed open"
+],
+[
+"GCA MS Golf",
+-84.07569,
+35.98885,
+"duplicate of 'GCA MS Golf' 0.4 km away"
+],
+[
+"Grace Youth Sports",
+-84.07526,
+35.98789,
+"not recently confirmed open"
+],
+[
+"Xpress Home Painting",
+-84.07285,
+35.98908,
+"not recently confirmed open"
+],
+[
+"ProGreen Plus Small Engine Repair",
+-84.07398,
+35.99045,
+"not recently confirmed open"
+],
+[
+"Knoxville Speed Shop",
+-84.07476,
+35.99016,
 "not recently confirmed open"
 ],
 [
@@ -19793,12 +31085,6 @@
 -84.05508,
 36.02347,
 "not recently confirmed open"
-],
-[
-"Cash Company",
--84.05205,
-36.02105,
-"duplicate of 'Cash Company' 0.2 km away"
 ],
 [
 "Mountain Park Villas",
@@ -19955,12 +31241,6 @@
 -84.04403,
 35.9966,
 "duplicate of 'Knoxville Municipal Golf Course' 0.4 km away"
-],
-[
-"PureMagic Carwash",
--84.04827,
-35.98753,
-"not recently confirmed open"
 ],
 [
 "SmashCity Food Truck",
@@ -20707,6 +31987,12 @@
 "not recently confirmed open"
 ],
 [
+"Iglesia Adventista Del S\u00e9ptimo D\u00eda de Knoxville",
+-84.00475,
+35.97504,
+"old name, current name from OpenStreetMap"
+],
+[
 "Southern Maintenance Systems",
 -83.99379,
 35.97511,
@@ -21131,6 +32417,12 @@
 -84.01666,
 36.00742,
 "not recently confirmed open"
+],
+[
+"Western Union - Regions #5266",
+-84.01816,
+36.00633,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Regions Mortgage",
@@ -21595,6 +32887,12 @@
 "not recently confirmed open"
 ],
 [
+"Md Interiors",
+-84.02815,
+36.02995,
+"old name, current name from OpenStreetMap"
+],
+[
 "Heatseeker H2o Llc",
 -84.02815,
 36.02995,
@@ -22039,6 +33337,12 @@
 "permanently closed"
 ],
 [
+"Weigh To Go Weight Loss Centers",
+-83.99211,
+36.02668,
+"copy of 'Weigh To Go Weight Loss Center' (14.9 km away, no street address)"
+],
+[
 "Tausha Price at Elite Realty",
 -83.99333,
 36.02762,
@@ -22361,12 +33665,6 @@
 -83.94864,
 36.0076,
 "permanently closed"
-],
-[
-"Hexagon Brewing Company",
--83.94794,
-36.00735,
-"old name, current name from OpenStreetMap"
 ],
 [
 "Thomas' Custom Tile",
@@ -22873,6 +34171,12 @@
 "not recently confirmed open"
 ],
 [
+"Anderson County High School",
+-83.96949,
+36.01046,
+"copy of 'Anderson County High School' (20.1 km away, no street address)"
+],
+[
 "LibertyX Bitcoin ATM",
 -83.96996,
 36.01074,
@@ -23032,7 +34336,7 @@
 "Wasabi Japanese Steakhouse",
 -83.97917,
 36.00713,
-"copy of 'Wasabi Japanese Steakhouse' (8.7 km away, no street address)"
+"not recently confirmed open"
 ],
 [
 "American Senior Benefits",
@@ -23800,7 +35104,7 @@
 "A Dog's Life and Kitty Too",
 -83.99139,
 35.95459,
-"duplicate of 'A Dog's Life and Kitty Too' 0.8 km away"
+"not recently confirmed open"
 ],
 [
 "SEI, Inc. (a division of Security Engineers, Inc.)",
@@ -23869,6 +35173,12 @@
 "not recently confirmed open"
 ],
 [
+"Hard Knox Pizza",
+-83.98756,
+35.94937,
+"copy of 'Hard Knox Pizza' (16.0 km away, no street address)"
+],
+[
 "The Apodaca Group",
 -83.98827,
 35.95025,
@@ -23915,6 +35225,12 @@
 -83.9864,
 35.9512,
 "not recently confirmed open"
+],
+[
+"MBody Healthcare",
+-83.98626,
+35.95112,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Steven Allen Phillips - Private Wealth Advisor, Ameriprise Financial Services, Llc",
@@ -24847,6 +36163,12 @@
 "not recently confirmed open"
 ],
 [
+"Covenant Health Credit Union",
+-83.93547,
+35.9563,
+"copy of 'Covenant Health Credit Union' (18.2 km away, no street address)"
+],
+[
 "Poke Bros.",
 -83.9352,
 35.95544,
@@ -24952,7 +36274,7 @@
 "ETCH Pediatric Physiatry",
 -83.93791,
 35.95599,
-"not recently confirmed open"
+"duplicate of 'ETCH Pediatric Physiatry' 17.1 km away"
 ],
 [
 "East Tennessee Children's Hospital Outpatient Pharmacy",
@@ -25057,6 +36379,12 @@
 "not recently confirmed open"
 ],
 [
+"Ear, Nose & Throat Consultants",
+-83.93809,
+35.95716,
+"copy of 'Ear Nose & Throat Consultants' (15.5 km away, no street address)"
+],
+[
 "The Medical Rehab Clinic, Pllc",
 -83.93867,
 35.95739,
@@ -25099,10 +36427,16 @@
 "permanently closed"
 ],
 [
-"Volunteer Podiatry",
--83.93703,
-35.9576,
-"copy of 'Volunteer Podiatry' (2.1 km away, no street address)"
+"Fort Sanders Perinatal Center",
+-83.93679,
+35.95774,
+"copy of 'Fort Sanders Perinatal Center' (17.9 km away, no street address)"
+],
+[
+"Fort Sanders Ob-Gyn Group",
+-83.93682,
+35.95785,
+"copy of 'Fort Sanders Ob Gyn Group' (15.2 km away, no street address)"
 ],
 [
 "Steven Andrade, MD",
@@ -25363,6 +36697,12 @@
 "not recently confirmed open"
 ],
 [
+"FundNow Capital",
+-83.93754,
+35.97115,
+"copy of 'FundNow Capital' (13.7 km away, no street address)"
+],
+[
 "Prime Choice Homes with Rhonda",
 -83.93754,
 35.97115,
@@ -25547,6 +36887,12 @@
 -83.92833,
 35.96108,
 "not recently confirmed open"
+],
+[
+"Chaiyo Thai & Sushi Bar",
+-83.92927,
+35.95959,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Quiznos",
@@ -25871,6 +37217,12 @@
 -83.92923,
 35.95463,
 "copy of 'Tailgate Tennessee' (7.5 km away, no street address)"
+],
+[
+"QDOBA Mexican Eats",
+-83.9282,
+35.95628,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Regions Bank (ATM)",
@@ -26395,10 +37747,22 @@
 "not recently confirmed open"
 ],
 [
+"Pensacola Downtown Hotel Llc",
+-83.91901,
+35.96256,
+"old name, current name from OpenStreetMap"
+],
+[
 "Jimmy Kyle Davis Atty At Law",
 -83.91901,
 35.96256,
 "not recently confirmed open"
+],
+[
+"Yassin's Falafel House",
+-83.91901,
+35.96256,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Jones, Meadows & Wall, Pllc",
@@ -26669,6 +38033,12 @@
 -83.9179,
 35.9642,
 "not recently confirmed open"
+],
+[
+"Hardin Valley Middle School",
+-83.9179,
+35.9642,
+"copy of 'Hardin Valley Middle School' (24.0 km away, no street address)"
 ],
 [
 "Sons Of The Revolution",
@@ -27457,6 +38827,12 @@
 "not recently confirmed open"
 ],
 [
+"Regal Riviera",
+-83.91764,
+35.96498,
+"old name, current name from OpenStreetMap"
+],
+[
 "Metropolis",
 -83.91734,
 35.97121,
@@ -27967,6 +39343,12 @@
 "not recently confirmed open"
 ],
 [
+"Xul Beer Company",
+-83.92029,
+35.97463,
+"old name, current name from OpenStreetMap"
+],
+[
 "D V Communications",
 -83.9219,
 35.97518,
@@ -27983,6 +39365,12 @@
 -83.92342,
 35.9765,
 "permanently closed"
+],
+[
+"The Donut Shop",
+-83.92347,
+35.9766,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Convoy Solutions",
@@ -28777,12 +40165,6 @@
 "permanently closed"
 ],
 [
-"Brown Chiropractic Neck & Back",
--83.92504,
-36.02398,
-"old name of 'Optimal Health - Northside' (same address and website)"
-],
-[
 "Advance America",
 -83.92545,
 36.02395,
@@ -28805,6 +40187,12 @@
 -83.92643,
 36.02421,
 "not recently confirmed open"
+],
+[
+"3 Minute Magic Carwash",
+-83.92655,
+36.0234,
+"old name, current name from OpenStreetMap"
 ],
 [
 "PureMagic Carwash",
@@ -29431,12 +40819,6 @@
 "permanently closed"
 ],
 [
-"First Horizon Bank",
--83.93203,
-36.03408,
-"not recently confirmed open"
-],
-[
 "UPS Access Point location",
 -83.93228,
 36.03517,
@@ -29531,6 +40913,12 @@
 -83.93651,
 36.07091,
 "not recently confirmed open"
+],
+[
+"Cato Fashions",
+-83.93688,
+36.0891,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Walmart Tech",
@@ -29711,6 +41099,12 @@
 -83.92643,
 36.07534,
 "permanently closed"
+],
+[
+"Urgent Team",
+-83.92738,
+36.07382,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Kirkland Desmond Fishing, LLC",
@@ -30067,6 +41461,12 @@
 "permanently closed"
 ],
 [
+"Baker Boys Pizza (Halls)",
+-83.92323,
+36.08767,
+"old name, current name from OpenStreetMap"
+],
+[
 "Hmm Auto Repair Llc",
 -83.92268,
 36.08952,
@@ -30083,12 +41483,6 @@
 -83.92301,
 36.09011,
 "not recently confirmed open"
-],
-[
-"Knoxville TVA Employees Credit Union",
--83.92306,
-36.08929,
-"old name, current name from OpenStreetMap"
 ],
 [
 "Bel Air Grill",
@@ -30196,7 +41590,7 @@
 "ForeverLawn RockyTop",
 -83.92359,
 36.0492,
-"not recently confirmed open"
+"copy of 'ForeverLawn RockyTop' (28.6 km away, no street address)"
 ],
 [
 "Fountain City Ballpark",
@@ -31961,6 +43355,12 @@
 -83.85575,
 36.00433,
 "not recently confirmed open"
+],
+[
+"Habaneros Mexican Restaurant",
+-83.85636,
+36.00436,
+"old name, current name from OpenStreetMap"
 ],
 [
 "LibertyX Bitcoin ATM",
@@ -35239,12 +46639,6 @@
 "permanently closed"
 ],
 [
-"River Lodge South",
--83.55815,
-35.79173,
-"old name, current name from OpenStreetMap"
-],
-[
 "Parkway Pancake House Inc",
 -83.55904,
 35.79284,
@@ -36941,6 +48335,12 @@
 -83.5327,
 35.8632,
 "not recently confirmed open"
+],
+[
+"Dairy Queen Grill and Chill",
+-83.531,
+35.86321,
+"old name, current name from OpenStreetMap"
 ],
 [
 "Coinstar Kiosk",
@@ -39571,6 +50971,12 @@
 "permanently closed"
 ],
 [
+"Making Heavenly Scents with Flora",
+-83.57541,
+36.0509,
+"copy of 'Making Heavenly Scents with Flora' (60.5 km away, no street address)"
+],
+[
 "Bailey's Blessings, Inc",
 -83.60514,
 36.03438,
@@ -42121,6 +53527,12 @@
 "not recently confirmed open"
 ],
 [
+"William's Falls Church of God",
+-83.44706,
+35.79824,
+"old name, current name from OpenStreetMap"
+],
+[
 "Bobby's Towing",
 -83.44794,
 35.80161,
@@ -44293,9 +55705,27 @@
 "not recently confirmed open"
 ],
 [
+"Greene County EMS Station 1",
+-82.975,
+36.18658,
+"not recently confirmed open"
+],
+[
 "5 Star South Auto Transport Inc",
 -82.98416,
 36.18978,
+"not recently confirmed open"
+],
+[
+"Parkway Car Wash",
+-82.97718,
+36.1893,
+"not recently confirmed open"
+],
+[
+"United States Postal Service",
+-82.97828,
+36.18903,
 "not recently confirmed open"
 ],
 [
@@ -44317,9 +55747,51 @@
 "not recently confirmed open"
 ],
 [
+"Poor Boy Septic Service",
+-82.97837,
+36.10409,
+"not recently confirmed open"
+],
+[
 "The Shoals at Slate Creek",
 -83.01158,
 36.08946,
+"not recently confirmed open"
+],
+[
+"Infinity Water Gardens / Serene Waterscapes",
+-82.97206,
+36.0587,
+"not recently confirmed open"
+],
+[
+"Speed Mart",
+-82.97303,
+36.06155,
+"not recently confirmed open"
+],
+[
+"DigitalMint",
+-82.97306,
+36.06152,
+"not recently confirmed open"
+],
+[
+"Citgo",
+-82.97269,
+36.06162,
+"not recently confirmed open"
+],
+[
+"Maya Financial Services & Bitcoin Atm",
+-82.97266,
+36.06162,
+"permanently closed"
+],
+[
+"411 Industries",
+-82.97984,
+36.0502,
 "not recently confirmed open"
 ]
 ],
@@ -44475,6 +55947,96 @@
 -83.0003,
 35.47093,
 "condos"
+],
+[
+"Anchor 934 Apartments in Farragut",
+-84.15477,
+35.88048,
+"apartments"
+],
+[
+"Farragut Junction Apartments",
+-84.16006,
+35.87966,
+"apartments"
+],
+[
+"City West Apartments",
+-84.14438,
+35.90156,
+"apartments"
+],
+[
+"Lanesborough Apartments",
+-84.18505,
+35.89285,
+"apartments"
+],
+[
+"Icon Apartment Homes at Hardin Valley",
+-84.15367,
+35.93889,
+"apartments"
+],
+[
+"Legends at Hardin Valley Apartments",
+-84.15295,
+35.9472,
+"apartments"
+],
+[
+"Lovell Crossing Apartments",
+-84.14963,
+35.93238,
+"apartments"
+],
+[
+"The Chelsea on Cornerstone Apartments",
+-84.14765,
+35.9195,
+"apartments"
+],
+[
+"Parker Hill Townhomes",
+-84.11593,
+35.94698,
+"townhomes"
+],
+[
+"Dutchtown Villas",
+-84.10375,
+35.92688,
+"apartments"
+],
+[
+"Fox Lake Apartment Homes",
+-84.0853,
+35.93035,
+"apartments"
+],
+[
+"Brendon Park Apartments",
+-84.08285,
+35.92542,
+"apartments"
+],
+[
+"Amberleigh Bluff Apartments",
+-84.09169,
+35.90382,
+"apartments"
+],
+[
+"The Villas of Emerald Woods",
+-84.08796,
+35.90194,
+"apartments"
+],
+[
+"The Village at Westland Cove Apartments",
+-84.09638,
+35.88507,
+"apartments"
 ],
 [
 "Wildwood Apartments",
@@ -44720,6 +56282,60 @@
 "Smoky Crossing Apartment Homes",
 -83.74917,
 35.86417,
+"apartments"
+],
+[
+"Townhouse Row at Greystone",
+-84.18193,
+35.97969,
+"townhomes"
+],
+[
+"Centennial Village Apartments",
+-84.19271,
+35.99827,
+"apartments"
+],
+[
+"Willow Run Apartments",
+-84.14608,
+36.09124,
+"apartments"
+],
+[
+"Norris Garden Apartments",
+-84.07397,
+36.19722,
+"apartments"
+],
+[
+"Calloway Village Apartments",
+-84.12204,
+36.11509,
+"apartments"
+],
+[
+"Gate Manor Apartments",
+-84.12153,
+36.11813,
+"apartments"
+],
+[
+"Greenview Apartments",
+-84.13075,
+36.03401,
+"apartments"
+],
+[
+"Waterstone Apartments",
+-84.13533,
+35.95555,
+"apartments"
+],
+[
+"Forest Ridge Apartments",
+-84.12486,
+35.95886,
 "apartments"
 ],
 [
