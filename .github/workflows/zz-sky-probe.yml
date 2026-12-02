@@ -1,0 +1,11 @@
+name: zz sky probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-i532d9]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://api.adsb.lol/v2/point/35.7/-83.5/60" "https://api.airplanes.live/v2/point/35.7/-83.5/60" "https://opensky-network.org/api/states/all?lamin=35&lomin=-84.5&lamax=36.5&lomax=-82.5" "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json" "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json" "https://services.swpc.noaa.gov/products/alerts.json" "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2026-10-01&minlatitude=34.5&maxlatitude=37&minlongitude=-85.5&maxlongitude=-81.5" "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.7&longitude=-83.5&current=us_aqi,pm2_5,aerosol_optical_depth" "https://api.open-meteo.com/v1/forecast?latitude=35.7&longitude=-83.5&hourly=visibility,cloud_cover_low&forecast_days=1" "https://noaa-goes19.s3.amazonaws.com/?list-type=2&prefix=GLM-L2-LCFA/&max-keys=1" "https://www.nps.gov/featurecontent/ard/webcams/images/grsmpkwebcam.jpg" "https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt"; do echo "== $u"; curl -s -m 20 -H "Origin: https://smokieslive.tech" -o out.tmp -w "%{http_code} %{size_download}\n" -D h.tmp "$u"; grep -i "access-control-allow-origin\|content-type" h.tmp; head -c 600 out.tmp | tr -d '\0'; echo; done
+          curl -s -m 20 -X OPTIONS -H "Origin: https://smokieslive.tech" -H "Access-Control-Request-Method: GET" -D - -o /dev/null https://api.adsb.lol/v2/point/35.7/-83.5/60
