@@ -26,6 +26,11 @@ export const FEEDS: [string, string, string][] = [
   ['Citizen Times', gn('site:citizen-times.com (Smokies OR "Smoky Mountains" OR Cherokee OR "Bryson City") when:7d'), 'gn'],
   ['Google News', gn('"Sevier County" OR Gatlinburg OR "Pigeon Forge" OR Sevierville when:3d'), 'gn'],
   ['Google News', gn('"Great Smoky Mountains" when:3d'), 'gn'],
+  ['Knox News', gn('site:knoxnews.com (Knoxville OR "Knox County" OR Farragut OR Powell OR Halls) when:3d'), 'gn'],
+  ['Google News', gn('(Knoxville OR "Knox County") Tennessee when:2d'), 'gn'],
+  ['Newport Plain Talk', gn('site:newportplaintalk.com when:7d'), 'gn'],
+  ['Google News', gn('(Newport OR "Cocke County" OR Parrottsville) Tennessee when:7d'), 'gn'],
+  ['Google News', gn('(Dandridge OR "Strawberry Plains" OR "Jefferson City" OR "Jefferson County" OR "Douglas Lake") Tennessee when:7d'), 'gn'],
 ];
 function gn(q: string) { return 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=en-US&gl=US&ceid=US:en'; }
 
@@ -34,11 +39,11 @@ const OUTLETS: [RegExp, string][] = [
   [/mountain press/i, 'The Mountain Press'], [/wbir/i, 'WBIR 10News'], [/wate/i, 'WATE 6 On Your Side'], [/wvlt/i, 'WVLT'],
   [/knox ?news|news sentinel/i, 'Knox News'], [/daily times/i, 'The Daily Times'], [/smoky mountain news/i, 'Smoky Mountain News'],
   [/smoky mountain times/i, 'Smoky Mountain Times'], [/wlos/i, 'WLOS'], [/citizen[- ]times/i, 'Citizen Times'], [/one feather/i, 'Cherokee One Feather'],
-  [/wjhl/i, 'WJHL'], [/national park service|nps\.gov/i, 'National Park Service'], [/tennessee lookout/i, 'Tennessee Lookout'],
+  [/wjhl/i, 'WJHL'], [/plain ?talk/i, 'Newport Plain Talk'], [/standard banner/i, 'Standard Banner'], [/citizen tribune/i, 'Citizen Tribune'], [/national park service|nps\.gov/i, 'National Park Service'], [/tennessee lookout/i, 'Tennessee Lookout'],
   [/wuot/i, 'WUOT'], [/blue ridge public radio|bpr/i, 'Blue Ridge Public Radio'], [/associated press|ap news/i, 'AP News'],
 ];
-const TRUSTED = /Mountain Press|WBIR|WATE|WVLT|Knox ?News|News Sentinel|Smoky Mountain News|Smoky Mountain Times|Citizen[- ]Times|Daily Times|One Feather|WLOS|WJHL|Tennessee Lookout|Tennessean|AP News|Associated Press|National Park Service|City of|County|Blue Ridge Public Radio|WUOT/i;
-const LOCAL = /Sevier|Gatlinburg|Pigeon Forge|Sevierville|Smoky|Smokies|Kodak|Seymour|Wears Valley|Townsend|Cosby|Pittman|Cherokee|Bryson|Cades Cove|Dollywood|Le ?Conte|Newfound|Walland|Maggie Valley|Cataloochee|Hartford|Jefferson County|Blount/i;
+const TRUSTED = /Mountain Press|Plain ?Talk|Standard Banner|Citizen Tribune|Jefferson County Post|WBIR|WATE|WVLT|Knox ?News|News Sentinel|Smoky Mountain News|Smoky Mountain Times|Citizen[- ]Times|Daily Times|One Feather|WLOS|WJHL|Tennessee Lookout|Tennessean|AP News|Associated Press|National Park Service|City of|County|Blue Ridge Public Radio|WUOT/i;
+const LOCAL = /Sevier|Gatlinburg|Pigeon Forge|Sevierville|Smoky|Smokies|Kodak|Seymour|Wears Valley|Townsend|Cosby|Pittman|Cherokee|Bryson|Cades Cove|Dollywood|Le ?Conte|Newfound|Walland|Maggie Valley|Cataloochee|Hartford|Jefferson County|Blount|Knoxville|Knox County|Farragut|Fountain City|Newport|Cocke County|Parrottsville|Dandridge|Strawberry Plains|Jefferson City|Douglas Lake|New Market|White Pine/i;
 
 export const outletOf = (s: string) => { for (const [rx, n] of OUTLETS) if (rx.test(s)) return n; return s.trim(); };
 const ent: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…' };

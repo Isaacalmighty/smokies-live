@@ -605,14 +605,14 @@
       ${f && f.best ? '<g class="seat"><circle cx="240" cy="95" r="3.4" fill="#ffc861"/><circle cx="240" cy="95" r="8" fill="none" stroke="#ffc861" stroke-width="1.4"/></g>' : ''}</svg>`;
   }
   /* ---------- locals check (soft: location once, on this device) ---------- */
-  const SEVIER = { s: 35.63, n: 36.18, w: -83.86, e: -83.23 }; // Sevier County plus Kodak, Strawberry Plains, Dandridge and Jefferson City
+  const SEVIER = { s: 35.63, n: 36.18, w: -84.20, e: -82.97 }; // Sevier County plus Knoxville, Farragut, Newport, Kodak, Strawberry Plains, Dandridge and Jefferson City
   const isResident = () => !!(S.resident && S.resident.ok);
   function verifyResident() {
     if (!navigator.geolocation) return toast('Location is not available on this device');
     navigator.geolocation.getCurrentPosition(p => {
       const { latitude: la, longitude: lo } = p.coords, ok = la > SEVIER.s && la < SEVIER.n && lo > SEVIER.w && lo < SEVIER.e;
       S.resident = { ok, t: Date.now() }; pref.set('resident', S.resident); render();
-      toast(ok ? 'Welcome, neighbor. Locals-only deals unlocked.' : 'You look to be outside Sevier County right now. Try again from home.');
+      toast(ok ? 'Welcome, neighbor. Locals-only deals unlocked.' : 'You look to be outside the Smokies Live area right now. Try again from home.');
     }, () => toast('Could not get your location'), { enableHighAccuracy: false, timeout: 10000 });
   }
   /* ---------- events from the town calendars (summary starts "MM/DD/YYYY to MM/DD/YYYY") ---------- */

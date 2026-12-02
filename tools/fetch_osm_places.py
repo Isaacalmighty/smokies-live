@@ -10,7 +10,7 @@ Writes [[name, lng, lat, "key=value", "YYYY-MM-DD last edit", check_date, old_na
 """
 import json, sys, time, urllib.request, urllib.parse
 
-W, S, E, N = -84.07, 35.41, -82.98, 36.20
+W, S, E, N = -84.20, 35.41, -82.97, 36.20
 MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
            'https://overpass.kumi.systems/api/interpreter']
 KEYS = ['amenity', 'shop', 'tourism', 'leisure', 'craft', 'office', 'healthcare', 'historic', 'club', 'man_made']
