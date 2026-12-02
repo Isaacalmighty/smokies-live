@@ -1,4 +1,4 @@
-// Smokies Live send-push, file 6 of 6: weather.ts
+// Smokies Live send-push, file 6 of 7: weather.ts
 // Weather warnings worth waking someone for (National Weather Service).
 // In Supabase: this must be its own file named exactly weather.ts next to index.ts.
 // The last line must say END OF weather.ts. If it doesn't, the paste got cut off: paste it again.

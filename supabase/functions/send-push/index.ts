@@ -6,6 +6,7 @@
 //                                   (05_videos_messages.sql, 21_notify_1..3.sql)
 //   POST { morning: true }          8 AM Eastern from the database (21_notify_1.sql): one "Good morning" note with the
 //                                   likes and friend news that came in overnight (they wait quietly 10 PM to 7 AM)
+//   POST { daily: true }            7 AM Eastern from the database (23_daily.sql): "Today in the Smokies" (weather + events)
 //   POST { check_alerts: true }     every 5 minutes from the database (08_web_push.sql): new National Weather Service
 //                                   warnings go to everyone whose home is inside the warned area, once each
 //   POST { title, body, url?, lng?, lat?, radius_km?, topic? } with header x-push-secret: <PUSH_SECRET>   (manual alerts)
@@ -22,7 +23,7 @@
 //   PUSH_SECRET            any long random string, for manual alerts
 //
 // HOW IT'S SPLIT (so each file is small enough to paste from a phone): index.ts (this one), shared.ts,
-// webpush.ts, delivery.ts, lines.ts and weather.ts. All six live together in the send-push function.
+// webpush.ts, delivery.ts, lines.ts, weather.ts and daily.ts. All seven live together in the send-push function.
 // Every file ends with a line saying END OF <its name>; a cut-off paste makes Deploy fail with an error,
 // so it can never go live half-pasted.
 import { db, env, CORS, json, PART_SHARED } from './shared.ts';
@@ -30,7 +31,8 @@ import { getVapid, PART_WEBPUSH } from './webpush.ts';
 import { deliver, type Dev, PART_DELIVERY } from './delivery.ts';
 import { km, LINES, forNotification, morning, PART_LINES } from './lines.ts';
 import { weatherAlerts, inShape, PART_WEATHER } from './weather.ts';
-const PARTS = [PART_SHARED, PART_WEBPUSH, PART_DELIVERY, PART_LINES, PART_WEATHER];
+import { daily, PART_DAILY } from './daily.ts';
+const PARTS = [PART_SHARED, PART_WEBPUSH, PART_DELIVERY, PART_LINES, PART_WEATHER, PART_DAILY];
 if (PARTS.some(p => p !== 'ok')) throw new Error('send-push: a file is missing or cut off');
 
 Deno.serve(async req => {
@@ -68,6 +70,7 @@ Deno.serve(async req => {
   }
 
   if (m.morning) return json(await morning());
+  if (m.daily) return json(await daily());
 
   if (m.notification_id != null) { m = await forNotification(Number(m.notification_id)); if (!m) return json({ skipped: true }); }
   else if (!env('PUSH_SECRET') || req.headers.get('x-push-secret') !== env('PUSH_SECRET')) return new Response('no', { status: 401, headers: CORS });

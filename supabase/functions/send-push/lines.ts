@@ -1,4 +1,4 @@
-// Smokies Live send-push, file 5 of 6: lines.ts
+// Smokies Live send-push, file 5 of 7: lines.ts
 // Who gets what: the words for each kind of notification, the 8 AM roundup, and the distance helper.
 // In Supabase: this must be its own file named exactly lines.ts next to index.ts.
 // The last line must say END OF lines.ts. If it doesn't, the paste got cut off: paste it again.
