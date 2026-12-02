@@ -1,12 +1,12 @@
-Supabase check 2026-12-01T20:37:25.706Z
+Supabase check 2026-12-02T14:36:56.733Z
 ON   posts table   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68"}]]
 ON   report votes (02)   [200 []]
-ON   groups (03)   [200 [{"id":"184ea1c5-d239-442e-889b-5db47b29da95"}]]
+ON   groups (03)   [200 []]
 ON   group posts column (03)   [200 [{"group_id":null}]]
 ON   push devices (03_push)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
 ON   news table (04)   [200 [{"id":"roadclosuresimpactingthegreatsmokymountainsnationalpark","source":"WATE 6 On Your Side","published":"2026-11-29T14:05:10+00:00","see]
-     news rows: 89, last collected: 2026-12-01T20:35:10.787+00:00 (2 min ago)
-     per outlet: {"WATE 6 On Your Side":10,"WBIR 10News":28,"WVLT":19,"The Daily Times":4,"Knox News":11,"Citizen Times":2,"City of Sevierville, TN":3,"The Mountain Press":9,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
+     news rows: 98, last collected: 2026-12-02T14:35:08.056+00:00 (2 min ago)
+     per outlet: {"WATE 6 On Your Side":12,"WBIR 10News":20,"Knox News":16,"City of Sevierville, TN":3,"The Mountain Press":13,"The Daily Times":8,"Citizen Times":3,"WLOS":2,"WVLT":18,"Smoky Mountain Times":1,"Kingsport Times News":1,"Smoky Mountain News":1}
 ON   video columns (05)   [200 [{"video_url":null,"video_meta":null}]]
 ON   messages (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_messages TO anon;",]
 ON   conversations (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_threads TO anon;","]
@@ -14,7 +14,7 @@ ON   notifications (05)   [401 {"code":"42501","details":null,"hint":"Grant the 
 ON   start_dm function (05)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function start_dm"}]
 ON   tags column (06)   [200 [{"tagged":[]}]]
 ON   family locations (07)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.member_locations TO an]
-ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.179,"why":"new"}]]
+ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.142,"why":"new"}]]
 ON   sponsored posts (34)   [200 []]
 ON   ad view counting (34 part 2)   [200 ]
 ON   one search for everything (44)   [200 {"tags": [], "posts": [], "people": []}]
@@ -23,6 +23,11 @@ ON   QR scan counts + founding numbers (45 part 2)   [200 null]
 ON   events going (16)   [200 []]
 ON   website notifications (08)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad subscription"}]
 ON   send-push function has website notifications (redeployed after 08)   [200 {"key":"…"}]
+ON   safety locks (30 part 2)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function new_invite_code"}]
+ON   hashtags (22 part 1)   [200 ["smokies"]]
+ON   notification safety gate + folding (21 part 2)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function notify_fold"}]
+ON   event reminders + sign-out forget (21 part 3)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function forget_device"}]
+ON   send-push has the come-back notifications (redeployed after 21)   [200 {"people":0}]
 ON   post_feed view has videos   [200 [{"video_url":null}]]
 ON   function send-push   [200 {"skipped":true}]
 
@@ -60,17 +65,9 @@ shut  list files in bucket chat-media   [200 []]
 shut  list files in bucket checkin-photos   [200 []]
 ON   marketplace listings (46)   [200 []]
 ON   seller info (46)   [200 {"sold": 0, "active": 0, "joined": null, "removed": false}]
-ON   public groups (47)   [200 [{"id":"5b4d0808-3369-4648-afbe-efeef41050ee","name":"Church and community","emoji":"⛪","color":"#5a8fd9","about":"Church suppers, revivals,]
-info  public groups listed: 8 (Church and community live 1; Fishing the creeks and lakes live 1; Hiking the Smokies live 1; Local eats live 1; Neighbors helping neighbors live 1; Sevier County history live 1; Smokies photography live 1; Yard sales and swaps live 1)
-info  posts in Church and community: []
-info  posts in Fishing the creeks and lakes: []
-info  posts in Hiking the Smokies: []
-info  posts in Local eats: []
-info  posts in Neighbors helping neighbors: []
-info  posts in Sevier County history: []
-info  posts in Smokies photography: []
-info  posts in Yard sales and swaps: []
-ON   group visibility column (47)   [200 [{"visibility":"public","status":"live"}]]
+ON   public groups (47)   [200 []]
+info  public groups listed: 0 ()
+ON   group visibility column (47)   [200 []]
 info  bucket list   [200 []]
 info  news function reachable by anyone: 200 (a POST would make it fetch every outlet)
 auth settings: {"external":{"anonymous_users":false,"apple":false,"azure":false,"bitbucket":false,"discord":false,"facebook":false,"snapchat":false,"figma":false,"fly":false,"github":false,"gitlab":false,"google":false,"keycloak":false,"kakao":false,"linkedin":false,"linkedin_oidc":false,"notion":false,"spotify":false,"slack":false,"slack_oidc":false,"workos":false,"twitch":false,"twitter":false,"email":true,"phone":false,"zoom":false},"disable_signup":false,"mailer_autoconfirm":false,"phone_autoconfirm":false,"sms_provider":"twilio","saml_enabled":false,"saml_private_key_next_configured":true,"passkeys_enabled":false}
