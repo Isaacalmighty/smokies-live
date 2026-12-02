@@ -257,39 +257,8 @@ def fishing(prev):
             g['tempT'] = vals[-1]['dateTime']
     sites = {k: v for k, v in sites.items() if 'cfs' in v}
 
-    # the usual flow for today's date, from USGS daily statistics, once a day
-    med = (prev or {}).get('medians') or {}
-    if med.get('day') != iso(TODAY) or set(sites) - set(med.get('v', {})):
-        try:
-            v = {}
-            for sid in sites:
-                try:
-                    rdb = get('https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=median'
-                              f'&parameterCd=00060&sites={sid}', 40)
-                except Exception as e:
-                    print('no median for', sid, e)
-                    continue
-                hdr = None
-                for line in rdb.splitlines():
-                    if line.startswith('#') or not line.strip():
-                        continue
-                    cols = line.split('\t')
-                    if hdr is None:
-                        hdr = cols
-                        continue
-                    if cols[0].endswith('s') and cols[0][:-1].isdigit():
-                        continue  # the column-width row
-                    r = dict(zip(hdr, cols))
-                    if r.get('month_nu') == str(TODAY.month) and r.get('day_nu') == str(TODAY.day):
-                        try:
-                            v[r['site_no']] = float(r.get('p50_va') or 'nan')
-                        except ValueError:
-                            pass
-            med = {'day': iso(TODAY), 'v': {k: x for k, x in v.items() if not math.isnan(x)}}
-        except Exception:
-            traceback.print_exc()
-
     sites = {k: v for k, v in sites.items() if k in NAMES}
+    med = medians(list(sites))
     # gauges with no thermometer borrow the nearest one's water temperature (marked as about)
     have = [g for g in sites.values() if g.get('tempF') is not None]
     for g in sites.values():
@@ -299,7 +268,7 @@ def fishing(prev):
                 g['tempF'], g['tempFrom'] = n['tempF'], NAMES[n['id']][0]
     out = []
     for g in sites.values():
-        m = med.get('v', {}).get(g['id'])
+        m = (med.get(g['id']) or {}).get(f'{TODAY.month}-{TODAY.day}')
         r = g['cfs'] / m if m else None
         rise = g['cfs'] / g['cfs3h'] if g.get('cfs3h') else 1
         sc, why = score(g.get('tempF'), r, rise, bass=NAMES[g['id']][1] == 'Smallmouth bass')
@@ -307,7 +276,54 @@ def fishing(prev):
                    {'name': NAMES[g['id']][0], 'kind': NAMES[g['id']][1]} |
                    {'median': m, 'ratio': round(r, 2) if r else None, 'rise': round(rise, 2), 'score': sc, 'why': why})
     out.sort(key=lambda x: (x['tempF'] is None, -(x['score'] or 0)))
-    return out, med
+    return out
+
+
+def medians(ids):
+    """Each gauge's median flow for every day of the year, from USGS daily statistics.
+    The statistics service is slow (several seconds a gauge), so the whole year is kept
+    in its own file (not downloaded by the app) and refreshed monthly, in parallel."""
+    path = os.path.join(OUT, 'fish_medians.json')
+    try:
+        c = json.load(open(path))
+    except Exception:
+        c = {'v': {}, 'got': {}, 'tried': {}}
+    now = time.time()
+    need = [i for i in ids if now - c['got'].get(i, 0) > 30 * 86400 and now - c['tried'].get(i, 0) > 6 * 3600]
+
+    def one(sid):
+        rdb = get('https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=median'
+                  f'&parameterCd=00060&sites={sid}', 25)
+        hdr, v = None, {}
+        for line in rdb.splitlines():
+            if line.startswith('#') or not line.strip():
+                continue
+            cols = line.split('\t')
+            if hdr is None:
+                hdr = cols
+                continue
+            if cols[0].endswith('s') and cols[0][:-1].isdigit():
+                continue  # the column-width row
+            r = dict(zip(hdr, cols))
+            try:
+                v[f"{int(r['month_nu'])}-{int(r['day_nu'])}"] = float(r.get('p50_va') or 'nan')
+            except (KeyError, ValueError):
+                pass
+        return {k: x for k, x in v.items() if not math.isnan(x)}
+
+    if need:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for sid, fut in [(i, ex.submit(one, i)) for i in need]:
+                c['tried'][sid] = now
+                try:
+                    v = fut.result(timeout=40)
+                    if v:
+                        c['v'][sid], c['got'][sid] = v, now
+                except Exception as e:
+                    print('no median for', sid, e)
+        json.dump(c, open(path, 'w'), separators=(',', ':'))
+    return c['v']
 
 
 def score(tF, ratio, rise, bass=False):
@@ -394,6 +410,8 @@ def main():
         try:
             out[name] = fn()
             log[name] = 'ok'
+            out['t'] = stamp
+            json.dump(out, open(PATH, 'w'), separators=(',', ':'))  # save as we go, in case the step runs out of time
         except Exception as e:
             traceback.print_exc()
             log[name] = f'failed: {e}'
@@ -404,13 +422,12 @@ def main():
         return {'t': stamp, **ff}
 
     def do_fish():
-        items, med = fishing(prev)
-        out['medians'] = med
-        return {'t': stamp, 'items': items}
+        out.pop('medians', None)  # older files kept them here
+        return {'t': stamp, 'items': fishing(prev)}
 
-    part('fireflies', 6 * 60, do_season)
+    part('dollywood', 0, lambda: {'t': stamp, **dollywood()})  # quickest first
     part('fishing', 19, do_fish)
-    part('dollywood', 0, lambda: {'t': stamp, **dollywood()})
+    part('fireflies', 6 * 60, do_season)
     out['t'] = stamp
     json.dump(out, open(PATH, 'w'), separators=(',', ':'))
     print('outdoors.json', log, os.path.getsize(PATH), 'bytes')
