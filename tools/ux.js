@@ -22,6 +22,7 @@ const UX = (() => {
   const live = k => ({ get: () => !!(window.Live && Live.st.on[k]), set: on => window.Live && Live.setOn(k, on) });
   const loc = k => ({ get: () => !!(window.Locals && Locals.S.layers[k]), set: on => window.Locals && Locals.setLayer(k, on) });
   const people = { get: () => !!(window.Social && Social.S.showPins), set: on => { if (!window.Social) return; Social.S.showPins = on; try { localStorage.setItem('sl-userpins', on ? '1' : '0'); } catch (e) { } Social.drawUserPins(); } };
+  const od = k => ({ get: () => !!(window.Outdoors && Outdoors.on(k)), set: on => window.Outdoors && Outdoors.setLayer(k, on) });
   const both = (a, b) => ({ get: () => a.get() || b.get(), set: on => { a.set(on); b.set(on); } });
   // sky.js may still be loading: remember the choice and it picks it up when it starts
   const sky = k => ({ get: () => !!(window.Sky ? Sky.on(k) : (window.__skyWant || {})[k]), set: on => window.Sky ? Sky.set(k, on) : ((window.__skyWant = window.__skyWant || {})[k] = on) });
@@ -40,10 +41,13 @@ const UX = (() => {
       ['news', '📰', 'News and events', 'Local stories and what\'s on, by place', both(live('news'), loc('events'))],
       ['people', '📸', 'Posts and reports', 'Photos and road reports from people here', people],
       ['board', '🏪', 'Local businesses', 'Deals, open now, live music', loc('board')],
+      ['dolly', '🎢', 'Dollywood waits', 'Ride wait times right now', od('dolly')],
     ]],
     ['Outdoors', [
       ['trails', '🥾', 'Trail conditions', 'Mud, ice, trees down, from hikers', loc('trails')],
       ['wild', '🐻', 'Wildlife and blooms', 'Bears, elk, wildflowers, fall color', loc('wild')],
+      ['fish', '🎣', 'Fishing', 'Streams scored 0 to 10 for fishing right now', od('fish')],
+      ['bloom', '✨', 'Fireflies and wildflowers', 'Elkmont fireflies and spring wildflower trails', od('bloom')],
       ['memory', '🕰️', 'Old photos and stories', 'Memories pinned where they happened', loc('memory')],
     ]],
     ['Sky and space', [
@@ -250,17 +254,18 @@ const UX = (() => {
     if (window.Biz) try { return Biz.todayHTML(); } catch (e) { console.warn('[ux] biz', e); }
     return `<div class="uxsponsor"><span class="tag">Featured</span><b>Your restaurant or shop here</b><small>Local businesses will be able to feature a deal or tonight's special right here. Own one?</small><button class="uxlink" data-hub="board">Post to the local board for free ›</button></div>`;
   }
+  const OD = part => { try { return window.Outdoors ? Outdoors.todayHTML(part) : ''; } catch (e) { return ''; } };
   function market() { if (window.Market) try { return Market.todayHTML(); } catch (e) { console.warn('[ux] market', e); } return ''; }
   function chips(list) { return `<div class="uxchips">${list.map(([tab, ic, l]) => `<button data-hub="${tab}">${ic} ${esc(l)}</button>`).join('')}</div>`; }
   function today(el) {
     const w = who(), date = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
     const parts = {
-      visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('Getting around', 'roads', roads(), 'Roads'), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), sponsor()],
-      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), market(), sponsor()],
-      explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
+      visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('Getting around', 'roads', roads(), 'Roads'), section('Dollywood right now', '', OD('dolly')), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), section('Out in the mountains', '', OD('fireflies')), sponsor()],
+      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), section('Fishing right now', '', OD('fishing')), section('Out in the mountains', '', OD('fireflies')), market(), sponsor()],
+      explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Out in the mountains', '', OD('fireflies')), section('Fishing right now', '', OD('fishing')), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
     }[w];
     el.innerHTML = `<header class="uxtop"><div><small>${esc(date)}</small><b>${greet()}${w === 'local' ? ', neighbor' : ''}.</b></div><div class="uxchipsr"><button class="uxwho" data-home aria-label="Change your town">📍 ${esc(home().n)} ▾</button><button class="uxwho" data-who aria-label="Change who this is for">${WHO.find(x => x[0] === w)[1]} ${esc(WHO.find(x => x[0] === w)[2])} ▾</button></div></header>
-      <div class="uxbody">${urgent()}${weather()}${window.Sky ? Sky.today(w) : ''}${parts.join('')}${window.Grow ? Grow.todayCard() : ''}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Events from the town calendars.</p></div>`;
+      <div class="uxbody">${urgent()}${weather()}${window.Sky ? Sky.today(w) : ''}${parts.join('')}${window.Grow ? Grow.todayCard() : ''}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Events from the town calendars. Streams from USGS. Dollywood waits powered by Queue-Times.com.</p></div>`;
     if (window.Locals && Locals.rings) Locals.rings(el);
   }
 
