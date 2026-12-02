@@ -2386,82 +2386,102 @@ async function synthTerrain(z, x, y) {
    worker we keep the colors from today's season picture and take only the fine detail (roofs, roads, trees,
    cars) from the aerial photo. Up close, where detail matters most, more of the photo's own color shows.
    If the photo servers can't be reached, nothing breaks: the season picture underneath just shows as before. */
+// Smoothness (Dec 2): each map square is 512 dots built from four aerial squares, so the map draws a quarter as
+// many pieces as with 256-dot squares at the same sharpness, and squares the map no longer needs mid-swipe are dropped
+// instead of being fetched and blended anyway.
 const HD_SRC = `const SRC = [
   { url: (z, x, y) => 'https://tnmap.tn.gov/arcgis/rest/services/BASEMAPS/IMAGERY_WEB_MERCATOR/MapServer/tile/' + z + '/' + y + '/' + x, max: 19, leafOff: true },
   { url: (z, x, y) => 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/' + z + '/' + y + '/' + x, max: 16, leafOff: false },
 ];
-const down = [0, 0];
-async function photo(z, x, y, c, g) {
+const S = 512, down = [0, 0], live = new Map();
+const gone = id => !live.has(id);
+async function bmpOf(url, sig) { const r = await fetch(url, { signal: sig }); if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; } return createImageBitmap(await r.blob()); }
+// one 512-dot square at z = the four 256-dot aerial squares one level deeper (or a stretched part of a coarser one)
+async function photo(id, z, x, y, g, sig) {
   for (let i = 0; i < SRC.length; i++) {
     const s = SRC[i];
     if (down[i] > 6) continue; // that server keeps failing: stop asking it for the rest of this visit
-    const zz = Math.min(z, s.max), d = z - zz, n = 256 >> d;
+    if (gone(id)) return null;
+    const zt = z + 1, zz = Math.min(zt, s.max), d = zt - zz, n = 256 >> d, want = new Map();
+    for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) { const cx = 2 * x + k, cy = 2 * y + j, key = (cx >> d) + '/' + (cy >> d); if (!want.has(key)) want.set(key, s.url(zz, cx >> d, cy >> d)); }
     try {
-      const r = await fetch(s.url(zz, x >> d, y >> d));
-      if (!r.ok) { if (r.status >= 500) down[i]++; continue; }
-      const bmp = await createImageBitmap(await r.blob());
-      g.clearRect(0, 0, 256, 256); g.imageSmoothingQuality = 'high';
-      g.drawImage(bmp, (x - ((x >> d) << d)) * n, (y - ((y >> d) << d)) * n, n, n, 0, 0, 256, 256);
-      const px = g.getImageData(0, 0, 256, 256).data;
-      let blank = 0; // outside its coverage a server sends empty, white or black squares
-      for (let q = 0; q < px.length; q += 4 * 37) { const a = px[q + 3], r0 = px[q], g0 = px[q + 1], b0 = px[q + 2]; if (a < 200 || (r0 > 248 && g0 > 248 && b0 > 248) || (r0 < 4 && g0 < 4 && b0 < 4)) blank++; }
-      if (blank > (px.length / (4 * 37)) * 0.2) continue;
+      const keys = [...want.keys()], bm = await Promise.all(keys.map(k => bmpOf(want.get(k), sig))), got = new Map(keys.map((k, q) => [k, bm[q]]));
+      if (gone(id)) return null;
+      g.clearRect(0, 0, S, S); g.imageSmoothingQuality = 'high';
+      for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) {
+        const cx = 2 * x + k, cy = 2 * y + j, px = cx >> d, py = cy >> d;
+        g.drawImage(got.get(px + '/' + py), (cx - (px << d)) * n, (cy - (py << d)) * n, n, n, k * 256, j * 256, 256, 256);
+      }
+      const px = g.getImageData(0, 0, S, S).data;
+      let blank = 0, seen = 0; // outside its coverage a server sends empty, white or black squares
+      for (let q = 0; q < px.length; q += 4 * 37) { seen++; const a = px[q + 3], r0 = px[q], g0 = px[q + 1], b0 = px[q + 2]; if (a < 200 || (r0 > 248 && g0 > 248 && b0 > 248) || (r0 < 4 && g0 < 4 && b0 < 4)) blank++; }
+      if (blank > seen * 0.2) continue;
       down[i] = 0;
       return { px, leafOff: s.leafOff };
-    } catch (e) { down[i]++; }
+    } catch (e) { if (e && e.name === 'AbortError') return null; if (!e.status || e.status >= 500) down[i]++; }
   }
   return null;
 }
 self.onmessage = async e => {
-  const { id, z, x, y, s2, d, ox, oy, winter } = e.data;
+  if (e.data.cancel) { const c = live.get(e.data.cancel); if (c) { live.delete(e.data.cancel); c.abort(); } return; }
+  const { id, z, x, y, s2, d, ox, oy, winter } = e.data, ac = new AbortController(); live.set(id, ac);
   try {
-    const c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true });
-    const P = await photo(z, x, y, c, g);
-    if (!P) { self.postMessage({ id, res: null }); return; }
-    const p = P.px, out = g.createImageData(256, 256), o = out.data;
+    const c = new OffscreenCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true });
+    const P = await photo(id, z, x, y, g, ac.signal);
+    if (!P || gone(id)) { live.delete(id); self.postMessage({ id, res: null }); return; }
+    const p = P.px, out = g.createImageData(S, S), o = out.data, NP = S * S;
     let C = null;
     if (s2) { // today's season picture, the part under this square, stretched to fit
       const bmp = await createImageBitmap(new Blob([s2])); const n = 256 / 2 ** d;
-      g.clearRect(0, 0, 256, 256); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, ox, oy, n, n, 0, 0, 256, 256);
-      C = g.getImageData(0, 0, 256, 256).data;
+      g.clearRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, ox, oy, n, n, 0, 0, S, S);
+      C = g.getImageData(0, 0, S, S).data;
     }
     if (!C) { o.set(p); }
     else {
       // brightness of the photo, and the same blurred to the season picture's 10 m dots
-      const k = Math.max(2, 2 ** d), m = 256 / k, L = new Float32Array(65536), B = new Float32Array(m * m);
-      for (let i = 0, q = 0; i < 65536; i++, q += 4) L[i] = 0.3 * p[q] + 0.59 * p[q + 1] + 0.11 * p[q + 2];
-      for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) B[(j / k | 0) * m + (i / k | 0)] += L[j * 256 + i];
+      const k = Math.max(2, 2 ** (d + 1)), m = S / k, L = new Float32Array(NP), B = new Float32Array(m * m);
+      for (let i = 0, q = 0; i < NP; i++, q += 4) L[i] = 0.3 * p[q] + 0.59 * p[q + 1] + 0.11 * p[q + 2];
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) B[(j / k | 0) * m + (i / k | 0)] += L[j * S + i];
       for (let i = 0; i < m * m; i++) B[i] /= k * k;
       let sc0 = 0, sc1 = 0, sc2 = 0, sp0 = 0, sp1 = 0, sp2 = 0;
-      for (let q = 0; q < 262144; q += 16) { sc0 += C[q]; sc1 += C[q + 1]; sc2 += C[q + 2]; sp0 += p[q]; sp1 += p[q + 1]; sp2 += p[q + 2]; }
+      for (let q = 0; q < NP * 4; q += 16) { sc0 += C[q]; sc1 += C[q + 1]; sc2 += C[q + 2]; sp0 += p[q]; sp1 += p[q + 1]; sp2 += p[q + 2]; }
       const cl = (v, a, b) => v < a ? a : v > b ? b : v;
       const g0 = cl(sc0 / (sp0 || 1), 0.6, 1.7), g1 = cl(sc1 / (sp1 || 1), 0.6, 1.7), g2 = cl(sc2 / (sp2 || 1), 0.6, 1.7);
       // how much of the photo's own color shows: none zoomed out, more up close; most in winter when the photo matches
-      const w = cl((z - 15) / 3, 0, 1) * (winter && P.leafOff ? 0.85 : 0.45);
-      for (let j = 0; j < 256; j++) {
+      const w = cl((z - 14) / 3, 0, 1) * (winter && P.leafOff ? 0.85 : 0.45);
+      for (let j = 0; j < S; j++) {
         const fy = cl((j + 0.5) / k - 0.5, 0, m - 1), y0 = fy | 0, y1 = Math.min(m - 1, y0 + 1), ty = fy - y0;
-        for (let i = 0; i < 256; i++) {
+        for (let i = 0; i < S; i++) {
           const fx = cl((i + 0.5) / k - 0.5, 0, m - 1), x0 = fx | 0, x1 = Math.min(m - 1, x0 + 1), tx = fx - x0;
           const lb = (B[y0 * m + x0] * (1 - tx) + B[y0 * m + x1] * tx) * (1 - ty) + (B[y1 * m + x0] * (1 - tx) + B[y1 * m + x1] * tx) * ty;
-          const r = cl((L[j * 256 + i] + 6) / (lb + 6), 0.35, 2.6), q = (j * 256 + i) * 4;
+          const r = cl((L[j * S + i] + 6) / (lb + 6), 0.35, 2.6), q = (j * S + i) * 4;
           o[q] = C[q] * r * (1 - w) + p[q] * g0 * w; o[q + 1] = C[q + 1] * r * (1 - w) + p[q + 1] * g1 * w; o[q + 2] = C[q + 2] * r * (1 - w) + p[q + 2] * g2 * w; o[q + 3] = 255;
         }
       }
     }
+    if (gone(id)) { self.postMessage({ id, res: null }); return; }
+    live.delete(id);
     g.putImageData(out, 0, 0);
     const res = await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.88 })).arrayBuffer();
     self.postMessage({ id, res }, [res]);
-  } catch (err) { self.postMessage({ id, res: null }); }
+  } catch (err) { live.delete(id); self.postMessage({ id, res: null }); }
 };`;
 const hd = { worker: null, jobs: new Map(), n: 0 };
 try { if (typeof OffscreenCanvas !== 'undefined') { hd.worker = new Worker(URL.createObjectURL(new Blob([HD_SRC], { type: 'text/javascript' }))); hd.worker.onmessage = e => { const j = hd.jobs.get(e.data.id); if (j) { hd.jobs.delete(e.data.id); j(e.data.res); } }; } } catch (e) { hd.worker = null; }
-function addHdProtocol() { maplibregl.addProtocol('hd', async (params) => {
+function addHdProtocol() { maplibregl.addProtocol('hd', async (params, abort) => {
   const [, season, z, x, y] = params.url.match(/^hd:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/).map((v, i) => i > 1 ? +v : v);
   if (!hd.worker) throw new Error('no tile');
+  const sig = abort && abort.signal;
+  if (sig && sig.aborted) throw new Error('no tile');
   const d = Math.max(0, z - 14), px = x >> d, py = y >> d; // the season picture's sharpest level is 14
   const s2 = await getTile('img-' + season, z - d, px, py);
+  if (sig && sig.aborted) throw new Error('no tile');
   const n = 256 / 2 ** d, ox = (x - (px << d)) * n, oy = (y - (py << d)) * n, id = ++hd.n;
-  const res = await new Promise(r => { hd.jobs.set(id, r); hd.worker.postMessage({ id, z, x, y, s2, d, ox, oy, winter: season === 'winter' }); });
+  const res = await new Promise(r => {
+    hd.jobs.set(id, r); hd.worker.postMessage({ id, z, x, y, s2, d, ox, oy, winter: season === 'winter' });
+    // the map moved on and no longer needs this square: tell the worker to drop it
+    if (sig) sig.addEventListener('abort', () => { if (hd.jobs.has(id)) { hd.jobs.delete(id); hd.worker.postMessage({ cancel: id }); r(null); } }, { once: true });
+  });
   if (!res) throw new Error('no tile');
   return { data: res };
 }); }
@@ -2491,7 +2511,7 @@ const style = {
     // low-res Sentinel-2 season mosaics for the whole region, so real imagery runs to the horizon
     ...Object.fromEntries(SEASONS.map(s => ['reg-' + s.id, { type: 'raster', tiles: [`pk://img-region-${s.id}/{z}/{x}/{y}`], tileSize: 256, minzoom: 5, maxzoom: 10, bounds: [-90, 33.2, -78.75, 38.9] }])),
     // sharp aerial photos for close-ups, blended with today's season (tiles set in init once the season is known)
-    hd: { type: 'raster', tiles: ['hd://fall/{z}/{x}/{y}'], tileSize: 256, minzoom: 14, maxzoom: 19, bounds: [-84.0586, 35.4099, -82.9688, 36.1734], attribution: 'Aerial photos: TDOT Aerial Surveys, USGS/USDA NAIP' },
+    hd: { type: 'raster', tiles: ['hd://fall/{z}/{x}/{y}'], tileSize: 512, minzoom: 13, maxzoom: 18, bounds: [-84.0586, 35.4099, -82.9688, 36.1734], attribution: 'Aerial photos: TDOT Aerial Surveys, USGS/USDA NAIP' },
     ...Object.fromEntries(SEASONS.map(s => ['img-' + s.id, { type: 'raster', tiles: [`pk://img-${s.id}/{z}/{x}/{y}`], tileSize: 256, minzoom: 8, maxzoom: 14, bounds: [-84.0586, 35.4099, -82.9688, 36.1734] }]))
   },
   sky: {
@@ -2505,7 +2525,7 @@ const style = {
     { id: 'shade-wide', type: 'hillshade', source: 'demShade', paint: { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': 'rgba(18,28,20,0.85)', 'hillshade-highlight-color': 'rgba(200,210,170,0.35)', 'hillshade-accent-color': '#2d3b2b', 'hillshade-illumination-direction': 315 } },
     ...SEASONS.map(s => ({ id: 'reg-' + s.id, type: 'raster', source: 'reg-' + s.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } })),
     ...SEASONS.map((s, i) => ({ id: 'img-' + s.id, type: 'raster', source: 'img-' + s.id, layout: { visibility: s.id === 'fall' ? 'visible' : 'none' }, paint: { 'raster-opacity': s.id === 'fall' ? 1 : 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } })),
-    { id: 'hd', type: 'raster', source: 'hd', minzoom: 12.6, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 12.6, 0, 13.6, 1], 'raster-fade-duration': 250, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } },
+    { id: 'hd', type: 'raster', source: 'hd', minzoom: 12.6, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 12.6, 0, 13.6, 1], 'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.05 } },
     { id: 'shade-detail', type: 'hillshade', source: 'demShade', paint: { 'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 8, 0.22, 14, 0.32], 'hillshade-shadow-color': 'rgba(8,14,10,0.55)', 'hillshade-highlight-color': 'rgba(255,248,230,0.10)', 'hillshade-accent-color': 'rgba(0,0,0,0.12)', 'hillshade-illumination-direction': 160, 'hillshade-illumination-anchor': 'map' } },
     { id: 'lidar', type: 'raster', source: 'lidar', minzoom: 14.5, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 0.55], 'raster-fade-duration': 0 } },
     { id: 'tint', type: 'fill', source: 'world', paint: { 'fill-color': '#000', 'fill-opacity': 0, 'fill-antialias': false } },
