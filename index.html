@@ -2468,7 +2468,13 @@ self.onmessage = async e => {
 };`;
 const hd = { worker: null, jobs: new Map(), n: 0 };
 try { if (typeof OffscreenCanvas !== 'undefined') { hd.worker = new Worker(URL.createObjectURL(new Blob([HD_SRC], { type: 'text/javascript' }))); hd.worker.onmessage = e => { const j = hd.jobs.get(e.data.id); if (j) { hd.jobs.delete(e.data.id); j(e.data.res); } }; } } catch (e) { hd.worker = null; }
-function addHdProtocol() { maplibregl.addProtocol('hd', async (params, abort) => {
+function addHdProtocol() {
+  // The map loads at most 8 pictures at a time while it moves, shared by every picture layer. Aerial squares come
+  // from far-away servers and take a while, so they used to fill those 8 places and the terrain and season pictures
+  // (which come from our own files in a few milliseconds) waited behind them: holes and shapes popping in mid-swipe.
+  // More places means the quick local ones always get through.
+  try { const C = maplibregl.config; if (C && C.MAX_PARALLEL_IMAGE_REQUESTS_PER_FRAME != null) { C.MAX_PARALLEL_IMAGE_REQUESTS_PER_FRAME = Math.max(C.MAX_PARALLEL_IMAGE_REQUESTS_PER_FRAME, 24); C.MAX_PARALLEL_IMAGE_REQUESTS = Math.max(C.MAX_PARALLEL_IMAGE_REQUESTS, 32); } } catch (e) { }
+  maplibregl.addProtocol('hd', async (params, abort) => {
   const [, season, z, x, y] = params.url.match(/^hd:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/).map((v, i) => i > 1 ? +v : v);
   if (!hd.worker) throw new Error('no tile');
   const sig = abort && abort.signal;
