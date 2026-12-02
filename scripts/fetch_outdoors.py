@@ -351,7 +351,8 @@ def score(tF, ratio, rise, bass=False):
     elif fs is None:
         s = ts
     else:
-        s = 0.6 * ts + 0.4 * fs
+        # good flow can't make up for water that's too cold or warm for the fish
+        s = min(0.7 * ts + 0.3 * fs, ts)
         if fs == 1:
             s = min(s, 2)
     return round(max(0, min(10, s))), why
