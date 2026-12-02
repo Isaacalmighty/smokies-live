@@ -22,6 +22,7 @@ const UX = (() => {
   const live = k => ({ get: () => !!(window.Live && Live.st.on[k]), set: on => window.Live && Live.setOn(k, on) });
   const loc = k => ({ get: () => !!(window.Locals && Locals.S.layers[k]), set: on => window.Locals && Locals.setLayer(k, on) });
   const people = { get: () => !!(window.Social && Social.S.showPins), set: on => { if (!window.Social) return; Social.S.showPins = on; try { localStorage.setItem('sl-userpins', on ? '1' : '0'); } catch (e) { } Social.drawUserPins(); } };
+  const park = k => ({ get: () => !!(window.Park && Park.on(k)), set: on => window.Park && Park.setOn(k, on) });
   const od = k => ({ get: () => !!(window.Outdoors && Outdoors.on(k)), set: on => window.Outdoors && Outdoors.setLayer(k, on) });
   const both = (a, b) => ({ get: () => a.get() || b.get(), set: on => { a.set(on); b.set(on); } });
   // sky.js may still be loading: remember the choice and it picks it up when it starts
@@ -30,6 +31,12 @@ const UX = (() => {
     ['Getting around', [
       ['traffic', '🚗', 'Traffic', 'Live road speeds and wrecks', live('traffic')],
       ['cams', '📷', 'Road cameras', 'Park and highway webcams', live('cams')],
+    ]],
+    ['In the park', [
+      ['parkroads', '🚧', 'Park roads and trails', 'Open, closed or slow, from the Park Service', park('parkroads')],
+      ['parking', '🅿️', 'Trailhead parking', 'How full the busy lots likely are right now', park('parking')],
+      ['snow', '❄️', 'Snow on the peaks', 'Snow on the ground and snow coming tonight', park('snow')],
+      ['bears', '🐻', 'Bear warnings', 'Bear closures from the park, and recent sightings', park('bears')],
     ]],
     ['Weather', [
       ['radar', '🌧️', 'Rain radar', 'The last two hours of rain', live('radar')],
@@ -79,6 +86,7 @@ const UX = (() => {
     ['weather', '🌦️', 'Weather watch', ['radar', 'rivers', 'fog', 'lightning']],
     ['happening', '🎪', 'What\'s happening', ['news', 'people', 'board']],
     ['outdoors', '🥾', 'Outdoors', ['trails', 'wild', 'rivers']],
+    ['park', '🏞️', 'Park day', ['parkroads', 'parking', 'snow', 'bears']],
     ['night', '🌌', 'Night sky', ['stars', 'planes']],
   ];
   const want = () => ({ ...Object.fromEntries(ALL.map(x => [x[0], !!BASE[x[0]]])), ...store.get('show', {}) });
@@ -195,6 +203,7 @@ const UX = (() => {
     const out = [];
     (L.alerts || []).forEach((a, i) => (!Live.alertHere || Live.alertHere(a)) && out.push(`<button class="uxalert" data-alert="${i}"><span>⚠️</span><div><b>${esc(a.event)}</b><small>${esc((a.description || a.headline || '').replace(/^\*\s*/, '').replace(/\s*\*\s*/g, ' · '))}</small></div></button>${window.Hazards && Hazards.isFlood(a) ? `<button class="uxhz" data-hz="flood" data-i="${i}">🌊 What this means near you<i>›</i></button>` : ''}`));
     if ((L.fires || []).length) out.push(`<button class="uxalert fire" data-fly="fire"><span>🔥</span><div><b>${L.fires.length} fire${L.fires.length > 1 ? 's' : ''} spotted by satellite</b><small>Heat detections in the last 24 hours. Tap to see where.</small></div></button><button class="uxhz" data-hz="fire">🧭 Wind and possible spread<i>›</i></button>`);
+    if (window.Park) try { const sn = Park.urgentHTML(); if (sn) out.push(sn); } catch (e) { console.warn('[ux] park', e); }
     const closed = (L.traffic.incidents || []).filter(n => /clos/i.test(n.title + ' ' + (n.desc || '')));
     if (closed.length) out.push(`<button class="uxalert road" data-fly="closed"><span>🚧</span><div><b>${closed.length === 1 ? esc(closed[0].title) : closed.length + ' roads closed'}</b><small>${closed.slice(closed.length === 1 ? 0 : 0, 3).map(n => esc(closed.length === 1 ? (n.desc || '').slice(0, 120) : n.title)).join(' · ')}</small></div></button>`);
     return out.length ? `<div class="uxsec"><div class="uxeyebrow hot">Heads up</div>${out.join('')}</div>` : '';
@@ -254,18 +263,19 @@ const UX = (() => {
     if (window.Biz) try { return Biz.todayHTML(); } catch (e) { console.warn('[ux] biz', e); }
     return `<div class="uxsponsor"><span class="tag">Featured</span><b>Your restaurant or shop here</b><small>Local businesses will be able to feature a deal or tonight's special right here. Own one?</small><button class="uxlink" data-hub="board">Post to the local board for free ›</button></div>`;
   }
+  function inPark() { if (window.Park) try { return Park.todayHTML(); } catch (e) { console.warn('[ux] park', e); } return ''; }
   const OD = part => { try { return window.Outdoors ? Outdoors.todayHTML(part) : ''; } catch (e) { return ''; } };
   function market() { if (window.Market) try { return Market.todayHTML(); } catch (e) { console.warn('[ux] market', e); } return ''; }
   function chips(list) { return `<div class="uxchips">${list.map(([tab, ic, l]) => `<button data-hub="${tab}">${ic} ${esc(l)}</button>`).join('')}</div>`; }
   function today(el) {
     const w = who(), date = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
     const parts = {
-      visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('Getting around', 'roads', roads(), 'Roads'), section('Dollywood right now', '', OD('dolly')), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), section('Out in the mountains', '', OD('fireflies')), sponsor()],
-      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), section('Fishing right now', '', OD('fishing')), section('Out in the mountains', '', OD('fireflies')), market(), sponsor()],
-      explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('Best views now', 'go', worthTop(3), 'All places'), section('Out in the mountains', '', OD('fireflies')), section('Fishing right now', '', OD('fishing')), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
+      visitor: [section('Worth going right now', 'go', worthTop(3), 'All places'), section('In the park today', 'park', inPark()), section('Getting around', 'roads', roads(), 'Roads'), section('Dollywood right now', '', OD('dolly')), section('Tomorrow\'s sunrise', 'sky', sunrise(), 'Forecast'), section('Coming up', 'events', events(), 'Calendar'), section('Out in the mountains', '', OD('fireflies')), sponsor()],
+      local: [section('Your morning brief', 'today', brief(), 'Local hub'), section('In the park today', 'park', inPark()), section('Coming up', 'events', window.Events ? events() : '', 'Calendar'), section('Rivers', 'alerts', rivers(), 'My alerts'), section('Fishing right now', '', OD('fishing')), section('Out in the mountains', '', OD('fireflies')), market(), sponsor()],
+      explorer: [section('Sunrise and fog', 'sky', sunrise(), 'Forecast'), section('In the park today', 'park', inPark()), section('Best views now', 'go', worthTop(3), 'All places'), section('Out in the mountains', '', OD('fireflies')), section('Fishing right now', '', OD('fishing')), section('Rivers', 'alerts', rivers(), 'Alerts'), section('Out there', 'trails', chips([['trails', '🥾', 'Trail reports'], ['wild', '🐻', 'Sightings'], ['memory', '🕰️', 'Old photos']])), section('Coming up', 'events', events(), 'Calendar')],
     }[w];
     el.innerHTML = `<header class="uxtop"><div><small>${esc(date)}</small><b>${greet()}${w === 'local' ? ', neighbor' : ''}.</b></div><div class="uxchipsr"><button class="uxwho" data-home aria-label="Change your town">📍 ${esc(home().n)} ▾</button><button class="uxwho" data-who aria-label="Change who this is for">${WHO.find(x => x[0] === w)[1]} ${esc(WHO.find(x => x[0] === w)[2])} ▾</button></div></header>
-      <div class="uxbody">${urgent()}${weather()}${window.Sky ? Sky.today(w) : ''}${parts.join('')}${window.Grow ? Grow.todayCard() : ''}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Events from the town calendars. Streams from USGS. Dollywood waits powered by Queue-Times.com.</p></div>`;
+      <div class="uxbody">${urgent()}${weather()}${window.Sky ? Sky.today(w) : ''}${parts.join('')}${window.Grow ? Grow.todayCard() : ''}<p class="uxfine">Weather from Open-Meteo and the National Weather Service. Drive times from TomTom. Park roads, trails and bears from the National Park Service; snow from NOAA. Events from the town calendars. Streams from USGS. Dollywood waits powered by Queue-Times.com.</p></div>`;
     if (window.Locals && Locals.rings) Locals.rings(el);
   }
 
