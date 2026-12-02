@@ -222,7 +222,7 @@
     c.innerHTML = `<button class="x" aria-label="Close">✕</button>${html}`;
     c.hidden = false; c.classList.remove('in', 'out'); void c.offsetWidth; c.classList.add('in');
     c.querySelector('.x').onclick = closeCard;
-    c.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const [lng, lat, z] = b.dataset.fly.split(',').map(Number); const m = mapOf(); if (window.Social && document.body.dataset.view !== 'map') Social.setView('map'); m && m.flyTo({ center: [lng, lat], zoom: z || 13.2, pitch: 58, duration: 2600, essential: true }); });
+    c.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const [lng, lat, z] = b.dataset.fly.split(',').map(Number); const m = mapOf(); if (!isFinite(lng) || !isFinite(lat)) return; if (window.Social && document.body.dataset.view !== 'map') Social.setView('map'); m && m.flyTo({ center: [lng, lat], zoom: z || 13.2, pitch: 58, duration: 2600, essential: true }); });
     return c;
   }
   function closeCard() { const c = document.getElementById('pkcard'); if (!c || c.hidden) return; c.classList.remove('in'); c.classList.add('out'); setTimeout(() => { c.hidden = true; c.classList.remove('out'); }, 240); }
@@ -234,7 +234,7 @@
       ${(r.why || []).length ? `<ul class="pkwhy">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p>No closures posted by the Park Service right now.</p>`}
       ${r.status === 'closed' && k === 'newfound' ? '<div class="tip">To cross the mountains while Newfound Gap Road is closed, the usual way around is I-40 through the Pigeon River Gorge.</div>' : ''}
       ${src('From the National Park Service' + (r.live ? ' and live TomTom traffic' : ''), base.link)}
-      <div class="acts"><button class="btn" data-fly="${base.lng},${base.lat},12">Fly there</button></div>`);
+      ${base.lng != null ? `<div class="acts"><button class="btn" data-fly="${base.lng},${base.lat},12">Fly there</button></div>` : ''}`);
   }
   function trailCard(t) {
     card(`<div class="k">🥾 Trail ${t.status === 'closed' ? 'closure' : 'notice'}</div><h3>${esc(t.name)}</h3><div class="pkst st-${t.status}"><i></i>${t.status === 'closed' ? 'Closed' : 'Heads up'}</div>
@@ -282,7 +282,7 @@
     if (!S.park) { if (!S.loaded) load(); return ''; }
     const rows = [];
     const main = ['newfound', 'cadescove', 'littleriver', 'kuwohi'].map(k => ({ k, r: roadStatus(k), b: roadOf(k) })).filter(x => x.b);
-    rows.push(`<div class="pkroads">${main.map(({ k, r }) => `<button data-park="road" data-k="${k}" class="st-${r.status}"><i></i><b>${esc(SHORT[k])}</b><small>${r.night ? 'Closed tonight' : r.seasonal && r.status === 'closed' ? 'Closed for winter' : STATUS[r.status === 'info' ? 'open' : r.status][0]}</small></button>`).join('')}</div>`);
+    rows.push(`<div class="pkroads">${main.map(({ k, r }) => `<button data-park="road" data-k="${k}" class="st-${r.status}"><i></i><b>${esc(SHORT[k])}</b><small>${r.night ? 'Closed tonight' : r.seasonal && r.status === 'closed' ? 'Closed for winter' : (STATUS[r.status] || STATUS.open)[0]}</small></button>`).join('')}</div>`);
     const otherClosed = (S.park.roads || []).filter(r => !main.some(x => x.k === r.key) && r.status === 'closed').length;
     const trailsClosed = (S.park.trails || []).filter(t => t.status === 'closed').length;
     if (otherClosed || trailsClosed) rows.push(`<button class="pkrow" data-park="go" data-k="parkroads"><span>🚧</span><div><b>${[otherClosed && `${otherClosed} more park road${otherClosed > 1 ? 's' : ''} closed`, trailsClosed && `${trailsClosed} trail${trailsClosed > 1 ? 's' : ''} closed`].filter(Boolean).join(', ')}</b><small>See them on the map</small></div><i>›</i></button>`);

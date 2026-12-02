@@ -209,7 +209,7 @@ def fetch_snow():
     for p, d in zip(PEAKS, j):
         h, c = d.get('hourly') or {}, d.get('current') or {}
         sf = [x or 0 for x in h.get('snowfall') or []]  # cm per hour
-        temps = h.get('temperature_2m') or []
+        temps = [x for x in (h.get('temperature_2m') or []) if x is not None]
         start = 0 if hour >= 15 or hour < 8 else (15 - hour)
         night = sf[start:start + (tonight_n or 17)]
         depth_m = c.get('snow_depth')
