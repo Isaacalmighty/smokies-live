@@ -19,11 +19,11 @@ async function load(): Promise<string> {
   if (!r.ok) throw new Error('adsb.lol ' + r.status);
   const j = await r.json();
   const now = j.now ? Math.round(j.now / (j.now > 1e11 ? 1000 : 1)) : Math.round(Date.now() / 1000);
-  // [hex, callsign, lng, lat, altitude ft (0 = on the ground), ground speed kt, track deg, climb ft/min, type, registration, seconds since seen]
+  // [hex, callsign, lng, lat, altitude ft (0 = on the ground), ground speed kt, track deg, climb ft/min, type, registration, seconds since seen, category]
   const ac = (j.ac ?? []).filter((a: any) => a.lat != null && a.lon != null && (a.seen_pos ?? 0) < 60).map((a: any) => [
     a.hex, String(a.flight ?? '').trim(), +a.lon.toFixed(4), +a.lat.toFixed(4),
     a.alt_baro === 'ground' ? 0 : Math.round(a.alt_geom ?? a.alt_baro ?? 0), Math.round(a.gs ?? 0), Math.round(a.track ?? a.true_heading ?? 0),
-    Math.round(a.geom_rate ?? a.baro_rate ?? 0), a.t ?? '', a.r ?? '', Math.round(a.seen_pos ?? 0),
+    Math.round(a.geom_rate ?? a.baro_rate ?? 0), a.t ?? '', a.r ?? '', Math.round(a.seen_pos ?? 0), a.category ?? '',
   ]);
   return JSON.stringify({ now, ac, src: 'adsb.lol (ODbL)' });
 }

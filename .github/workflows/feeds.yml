@@ -35,6 +35,13 @@ jobs:
           NPS_API_KEY: ${{ secrets.NPS_API_KEY }}
           PROBE: ${{ inputs.probe && '1' || '0' }}
         run: python3 scripts/fetch_feeds.py feeds/live
+      - name: Sky (northern lights, lightning, park air)
+        # NOAA space weather, GOES-19 lightning and the park's Look Rock station; if it fails, the last sky.json stays
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          pip install -q --disable-pip-version-check h5py numpy
+          python3 scripts/fetch_sky.py feeds/live
       - uses: denoland/setup-deno@v2
         continue-on-error: true
         with:
