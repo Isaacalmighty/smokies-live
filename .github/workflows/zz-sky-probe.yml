@@ -6,7 +6,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          set +e
-          for u in "https://api.adsb.lol/v2/point/35.7/-83.5/60" "https://api.adsb.lol/v2/lat/35.7/lon/-83.5/dist/60" "https://opendata.adsb.fi/api/v2/lat/35.7/lon/-83.5/dist/60" "https://api.open-meteo.com/v1/forecast?latitude=35.7&longitude=-83.5&hourly=visibility,cloud_cover_low&forecast_days=1" "https://www.nps.gov/featurecontent/ard/webcams/images/grsmpkwebcam.jpg" "https://www.nps.gov/featurecontent/ard/webcams/images/grsmlrwebcam.jpg" "https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt" "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json"; do echo "== $u"; curl -s -m 20 -H "Origin: https://smokieslive.tech" -o out.tmp -w "%{http_code} %{size_download}\n" -D h.tmp "$u"; grep -i "access-control-allow-origin\|content-type" h.tmp; head -c 400 out.tmp | tr -d '\0'; echo; done
-          curl -s -m 20 -X OPTIONS -H "Origin: https://smokieslive.tech" -H "Access-Control-Request-Method: GET" -D - -o /dev/null https://api.adsb.lol/v2/point/35.7/-83.5/60; curl -s -D - -o /dev/null https://api.adsb.lol/v2/point/35.7/-83.5/60
+      - uses: actions/checkout@v4
+      - run: pip install -q h5py numpy
+      - run: python3 scripts/fetch_sky.py out && python3 -c "import json;d=json.load(open('out/sky.json'));d['lightning']['strikes']=d['lightning']['strikes'][:3];print(json.dumps(d,indent=1)[:6000])"
+      - run: curl -s https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt | head -c 5000
