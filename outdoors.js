@@ -82,7 +82,7 @@
   const scoreColor = n => n >= 8 ? '#5fc27e' : n >= 6 ? '#b7d35a' : n >= 4 ? '#f2c14e' : '#e8775a';
   const scoreWord = n => n >= 8 ? 'Great' : n >= 6 ? 'Good' : n >= 4 ? 'Fair' : 'Poor';
   const flowWord = x => x.ratio == null ? (x.rise > 1.3 ? 'rising fast' : 'flow normal for here unknown') : x.ratio > 2.5 ? 'high and muddy' : x.ratio > 1.6 ? 'running high' : x.ratio < 0.45 ? 'very low' : x.ratio < 0.7 ? 'a little low' : 'normal flow';
-  function ring(n) { const c = 2 * Math.PI * 15, p = Math.max(0.04, n / 10); return `<span class="odring" style="--c:${scoreColor(n)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(c * p).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${n}</b></span>`; }
+  function ring(n) { n = Math.max(0, Math.min(10, Math.round(Number(n) || 0))); const c = 2 * Math.PI * 15, p = Math.max(0.04, n / 10); return `<span class="odring" style="--c:${scoreColor(n)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(c * p).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${n}</b></span>`; }
   function fishRow(x, i) {
     return `<button class="odfish" data-od="fish:${esc(x.id)}" style="animation-delay:${i * 60}ms">${ring(x.score)}<span class="t"><b>${esc(x.name)}</b><small>${x.tempF != null ? `${x.tempFrom ? 'about ' : ''}${Math.round(x.tempF)}°F water · ` : ''}${esc(flowWord(x))}</small></span><i>${scoreWord(x.score)}</i></button>`;
   }
@@ -100,7 +100,7 @@
     const open = d.rides.filter(r => r.open), live = fresh && open.length > 0;
     return { d, live, open, waits: [...open].sort((a, b) => (b.w || 0) - (a.w || 0)) };
   }
-  const waitTag = w => `<span class="odwait" style="--c:${w >= 45 ? '#e8775a' : w >= 20 ? '#f2c14e' : '#5fc27e'}">${w ? w + ' min' : 'Walk on'}</span>`;
+  const waitTag = w => (w = Math.max(0, Math.round(Number(w) || 0)), `<span class="odwait" style="--c:${w >= 45 ? '#e8775a' : w >= 20 ? '#f2c14e' : '#5fc27e'}">${w ? w + ' min' : 'Walk on'}</span>`);
   function dollyCard(alwaysShow) {
     const x = dolly(); if (!x) return '';
     if (!x.live) return alwaysShow ? `<button class="odcard odcl" data-od="dolly"><div class="odhead"><span class="odic">🎢</span><div><b>Dollywood</b><small>Closed right now · waits show when the park opens</small></div></div></button>` : '';
@@ -141,7 +141,7 @@
       h = `<div class="k">✨ Synchronous fireflies · Elkmont</div><h3>${s.phase === 'on' ? 'Out now' : `Peak about ${md(s.peak)}`}</h3>
         <p>Thousands of fireflies at Elkmont flash together in waves for about two weeks each spring. They come out when the ground has stored enough warmth since March 1, so we count that warmth from Elkmont's weather and fill in the rest with the forecast and the last few years.</p>
         <div class="odtable"><div><span>First flashes</span><b>${md(s.start)}</b></div><div><span>Peak nights</span><b>${md(addDays(s.peak, -3))} to ${md(addDays(s.peak, 3))}</b></div><div><span>Usual peak</span><b>${md(s.f.usual_peak)}</b></div></div>
-        <div class="odpast">${s.f.past.map(p => `<span>${p.year}<b>${md(p.peak)}</b></span>`).join('')}</div>
+        <div class="odpast">${s.f.past.map(p => `<span>${esc(p.year)}<b>${md(p.peak)}</b></span>`).join('')}</div>
         <div class="tip">Seeing them at Elkmont takes a parking pass from the Park Service's lottery on Recreation.gov, usually held in late April. Red light only, stay on the trail, and no flash photos.</div>
         <div class="m">Model: Faust and Weston (2009), 15 years of Elkmont records. Weather: Open-Meteo. ${s.f.peak_firm ? 'The date is inside the 16-day forecast.' : 'An estimate: it firms up as spring goes on.'}</div>
         <div class="acts"><button class="btn" data-odfly="ff">See Elkmont on the map</button></div>`;
@@ -172,7 +172,7 @@
       h = `<div class="k">🎢 Dollywood · Pigeon Forge</div><h3>${x.live ? 'Ride waits right now' : 'Closed right now'}</h3>
         ${x.live ? `<div class="odwaits">${x.waits.map(r => `<div><span>${esc(clean(r.n))}<small>${esc(r.land)}</small></span>${waitTag(r.w)}</div>`).join('')}</div>` : '<p>Waits show here while the park is open.</p>'}
         ${x.d.rides.some(r => !r.open) && x.live ? `<p class="odfine">Not running now: ${x.d.rides.filter(r => !r.open).map(r => esc(clean(r.n))).join(', ')}</p>` : ''}
-        <div class="m">Updated ${ago(x.d.t)}. <a href="${esc(x.d.creditUrl)}" target="_blank" rel="noopener">${esc(x.d.credit)}</a>. Not connected to Dollywood.</div>
+        <div class="m">Updated ${ago(x.d.t)}. <a href="${/^https:\/\//.test(x.d.creditUrl || '') ? esc(x.d.creditUrl) : 'https://queue-times.com/'}" target="_blank" rel="noopener">${esc(x.d.credit)}</a>. Not connected to Dollywood.</div>
         <div class="acts"><button class="btn" data-odfly="dolly">Show on the map</button></div>`;
     }
     if (!h) return;
