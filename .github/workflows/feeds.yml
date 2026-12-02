@@ -51,6 +51,12 @@ jobs:
         env:
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
         run: python3 scripts/fetch_locals.py feeds/live
+      - name: Park roads, trails, bears and snow
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          NPS_API_KEY: ${{ secrets.NPS_API_KEY }}
+        run: python3 scripts/fetch_park.py feeds/live
       - name: Publish
         if: github.ref == 'refs/heads/main'
         working-directory: feeds

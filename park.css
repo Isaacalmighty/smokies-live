@@ -1,0 +1,94 @@
+/* ---------- In the park (park.js): map pins, cards and the Today rows ---------- */
+.pkm{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.pkm-in{position:relative;display:flex;flex-direction:column;align-items:center;animation:pkin .55s var(--ease-out) both;transform-origin:50% 100%}
+@keyframes pkin{0%{opacity:0;transform:translateY(10px) scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+.pkm:active .pkm-in{transform:scale(.92);transition:transform .12s}
+
+/* road status pills */
+.pkm-road .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(14,20,16,.88);border:1.5px solid var(--c);box-shadow:0 4px 14px rgba(0,0,0,.45);font-size:12px;font-weight:600;color:#f4efe4;white-space:nowrap}
+.pkm-road .pill i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.pkm-road .pill b{color:var(--c);font-weight:700}
+.st-open{--c:#7fe08a}.st-caution{--c:#ffb547}.st-closed{--c:#ff5a4f}.st-info{--c:#9cc0e0}
+.pkm-road.st-closed .pill i{animation:pkpulse 2.4s ease-in-out 3}
+@keyframes pkpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 0%,transparent)}}
+
+/* round pins: closed trails and bears */
+.pkm-dot .dot,.pkm-bear .dot{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f4efe4;border:2.5px solid var(--c,#c98a4a);box-shadow:0 4px 12px rgba(0,0,0,.45);font-size:17px}
+.pkm-dot .dot i,.pkm-bear .dot i{position:absolute;right:-5px;top:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--c,#c98a4a);color:#fff;font:800 11px/1 system-ui,sans-serif;font-style:normal;border:2px solid #fff}
+.pkm-bear{--c:#b4783e}.pkm-bear.k-closure{--c:#ff5a4f}.pkm-bear.k-warning{--c:#ffb547}.pkm-bear.k-sighting .dot{width:28px;height:28px;font-size:14px;background:#e9f3e4}
+
+/* snow on the peaks */
+.pkm-snow .snow{display:flex;align-items:center;gap:5px;padding:5px 10px 5px 7px;border-radius:12px;background:rgba(14,22,30,.86);border:1.5px solid rgba(190,225,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);color:#eaf5ff;white-space:nowrap}
+.pkm-snow .snow em{font-style:normal;font-size:15px;color:#bfe3ff}
+.pkm-snow .snow b{font:700 14px var(--font-data)}
+.pkm-snow .snow small{font-size:11px;color:#a9c4d8}
+.pkm-snow.has .snow{background:linear-gradient(180deg,rgba(240,248,255,.96),rgba(208,230,250,.94));color:#123047;border-color:#fff}
+.pkm-snow.has .snow em{color:#3a8fd0}.pkm-snow.has .snow small{color:#3d5d75}
+.pkm-snow.tonight .snow em{display:inline-block;animation:pkspin 6s linear 2}
+@keyframes pkspin{to{transform:rotate(360deg)}}
+.pkm .cap{margin-top:3px;padding:1px 7px;border-radius:7px;background:rgba(14,20,16,.85);font-size:10.5px;font-weight:700;color:#f4efe4;white-space:nowrap}
+.pkm-snow.tonight .cap{background:#3a8fd0;color:#fff}
+
+/* trailhead parking */
+.pkm-lot .lot{position:relative;display:grid;place-items:center;width:34px;height:34px}
+.pkm-lot .lot b{position:relative;z-index:1;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#2563c9;color:#fff;font:800 15px/1 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.pkm-lot svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pkm-lot circle{fill:rgba(14,20,16,.82);stroke:rgba(255,255,255,.22);stroke-width:3.5}
+.pkm-lot circle.v{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dasharray .8s var(--ease-out)}
+.lv-low{--c:#7fe08a}.lv-mid{--c:#f2d14e}.lv-high{--c:#ffa047}.lv-full{--c:#ff5a4f}.lv-closed{--c:#8a8f8c}
+.pkm-lot .cap{color:var(--c)}
+.pkm-lot.lv-closed .lot b{background:#6b706d}
+
+/* the card */
+#pkcard{position:fixed;z-index:13;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(390px,calc(100vw - 24px));max-height:62vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);background:var(--glass-strong,rgba(14,20,16,.94))}
+#pkcard.in{animation:pkcardin .5s var(--ease-out) both}
+#pkcard.out{animation:pkcardout .24s ease-in both}
+@keyframes pkcardin{from{opacity:0;transform:translate(-50%,24px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pkcardout{to{opacity:0;transform:translate(-50%,18px)}}
+#pkcard .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+#pkcard .k{font-size:12px;font-weight:700;color:var(--sun,#f2c14e);letter-spacing:.04em}
+#pkcard h3{margin:4px 30px 8px 0;font-family:var(--font-display);font-size:22px}
+#pkcard h3 small{font-size:13px;color:var(--ink-faint);font-family:var(--font-data);font-weight:400}
+#pkcard p{margin:0 0 8px;color:var(--ink-dim);line-height:1.5}
+#pkcard p b{color:var(--ink)}
+#pkcard img{width:100%;border-radius:10px;margin-bottom:8px;max-height:200px;object-fit:cover}
+#pkcard .m{color:var(--ink-faint);font-size:11.5px;line-height:1.45;margin-top:6px}
+#pkcard .m a{color:#9fd3ff}
+#pkcard .tip{margin:8px 0;padding:9px 11px;border-radius:10px;background:rgba(242,193,78,.12);font-size:12.5px;line-height:1.45}
+#pkcard .acts{display:flex;gap:8px;margin-top:10px}
+.pkst{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font-weight:700;font-size:14px}
+.pkst i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pkst span{color:var(--ink-dim);font-weight:500}
+.pkwhy{margin:0 0 6px;padding-left:18px;color:var(--ink-dim);font-size:13.5px;line-height:1.5}
+.pkwhy li{margin-bottom:3px}
+.pkwhy b{color:var(--ink)}
+.pksnow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.pksnow div{padding:9px 8px;border-radius:11px;background:rgba(190,225,255,.08);text-align:center}
+.pksnow b{display:block;font:700 19px var(--font-data);color:#dff0ff}
+.pksnow small{font-size:11px;color:var(--ink-faint)}
+.pkbars{display:flex;align-items:flex-end;gap:3px;height:74px;margin:6px 0 12px;padding-bottom:14px}
+.pkbars div{position:relative;flex:1;height:100%;display:flex;align-items:flex-end}
+.pkbars i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--c);opacity:.75;transform-origin:bottom;animation:pkbar .7s var(--ease-out) both}
+.pkbars div.now i{opacity:1;box-shadow:0 0 0 2px #fff}
+.pkbars small{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--ink-faint);white-space:nowrap}
+@keyframes pkbar{from{transform:scaleY(0)}}
+
+/* Today */
+.pktoday{display:flex;flex-direction:column;gap:8px}
+.pkroads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkroads button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px 10px 28px;position:relative;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;cursor:pointer;transition:transform .25s var(--ease-out)}
+.pkroads button:active{transform:scale(.97)}
+.pkroads button i{position:absolute;left:11px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.pkroads b{font-size:14px}
+.pkroads small{font-size:12.5px;font-weight:700;color:var(--c)}
+.pkrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;cursor:pointer;transition:transform .25s var(--ease-out)}
+.pkrow:active{transform:scale(.98)}
+.pkrow>span{font-size:20px}
+.pkrow>div{flex:1;min-width:0}
+.pkrow b{display:block;font-size:14.5px}
+.pkrow small{display:block;color:var(--ink-dim);font-size:12.5px;line-height:1.35;margin-top:1px}
+.pkrow>i{font-style:normal;color:var(--ink-faint);font-size:20px}
+.pkrow.hot{border-color:rgba(127,190,255,.5);background:linear-gradient(90deg,rgba(80,150,230,.18),rgba(80,150,230,.04))}
+.uxalert.snowy{border-color:rgba(127,190,255,.5);background:linear-gradient(90deg,rgba(80,150,230,.22),rgba(80,150,230,.06))}
+@media (min-width:761px){#pkcard{bottom:24px}}
+@media (prefers-reduced-motion:reduce){.pkm-in,#pkcard.in,.pkbars i{animation:none}}
