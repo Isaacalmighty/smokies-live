@@ -8,5 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q h5py numpy
-      - run: python3 scripts/fetch_sky.py out && python3 -c "import json;d=json.load(open('out/sky.json'));d['lightning']['strikes']=d['lightning']['strikes'][:3];print(json.dumps(d,indent=1)[:6000])"
-      - run: curl -s https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt | head -c 5000
+      - run: python3 scripts/fetch_sky.py out && python3 -c "import json;d=json.load(open('out/sky.json'));d["lightning"]["strikes"]=d["lightning"]["strikes"][:3];d["aurora"]["kp_3day"]=0;print(json.dumps(d,indent=1)[:6000])"
+      - run: curl -s https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt | tail -c 4000

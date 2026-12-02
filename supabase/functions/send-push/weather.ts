@@ -51,6 +51,42 @@ export async function weatherAlerts() {
       msg: { title: `${p.event} for your area`, body: `Until ${until(p.ends || p.expires)}. ${words}`.slice(0, 240), url: '#today', tag: 'wx' + p.event.replace(/\W/g, ''), urgent: /Tornado Warning|Flash Flood Warning|Evacuation|Shelter|Civil|Dam Break|Fire Warning/.test(p.event) },
     });
   }
+  return out.concat(await auroraAlerts());
+}
+
+// Northern lights. Rare this far south (a few nights in a strong year), so when NOAA says the
+// lights could reach us it's worth a heads-up: once in the afternoon if a big storm is forecast for
+// tonight, and once if it's actually happening after dark. Goes to everyone in the area with
+// weather alerts on.
+const AREA = [{ type: 'Polygon', coordinates: [[[-84.8, 34.9], [-82.0, 34.9], [-82.0, 36.6], [-84.8, 36.6], [-84.8, 34.9]]] }];
+function sunAlt(d: Date, lat = 35.65, lng = -83.5) { // degrees above the horizon, good to about a degree
+  const R = Math.PI / 180, n = d.valueOf() / 864e5 - 10957.5, L = (280.46 + 0.9856474 * n) * R, g = (357.528 + 0.9856003 * n) * R;
+  const lam = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, eps = 23.439 * R, dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), gmst = (280.46061837 + 360.98564736629 * n) * R;
+  const H = gmst + lng * R - ra;
+  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(H)) / R;
+}
+async function auroraAlerts() {
+  const out: any[] = [];
+  try {
+    const now = new Date(), dark = sunAlt(now) < -12;
+    const night = new Date(now.valueOf() - 12 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); // the evening this night began
+    const k1 = await fetch('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json').then(r => r.ok ? r.json() : []);
+    const kpNow = Math.max(0, ...k1.slice(-10).map((x: any) => +x.estimated_kp || 0));
+    const fc = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(r => r.ok ? r.json() : []);
+    const soon = fc.map((r: any) => Array.isArray(r) ? { t: r[0], kp: +r[1] } : { t: r.time_tag, kp: +r.kp })
+      .filter((r: any) => r.t && r.t !== 'time_tag').filter((r: any) => { const t = new Date(r.t.replace(' ', 'T') + 'Z').valueOf(); return t > now.valueOf() - 3 * 3600e3 && t < now.valueOf() + 15 * 3600e3; });
+    const kpSoon = Math.max(0, ...soon.map((r: any) => r.kp));
+    const h = +now.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false });
+    const add = async (id: string, title: string, body: string) => {
+      const { data: done } = await db.from('pushed_alerts').select('id').eq('id', id).maybeSingle();
+      if (!done) out.push({ id, event: 'Aurora', shapes: AREA, msg: { title, body, url: '#sky', tag: 'aurora' } });
+    };
+    if (dark && kpNow >= 6.67) await add('aurora-now-' + night, 'Northern lights possible right now',
+      `A strong solar storm is under way (Kp ${kpNow.toFixed(1)}). Get somewhere dark with a clear view north, like Newfound Gap or the Foothills Parkway, and try your phone camera: it picks up the glow before your eyes do.`);
+    else if (h >= 12 && h < 21 && kpSoon >= 7) await add('aurora-watch-' + now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), 'Northern lights could reach the Smokies tonight',
+      `NOAA expects a strong solar storm tonight (Kp ${kpSoon.toFixed(0)}). If the sky is clear, look low in the north after dark from a high, dark spot. Smokies Live will tell you if it starts.`);
+  } catch (_) { /* space weather is a bonus; never block weather warnings */ }
   return out;
 }
 

@@ -171,14 +171,26 @@ def park_air():
     txt = get('https://www.nps.gov/featurecontent/ard/webcams/json/grsmjson.txt').decode('utf-8', 'replace')
     try: j = json.loads(txt)
     except Exception: j = json.loads(re.sub(r',\s*([}\]])', r'\1', txt))  # the file sometimes has trailing commas
-    keep = {}
-    for k, v in j.items():
-        if re.search(r'ozone|pm|particul|visual|visib|aqi|haze|temp|humid|wind|date|time|updated|lr|lookrock', k, re.I) and isinstance(v, (str, int, float)):
-            keep[k] = v if not isinstance(v, str) else re.sub('<[^>]+>', '', v)[:120]
-    keep['_cams'] = {'lookrock': 'https://www.nps.gov/featurecontent/ard/webcams/images/grsmlarge.jpg',
-                     'purchase': 'https://www.nps.gov/featurecontent/ard/webcams/images/grpklarge.jpg'}
-    return keep
-
+    clean = lambda v: re.sub(r'<[^>]+>|&[a-z]+;', lambda m: {'&micro;': 'µ'}.get(m.group(0), ''), str(v)).strip()[:60]
+    sites = []
+    for k, site in j.items():
+        if not (k.startswith('SITE') and isinstance(site, dict)): continue
+        got = {'name': clean(site.get('name', '')).replace('at ', '', 1)}
+        for m, d in site.items():
+            if not isinstance(d, dict) or d.get('display') != 'true': continue
+            if d.get('AQItext') in (None, 'Not Available') and not d.get('hourly'): continue
+            if str(d.get('average', '')) == '-99' and str(d.get('hourly', '')) in ('0', '-99'): continue
+            got[m] = {x: clean(d[x]) for x in ('hourly', 'average', 'NOWCAST', 'AQItext', 'AQIcolor', 'units', 'datadate') if x in d}
+        if len(got) > 1: sites.append(got)
+    cams = {}
+    for key, name, f in (('lookrock', 'Look Rock, looking east', 'grsmlarge.jpg'), ('purchase', 'Purchase Knob', 'grpklarge.jpg'), ('kuwohi', 'Kuwohi (Clingmans Dome)', 'grcdlarge.jpg')):
+        u = 'https://www.nps.gov/featurecontent/ard/webcams/images/' + f
+        try:
+            req = urllib.request.Request(u, method='HEAD', headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                if r.status == 200 and 'image' in r.headers.get('Content-Type', ''): cams[key] = {'name': name, 'url': u}
+        except Exception: pass
+    return {'sites': sites, 'cams': cams, 'updated': clean(j.get('imagedate', '')).replace('Updated ', '')}
 
 
 part('aurora', aurora)
