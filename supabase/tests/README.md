@@ -133,3 +133,9 @@ Local events for one family group (no new SQL; uses the group rules from update 
     psql -d t -f group_events_test.sql
 
 Expected: a stranger can't post into the group; strangers, friends outside the group, signed-out people and search never see the family event; members see it; someone who leaves the group stops seeing it.
+
+Safety check of 12/2 (update 60), after the full setup:
+
+    psql -d t -f ../60_security_dec2.sql -f security_dec2_test.sql
+
+Expected: every line starts with "ok": website notification sign-ups only go to real browser push services, odd phone tokens are refused, signed-out sign-ups stop at 300 an hour while existing ones can still refresh, one account keeps its newest 15 devices, the helpers can't be called directly, and "I'm going" links that run code are refused.
