@@ -47,7 +47,7 @@ body[data-pkz=mid] .pkm-road.minor .pill b{display:none}
 body[data-pkz=mid] .pkm-lot.lv-low .cap{display:none}
 
 /* the card */
-#pkcard{position:fixed;z-index:13;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(390px,calc(100vw - 24px));max-height:62vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);background:var(--glass-strong,rgba(14,20,16,.94))}
+#pkcard{position:fixed;z-index:13;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(390px,calc(100vw - 24px));max-height:62vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);background:#0f1612;backdrop-filter:none;-webkit-backdrop-filter:none}
 #pkcard.in{animation:pkcardin .5s var(--ease-out) both}
 #pkcard.out{animation:pkcardout .24s ease-in both}
 @keyframes pkcardin{from{opacity:0;transform:translate(-50%,24px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}

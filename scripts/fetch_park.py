@@ -132,7 +132,7 @@ def fetch_closures():
             hit_road = True
             R = roads[k]
             if st in ('closed', 'caution') and rank[st] >= rank[R['status']]: R['status'] = st
-            R['why'].append(title); R['links'].append(item['link'])
+            R['why'].append(F.clean(desc, 220) if desc and len(desc) > len(title) else title); R['links'].append(item['link'])
             if item['seasonal'] and st == 'closed': R['seasonal'] = True
         names = []
         for m in TRAIL_RX.finditer(f'{a.get("title") or ""}. {a.get("description") or ""}'):
