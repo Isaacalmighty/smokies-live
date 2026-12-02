@@ -191,9 +191,13 @@ def season(prev):
         n = sum(date.fromisoformat(p['start']).timetuple().tm_yday for p in bloom_past) / len(bloom_past)
         usual = date(by, 1, 1) + timedelta(days=round(n) - 1)
     # soil right now (cove) and this spring's warm-up date if it already happened
-    cs = om('https://api.open-meteo.com/v1/forecast', clat, clng, celev, past_days=92, forecast_days=7,
-            daily='soil_temperature_0_to_7cm_mean')['daily']
-    cur = {date.fromisoformat(t): v for t, v in zip(cs['time'], cs['soil_temperature_0_to_7cm_mean']) if v is not None}
+    cs = om('https://api.open-meteo.com/v1/forecast', clat, clng, celev, past_days=92, forecast_days=3,
+            hourly='soil_temperature_6cm')['hourly']
+    cur = {}
+    for t, v in zip(cs['time'], cs['soil_temperature_6cm']):
+        if v is not None:
+            cur.setdefault(date.fromisoformat(t[:10]), []).append(v)
+    cur = {d: sum(v) / len(v) for d, v in cur.items()}
     week = [cur.get(TODAY - timedelta(days=i)) for i in range(7)]
     week = [v for v in week if v is not None]
     started = warm_day({d: v for d, v in cur.items() if d.year == by}) if TODAY.year == by else None
@@ -204,8 +208,9 @@ def season(prev):
         'need': 50,
         'started': iso(started),
         'usual_start': iso(usual),
-        # peak low-elevation ephemerals run about three weeks after the soil warms
-        'usual_peak': iso(usual + timedelta(days=21)) if usual else None,
+        # the first ones (hepatica, bloodroot) open as the soil warms; trillium time in the
+        # low coves peaks about five weeks later, the higher slopes into May
+        'usual_peak': iso(usual + timedelta(days=35)) if usual else None,
         'past': bloom_past,
     }
     return ff, blooms
@@ -213,6 +218,18 @@ def season(prev):
 
 # ---------------------------------------------------------------- fishing
 BBOX = '-84.10,35.40,-82.95,36.05'  # the park and the valleys around it
+# the gauges worth fishing near, with plain names; big lowland rivers and the paper-mill reach are left out
+NAMES = {
+    '03469251': ('West Prong, Gatlinburg', 'Trout stream in the park'),
+    '03497300': ('Little River, Townsend', 'Trout stream in the park'),
+    '03460000': ('Cataloochee Creek', 'Trout stream in the park'),
+    '03512000': ('Oconaluftee River', 'Trout water, Cherokee'),
+    '03513000': ('Tuckasegee River, Bryson City', 'Trout and smallmouth'),
+    '0351706800': ('Cheoah River', 'Trout water below the dam'),
+    '03470000': ('Little Pigeon, Sevierville', 'Smallmouth and stocked trout'),
+    '03498500': ('Little River, Maryville', 'Smallmouth bass'),
+    '03459500': ('Pigeon River, Hepco', 'Trout water'),
+}
 
 
 def fishing(prev):
@@ -245,10 +262,13 @@ def fishing(prev):
     if med.get('day') != iso(TODAY) or set(sites) - set(med.get('v', {})):
         try:
             v = {}
-            ids = list(sites)
-            for i in range(0, len(ids), 40):
-                rdb = get('https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=median'
-                          f'&parameterCd=00060&sites={",".join(ids[i:i + 40])}', 60)
+            for sid in sites:
+                try:
+                    rdb = get('https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=median'
+                              f'&parameterCd=00060&sites={sid}', 40)
+                except Exception as e:
+                    print('no median for', sid, e)
+                    continue
                 hdr = None
                 for line in rdb.splitlines():
                     if line.startswith('#') or not line.strip():
@@ -262,29 +282,41 @@ def fishing(prev):
                     r = dict(zip(hdr, cols))
                     if r.get('month_nu') == str(TODAY.month) and r.get('day_nu') == str(TODAY.day):
                         try:
-                            v[r['site_no']] = float(r.get('p50_va') or r.get('median_va') or 'nan')
+                            v[r['site_no']] = float(r.get('p50_va') or 'nan')
                         except ValueError:
                             pass
             med = {'day': iso(TODAY), 'v': {k: x for k, x in v.items() if not math.isnan(x)}}
         except Exception:
             traceback.print_exc()
 
+    sites = {k: v for k, v in sites.items() if k in NAMES}
+    # gauges with no thermometer borrow the nearest one's water temperature (marked as about)
+    have = [g for g in sites.values() if g.get('tempF') is not None]
+    for g in sites.values():
+        if g.get('tempF') is None and have:
+            n = min(have, key=lambda h: (h['lat'] - g['lat']) ** 2 + ((h['lng'] - g['lng']) * 0.81) ** 2)
+            if ((n['lat'] - g['lat']) ** 2 + ((n['lng'] - g['lng']) * 0.81) ** 2) ** 0.5 < 0.4:
+                g['tempF'], g['tempFrom'] = n['tempF'], NAMES[n['id']][0]
     out = []
     for g in sites.values():
         m = med.get('v', {}).get(g['id'])
         r = g['cfs'] / m if m else None
         rise = g['cfs'] / g['cfs3h'] if g.get('cfs3h') else 1
-        sc, why = score(g.get('tempF'), r, rise)
-        out.append({k: g.get(k) for k in ('id', 'name', 'lat', 'lng', 'cfs', 'tempF', 't')} |
+        sc, why = score(g.get('tempF'), r, rise, bass=NAMES[g['id']][1] == 'Smallmouth bass')
+        out.append({k: g.get(k) for k in ('id', 'lat', 'lng', 'cfs', 'tempF', 'tempFrom', 't')} |
+                   {'name': NAMES[g['id']][0], 'kind': NAMES[g['id']][1]} |
                    {'median': m, 'ratio': round(r, 2) if r else None, 'rise': round(rise, 2), 'score': sc, 'why': why})
     out.sort(key=lambda x: (x['tempF'] is None, -(x['score'] or 0)))
     return out, med
 
 
-def score(tF, ratio, rise):
-    """0 to 10 for trout fishing. Water temperature matters most, then flow."""
+def score(tF, ratio, rise, bass=False):
+    """0 to 10 for trout fishing (or smallmouth bass). Water temperature matters most, then flow."""
     why = []
-    if tF is None:
+    if bass and tF is not None:
+        ts = 10 if 62 <= tF <= 78 else 7 if 55 <= tF < 62 or 78 < tF <= 82 else 4 if 48 <= tF < 55 else 2
+        why.append({10: 'bass are active', 7: 'bass are fairly active', 4: 'cool water, bass slow', 2: 'cold water, bass hold deep'}[ts])
+    elif tF is None:
         ts = None
     elif 50 <= tF <= 64:
         ts = 10; why.append('water temperature is just right for trout')
