@@ -184,7 +184,7 @@
         const r = roadStatus(k), base = roadOf(k); if (!base) return;
         if (r.status === 'open' && !BIG3.includes(k)) return;
         const [word] = STATUS[r.status] || STATUS.open;
-        pin(m, 'parkroads', base.lng, base.lat, 'pkm-road st-' + r.status, `<span class="pill"><i></i>${esc(SHORT[k] || base.name)}<b>${r.night ? 'Closed tonight' : r.seasonal && r.status === 'closed' ? 'Closed for winter' : word}</b></span>`, `${base.name}: ${word}`, () => roadCard(k), (n++ % 20) * 30);
+        pin(m, 'parkroads', base.lng, base.lat, 'pkm-road st-' + r.status + (BIG3.includes(k) || (r.status === 'closed' && !r.seasonal) ? '' : ' minor'), `<span class="pill"><i></i>${esc(SHORT[k] || base.name)}<b>${r.night ? 'Closed tonight' : r.seasonal && r.status === 'closed' ? 'Closed for winter' : word}</b></span>`, `${base.name}: ${word}`, () => roadCard(k), (n++ % 20) * 30);
       });
       (S.park && S.park.trails || []).filter(t => t.lng != null && t.status !== 'open' && t.status !== 'info').forEach((t, i) =>
         pin(m, 'parkroads', t.lng, t.lat, 'pkm-dot st-' + t.status, `<span class="dot">🥾<i>✕</i></span>`, `${t.name} ${t.status}`, () => trailCard(t), i * 40));
@@ -271,7 +271,7 @@
     const bars = hrs.map(h => { const v = Math.min(1, x.day[h]), lv = LEVEL(x.day[h])[0]; return `<div class="${h === x.t.h ? 'now' : ''}"><i class="lv-${lv}" style="height:${Math.max(6, Math.round(v * 100))}%"></i><small>${h % 3 === 0 ? fmtH(h).replace(' ', '') : ''}</small></div>`; }).join('');
     const f = S.flow && lot[5] && (S.flow.items || []).find(i => i.id === lot[5]);
     card(`<div class="k">🅿️ Trailhead parking</div><h3>${esc(lot[1])}</h3><div class="pkst lv-${x.level[0]}"><i></i>${esc(x.level[1])} <span>· ${esc(x.level[2])}</span></div>
-      <div class="pkbars" aria-label="How full it usually gets today, hour by hour">${bars}</div>
+      <div class="pkbars" data-full="Full" aria-label="How full it usually gets today, hour by hour">${bars}</div>
       <ul class="pkwhy">${x.fills >= 0 ? `<li>Usually full by about <b>${fmtH(x.fills)}</b> on a day like today.</li>` : '<li>It doesn\'t usually fill up on a day like today.</li>'}${x.fills >= 0 && x.easy > 0 ? `<li>Easier after about <b>${fmtH(x.easy)}</b>.</li>` : ''}${f ? `<li>${esc(f.name)} right now: ${Math.round(f.cur)} mph (usually ${Math.round(f.free)}).</li>` : ''}<li>About ${lot[6]} spaces. Every car parked over 15 minutes needs a park parking tag.</li></ul>
       <div class="m">An estimate from the usual crowds for this month, day and hour, today's weather and live road speeds. Not a count of cars.</div>
       <div class="acts"><button class="btn" data-fly="${lot[2]},${lot[3]},14.5">Fly there</button></div>`);
@@ -336,6 +336,9 @@
   const wait = setInterval(() => {
     const m = mapOf(); if (!m || !m.getSource || !m.getSource('vec')) return;
     clearInterval(wait); load();
+    // how much to show depends on how far in you are: names and words only once there's room for them
+    const zc = () => { const z = m.getZoom(), v = z < 10.8 ? 'lo' : z < 12.3 ? 'mid' : 'hi'; if (document.body.dataset.pkz !== v) document.body.dataset.pkz = v; };
+    m.on('zoomend', zc); zc();
     setInterval(() => { if (!document.hidden && (KEYS.some(k => S.on[k]) || document.body.dataset.view === 'today')) load(); }, 5 * 60e3);
     setInterval(() => { if (!document.hidden && S.on.parking) redraw(); }, 10 * 60e3); // the hour moves on
   }, 400);

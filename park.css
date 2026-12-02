@@ -39,6 +39,13 @@
 .pkm-lot .cap{color:var(--c)}
 .pkm-lot.lv-closed .lot b{background:#6b706d}
 
+/* zoomed out: just the dots and the main roads; words come back as you zoom in */
+body[data-pkz=lo] .pkm .cap,body[data-pkz=lo] .pkm-road.minor,body[data-pkz=lo] .pkm-lot.lv-closed,body[data-pkz=mid] .pkm-lot.lv-closed .cap,body[data-pkz=lo] .pkm-bear.k-sighting,body[data-pkz=lo] .pkm-snow:not(.has):not(.tonight){display:none}
+body[data-pkz=lo] .pkm-lot .lot{transform:scale(.8)}
+body[data-pkz=lo] .pkm-road .pill{font-size:11px;padding:3px 8px 3px 6px}
+body[data-pkz=mid] .pkm-road.minor .pill b{display:none}
+body[data-pkz=mid] .pkm-lot.lv-low .cap{display:none}
+
 /* the card */
 #pkcard{position:fixed;z-index:13;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(390px,calc(100vw - 24px));max-height:62vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);background:var(--glass-strong,rgba(14,20,16,.94))}
 #pkcard.in{animation:pkcardin .5s var(--ease-out) both}
@@ -66,7 +73,8 @@
 .pksnow div{padding:9px 8px;border-radius:11px;background:rgba(190,225,255,.08);text-align:center}
 .pksnow b{display:block;font:700 19px var(--font-data);color:#dff0ff}
 .pksnow small{font-size:11px;color:var(--ink-faint)}
-.pkbars{display:flex;align-items:flex-end;gap:3px;height:74px;margin:6px 0 12px;padding-bottom:14px}
+.pkbars{position:relative;display:flex;align-items:flex-end;gap:3px;height:70px;margin:18px 0 12px;padding-bottom:14px;border-top:1px dashed rgba(255,90,79,.45)}
+.pkbars::before{content:attr(data-full);position:absolute;right:0;top:-15px;font-size:10px;font-weight:700;color:#ff8a7f;letter-spacing:.04em}
 .pkbars div{position:relative;flex:1;height:100%;display:flex;align-items:flex-end}
 .pkbars i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--c);opacity:.75;transform-origin:bottom;animation:pkbar .7s var(--ease-out) both}
 .pkbars div.now i{opacity:1;box-shadow:0 0 0 2px #fff}

@@ -269,6 +269,13 @@ def main():
     out['sources'] = src
     with open(path, 'w') as f: json.dump(out, f, separators=(',', ':'))
     print('park.json', os.path.getsize(path), 'bytes')
+    for r in out.get('roads', []):
+        if r['status'] != 'open': print('  road', r['key'], r['status'], '|', '; '.join(r['why'])[:140])
+    for t in out.get('trails', []): print('  trail', t['name'], t['status'], t['lng'], t['lat'])
+    for b in out.get('bears', []) + out.get('bearnews', []): print('  bear', b['kind'], b['title'][:90], b.get('place'))
+    for o in out.get('other', []): print('  other', o['status'], o['title'][:90])
+    sn = out.get('snow') or {}
+    print('  snow', sn.get('headline'), [(p['id'], p['depth_in'], p['temp'], p['tonight_in'], (p.get('nws') or {}).get('short')) for p in sn.get('peaks', [])])
 
 
 if __name__ == '__main__':
