@@ -1,4 +1,4 @@
-// Smokies Live send-push, file 3 of 6: webpush.ts
+// Smokies Live send-push, file 3 of 7: webpush.ts
 // Website notifications (Web Push: RFC 8291 encryption + RFC 8292 VAPID), tested by supabase/tests/webpush_test.mjs.
 // In Supabase: this must be its own file named exactly webpush.ts next to index.ts.
 // The last line must say END OF webpush.ts. If it doesn't, the paste got cut off: paste it again.

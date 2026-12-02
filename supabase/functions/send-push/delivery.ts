@@ -1,4 +1,4 @@
-// Smokies Live send-push, file 4 of 6: delivery.ts
+// Smokies Live send-push, file 4 of 7: delivery.ts
 // Delivery: sends one message to a list of phones and browsers, and removes ones that are gone.
 // In Supabase: this must be its own file named exactly delivery.ts next to index.ts.
 // The last line must say END OF delivery.ts. If it doesn't, the paste got cut off: paste it again.
