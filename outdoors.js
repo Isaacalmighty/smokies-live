@@ -93,21 +93,67 @@
     return `<div class="odfishes">${top.map(fishRow).join('')}</div><button class="uxlink odmore" data-od="fishall">${best.score >= 6 ? 'All streams' : 'All streams and tips'} ›</button>`;
   }
 
-  /* ---------- Dollywood ---------- */
+  /* ---------- Dollywood: every ride, its wait or status, height rule, today's longest wait,
+     shows with times, hours for the week, places to eat ---------- */
+  const tfmt = iso => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+  const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' });
   function dolly() {
     const d = S.d && S.d.dollywood; if (!d || !d.rides) return null;
     const fresh = Date.now() - Date.parse(d.t) < 45 * 60e3;
     const open = d.rides.filter(r => r.open), live = fresh && open.length > 0;
-    return { d, live, open, waits: [...open].sort((a, b) => (b.w || 0) - (a.w || 0)) };
+    const hours = (d.hours || []).filter(h => h.type === 'OPERATING' && h.open && h.close);
+    const now = Date.now(), today = etDay();
+    const todayH = hours.find(h => h.d === today);
+    const next = hours.find(h => Date.parse(h.open) > now);
+    return { d, live, open, hours, todayH, next, waits: [...open].sort((a, b) => (b.w || 0) - (a.w || 0)) };
+  }
+  function nextOpenText(x) {
+    if (!x.next) return 'Hours not posted yet';
+    const when = x.next.d === etDay() ? 'today' : x.next.d === addDays(etDay(), 1) ? 'tomorrow' : dayName(x.next.d);
+    return `Opens ${when} at ${tfmt(x.next.open)}, until ${tfmt(x.next.close)}`;
   }
   const waitTag = w => (w = Math.max(0, Math.round(Number(w) || 0)), `<span class="odwait" style="--c:${w >= 45 ? '#e8775a' : w >= 20 ? '#f2c14e' : '#5fc27e'}">${w ? w + ' min' : 'Walk on'}</span>`);
+  function statusTag(r, live) {
+    if (r.open) return waitTag(r.w);
+    const st = r.st === 'DOWN' ? 'Down for now' : r.st === 'REFURBISHMENT' ? 'Being worked on' : !r.st && !r.land ? 'No wait info' : live ? 'Not running' : 'Closed';
+    return `<span class="odwait odoff">${st}</span>`;
+  }
   function dollyCard(alwaysShow) {
     const x = dolly(); if (!x) return '';
-    if (!x.live) return alwaysShow ? `<button class="odcard odcl" data-od="dolly"><div class="odhead"><span class="odic">🎢</span><div><b>Dollywood</b><small>Closed right now · waits show when the park opens</small></div></div></button>` : '';
+    if (!x.live) return alwaysShow ? `<button class="odcard odcl" data-od="dolly"><div class="odhead"><span class="odic">🎢</span><div><b>Dollywood is closed now</b><small>${esc(nextOpenText(x))} · ${x.d.rides.length} rides, ${(x.d.food || []).length} places to eat</small></div><i class="odchev">›</i></div></button>` : '';
     const avg = Math.round(x.open.reduce((s, r) => s + (r.w || 0), 0) / x.open.length);
-    return `<button class="odcard odd" data-od="dolly"><div class="odhead"><span class="odic">🎢</span><div><b>Dollywood is open</b><small>${x.open.length} rides running · average wait ${avg} min · ${ago(x.d.t)}</small></div></div>
-      <div class="odrides">${x.waits.slice(0, 4).map(r => `<div><span>${esc(clean(r.n))}</span>${waitTag(r.w)}</div>`).join('')}</div>
-      <small class="odfine">Wait times ${esc(x.d.credit)}</small></button>`;
+    const show = (x.d.shows || []).map(sh => ({ ...sh, t: sh.times.find(t => Date.parse(t) > Date.now()) })).filter(sh => sh.t).sort((a, b) => Date.parse(a.t) - Date.parse(b.t))[0];
+    return `<button class="odcard odd" data-od="dolly"><div class="odhead"><span class="odic">🎢</span><div><b>Dollywood is open${x.todayH ? ' until ' + tfmt(x.todayH.close) : ''}</b><small>${x.open.length} of ${x.d.rides.length} rides running · average wait ${avg} min · ${ago(x.d.t)}</small></div><i class="odchev">›</i></div>
+      ${trendSvg(x.d.trend)}
+      <div class="odrides">${x.waits.slice(0, 5).map(r => `<div><span>${esc(clean(r.n))}</span>${waitTag(r.w)}</div>`).join('')}</div>
+      ${show ? `<small class="odfine">🎭 Next show: ${esc(clean(show.n))} at ${tfmt(show.t)}</small>` : ''}
+      <small class="odfine">Tap for every ride, shows, hours and food · Wait times ${esc(x.d.credit)}</small></button>`;
+  }
+  function trendSvg(tr) { // the park's average wait through today
+    if (!tr || tr.length < 3) return '';
+    const max = Math.max(10, ...tr.map(p => p[1])), W = 300, H = 40;
+    const pts = tr.map((p, i) => `${(i / (tr.length - 1) * W).toFixed(1)},${(H - p[1] / max * (H - 4) - 2).toFixed(1)}`).join(' ');
+    return `<svg class="odtrend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Average wait through the day, up to ${max} minutes"><polyline points="${pts}"/></svg>`;
+  }
+  function dollyDetail(x) {
+    const lands = {};
+    x.d.rides.forEach(r => (lands[r.land || 'Around the park'] = lands[r.land || 'Around the park'] || []).push(r));
+    const order = Object.keys(lands).sort((a, b) => (a === 'Around the park') - (b === 'Around the park') || a.localeCompare(b));
+    const rideRow = r => `<div class="odride"><span><b>${esc(clean(r.n))}</b><small>${[r.in ? `${Number(r.in)}" or taller` : '', r.max ? `longest wait today ${Number(r.max)} min` : ''].filter(Boolean).join(' · ') || '&nbsp;'}</small></span>${statusTag(r, x.live)}</div>`;
+    const shows = (x.d.shows || []).filter(sh => sh.times && sh.times.length);
+    const hrs = x.hours.slice(0, 7).map(h => `<div${h.d === etDay() ? ' class="on"' : ''}><span>${h.d === etDay() ? 'Today' : dayName(h.d)}</span><b>${tfmt(h.open)} to ${tfmt(h.close)}</b></div>`).join('');
+    const c1 = /^https:\/\//.test(x.d.creditUrl || '') ? esc(x.d.creditUrl) : 'https://queue-times.com/';
+    const c2 = /^https:\/\//.test(x.d.credit2Url || '') ? esc(x.d.credit2Url) : 'https://themeparks.wiki/';
+    return `<div class="k">🎢 Dollywood · Pigeon Forge</div><h3>${x.live ? `Open${x.todayH ? ' until ' + tfmt(x.todayH.close) : ''}` : 'Closed now'}</h3>
+      <p>${x.live ? `${x.open.length} of ${x.d.rides.length} rides running, average wait ${Math.round(x.open.reduce((s, r) => s + (r.w || 0), 0) / x.open.length)} min.` : esc(nextOpenText(x)) + '.'}</p>
+      ${trendSvg(x.d.trend)}
+      <div class="odtabs" role="tablist"><button data-odtab="rides" aria-pressed="true">Rides</button><button data-odtab="shows" aria-pressed="false">Shows${shows.length ? ' (' + shows.length + ')' : ''}</button><button data-odtab="hours" aria-pressed="false">Hours</button><button data-odtab="food" aria-pressed="false">Food</button></div>
+      <div class="odpane" data-pane="rides">${order.map(l => `<div class="odland">${esc(l)}</div>${lands[l].sort((a, b) => (b.open - a.open) || (b.w || 0) - (a.w || 0) || a.n.localeCompare(b.n)).map(rideRow).join('')}`).join('')}</div>
+      <div class="odpane" data-pane="shows" hidden>${shows.length ? shows.map(sh => `<div class="odride"><span><b>${esc(clean(sh.n))}</b><small>${sh.times.map(t => `<i class="${Date.parse(t) < Date.now() ? 'past' : ''}">${tfmt(t)}</i>`).join(' ')}</small></span></div>`).join('') : `<p class="odfine">No show times posted for today${x.live ? '' : ' yet. They appear on days the park is open'}.</p>`}</div>
+      <div class="odpane odhours" data-pane="hours" hidden>${hrs || '<p class="odfine">Hours not posted yet.</p>'}</div>
+      <div class="odpane odfood" data-pane="food" hidden>${(x.d.food || []).map(f => `<span>${esc(clean(f))}</span>`).join('') || '<p class="odfine">No list yet.</p>'}</div>
+      <div class="m">Updated ${ago(x.d.t)}. Waits <a href="${c1}" target="_blank" rel="noopener">${esc(x.d.credit)}</a>; hours, shows and ride details from <a href="${c2}" target="_blank" rel="noopener">${esc(x.d.credit2 || 'ThemeParks.wiki')}</a>. Not connected to Dollywood.</div>
+      <div class="acts"><button class="btn" data-odfly="dolly">See every ride on the map</button></div>`;
   }
 
   /* ---------- for the Today page ---------- */
@@ -129,7 +175,12 @@
     if (!c) {
       c = document.createElement('div'); c.id = 'odcard'; c.className = 'panel'; c.hidden = true; c.setAttribute('role', 'dialog');
       document.body.appendChild(c);
-      c.addEventListener('click', e => { if (e.target.closest('.x')) close(); });
+      c.addEventListener('click', e => {
+        if (e.target.closest('.x')) return close();
+        const t = e.target.closest('[data-odtab]'); if (!t) return;
+        c.querySelectorAll('[data-odtab]').forEach(b => b.setAttribute('aria-pressed', b === t));
+        c.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.odtab; });
+      });
     }
     return c;
   }
@@ -166,14 +217,16 @@
           <div class="odfishes">${[...L].sort((a, b) => b.score - a.score).map(fishRow).join('')}</div>
           <div class="m">From USGS stream gauges, every 20 minutes.</div><div class="acts"><button class="btn" data-odfly="fish">Show streams on the map</button></div>`;
       }
-    } else if (k === 'dolly') {
+    } else if (k === 'dolly' || k.startsWith('dolly:')) {
       const x = dolly(); if (!x) return;
-      const lands = {}; x.d.rides.forEach(r => (lands[r.land || 'Rides'] = lands[r.land || 'Rides'] || []).push(r));
-      h = `<div class="k">🎢 Dollywood · Pigeon Forge</div><h3>${x.live ? 'Ride waits right now' : 'Closed right now'}</h3>
-        ${x.live ? `<div class="odwaits">${x.waits.map(r => `<div><span>${esc(clean(r.n))}<small>${esc(r.land)}</small></span>${waitTag(r.w)}</div>`).join('')}</div>` : '<p>Waits show here while the park is open.</p>'}
-        ${x.d.rides.some(r => !r.open) && x.live ? `<p class="odfine">Not running now: ${x.d.rides.filter(r => !r.open).map(r => esc(clean(r.n))).join(', ')}</p>` : ''}
-        <div class="m">Updated ${ago(x.d.t)}. <a href="${/^https:\/\//.test(x.d.creditUrl || '') ? esc(x.d.creditUrl) : 'https://queue-times.com/'}" target="_blank" rel="noopener">${esc(x.d.credit)}</a>. Not connected to Dollywood.</div>
-        <div class="acts"><button class="btn" data-odfly="dolly">Show on the map</button></div>`;
+      if (k.startsWith('dolly:')) { // one ride or show from the map
+        const [kind, i] = k.slice(6).split('.'), r = kind === 's' ? (x.d.shows || [])[+i] : x.d.rides[+i]; if (!r) return;
+        h = kind === 's'
+          ? `<div class="k">🎭 Show at Dollywood</div><h3>${esc(clean(r.n))}</h3><p>Today at ${r.times.map(tfmt).join(', ')}</p><div class="acts"><button class="btn" data-od="dolly">Everything at Dollywood</button></div>`
+          : `<div class="k">🎢 Dollywood${r.land ? ' · ' + esc(r.land) : ''}</div><h3>${esc(clean(r.n))}</h3><div class="odone">${statusTag(r, x.live)}</div>
+            <div class="odtable"><div><span>Wait now</span><b>${r.open ? (Number(r.w) ? Number(r.w) + ' min' : 'Walk on') : '—'}</b></div><div><span>Longest today</span><b>${r.max ? Number(r.max) + ' min' : '—'}</b></div><div><span>Must be</span><b>${r.in ? Number(r.in) + '" tall' : 'Any height'}</b></div></div>
+            <div class="m">${r.t ? 'Updated ' + ago(r.t) + '. ' : ''}${esc(x.live ? '' : nextOpenText(x) + '.')}</div><div class="acts"><button class="btn" data-od="dolly">Every ride</button></div>`;
+      } else h = dollyDetail(x);
     }
     if (!h) return;
     c.innerHTML = `<button class="x" aria-label="Close">✕</button>${h}`; c.dataset.k = k;
@@ -205,7 +258,11 @@
     const pts = [];
     if (S.layers.bloom) pts.push(...SPOTS.ff, ...SPOTS.bloom);
     if (S.layers.fish) fishList().forEach(x => pts.push({ k: 'fish:' + x.id, lng: x.lng, lat: x.lat, ic: '🎣', n: x.name, badge: x.score, col: scoreColor(x.score) }));
-    if (S.layers.dolly) { const x = dolly(); pts.push({ ...SPOTS.dolly[0], badge: x && x.live ? (x.waits[0].w ? 'up to ' + x.waits[0].w + ' min' : 'walk on') : 'closed' }); }
+    if (S.layers.dolly) {
+      const x = dolly();
+      if (x && map.getZoom() >= RIDE_ZOOM) drawRides(map, x);
+      else pts.push({ ...SPOTS.dolly[0], badge: x && x.live ? (x.waits[0].w ? 'up to ' + x.waits[0].w + ' min' : 'walk on') : 'closed' });
+    }
     pts.forEach((p, i) => {
       const el = document.createElement('button'); el.className = 'lmk odmk'; el.setAttribute('aria-label', p.n);
       el.innerHTML = `<div class="lmk-in" style="animation-delay:${(i % 30) * 30}ms"><span style="${p.col ? `border-color:${p.col}` : ''}"><em>${p.ic}</em></span>${p.badge != null ? `<i style="${p.col ? `background:${p.col};color:#14100a` : ''}">${esc(p.badge)}</i>` : ''}</div>`;
@@ -213,7 +270,33 @@
       S.markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(map));
     });
   }
+  const RIDE_ZOOM = 14.6, NAME_ZOOM = 16.1;
+  function drawRides(map, x) { // a small label on each ride's real spot, its wait or status
+    x.d.rides.forEach((r, i) => {
+      if (r.lng == null) return;
+      const el = document.createElement('button'); el.className = 'odchip' + (r.open ? '' : ' off'); el.setAttribute('aria-label', clean(r.n));
+      el.innerHTML = `<span style="animation-delay:${(i % 40) * 18}ms"><em>${esc(clean(r.n))}</em><b>${r.open ? (Number(r.w) ? Number(r.w) + 'm' : 'walk on') : r.st === 'DOWN' ? 'down' : !r.st && !r.land ? 'info' : 'closed'}</b></span>`;
+      if (r.open) el.style.setProperty('--c', Number(r.w) >= 45 ? '#e8775a' : Number(r.w) >= 20 ? '#f2c14e' : '#5fc27e');
+      el.onclick = e => { e.stopPropagation(); open('dolly:r.' + i); };
+      S.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([r.lng, r.lat]).addTo(map));
+    });
+    (x.d.shows || []).forEach((sh, i) => {
+      const t = sh.times.find(t => Date.parse(t) > Date.now()); if (!t || sh.lng == null) return;
+      const el = document.createElement('button'); el.className = 'odchip show'; el.setAttribute('aria-label', clean(sh.n));
+      el.innerHTML = `<span>🎭 ${esc(clean(sh.n))}<b>${tfmt(t)}</b></span>`;
+      el.onclick = e => { e.stopPropagation(); open('dolly:s.' + i); };
+      S.markers.push(new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 18 + (i % 3) * 16] }).setLngLat([sh.lng, sh.lat]).addTo(map));
+    });
+  }
+  let zoomHooked = false, wasClose = null;
+  function hookZoom() { // switch between the park pin and every ride as you zoom
+    const map = window.__smokies && window.__smokies.map; if (!map || zoomHooked) return; zoomHooked = true;
+    const names = () => map.getContainer().classList.toggle('od-names', map.getZoom() >= NAME_ZOOM);
+    names(); map.on('zoom', names); // names show once there's room for them; before that, just the waits
+    map.on('zoomend', () => { if (!S.layers.dolly) return; const close = map.getZoom() >= RIDE_ZOOM; if (close !== wasClose) { wasClose = close; drawMarkers(); } });
+  }
   function setLayer(k, on) {
+    if (k === 'dolly' && on) hookZoom();
     if (!(k in S.layers)) return;
     S.layers[k] = !!on;
     if (on) { load().then(drawMarkers); keepFresh(); } else drawMarkers();
@@ -224,7 +307,7 @@
     if (window.UX && UX.setLayer) UX.setLayer(L, true); else setLayer(L, true);
     if (window.Social && Social.setView && document.body.dataset.view !== 'map') Social.setView('map');
     let c;
-    if (k === 'ff') c = SPOTS.ff[0]; else if (k === 'bloom') c = { lng: -83.49, lat: 35.66, z: 11 }; else if (k === 'dolly') c = SPOTS.dolly[0];
+    if (k === 'ff') c = SPOTS.ff[0]; else if (k === 'bloom') c = { lng: -83.49, lat: 35.66, z: 11 }; else if (k === 'dolly') c = { lng: -83.5323, lat: 35.7953, z: innerWidth < 700 ? 15.3 : 15.9 };
     else if (k.startsWith('fish:')) c = fishList().find(x => x.id === k.slice(5)); else c = { lng: -83.5, lat: 35.62, z: 9.4 };
     close();
     if (c) setTimeout(() => map.flyTo({ center: [c.lng, c.lat], zoom: c.z || 13.2, pitch: 55, duration: 2600, essential: true }), 300);

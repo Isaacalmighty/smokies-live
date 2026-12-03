@@ -446,7 +446,7 @@ def dollywood(prev):
         try:
             sc = getj(TPW + TPW_PARK + '/schedule', 25).get('schedule', [])
             hours = [{'d': s['date'], 'type': s['type'], 'open': s.get('openingTime'), 'close': s.get('closingTime')}
-                     for s in sc if s.get('date', '') >= iso(TODAY)][:21]
+                     for s in sc if s.get('date', '') >= iso(TODAY)][:8]
             old['hoursT'] = stamp
         except Exception as e:
             print('themeparks schedule', e)
