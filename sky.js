@@ -479,7 +479,7 @@
       this.loc = { u_m: gl.getUniformLocation(p, 'u_m'), u_ps: gl.getUniformLocation(p, 'u_ps'), u_pt: gl.getUniformLocation(p, 'u_pt'), a_p: gl.getAttribLocation(p, 'a_p'), a_c: gl.getAttribLocation(p, 'a_c') };
       this.buf = gl.createBuffer();
       const O = maplibregl.MercatorCoordinate.fromLngLat([-83.5, 35.7], 0); this.o = [O.x, O.y]; this.mpu = O.meterInMercatorCoordinateUnits();
-      this.mesh = planeMesh();
+      this.mesh = planeMesh(); this.heli = heliMesh();
     },
     onRemove(m, gl) { gl.deleteBuffer(this.buf); gl.deleteProgram(this.prog); },
     render(gl, args) {
@@ -491,8 +491,9 @@
       const mpp = 40075016.686 * Math.cos(lat0 * RAD) / (512 * Math.pow(2, z)); // meters per screen pixel
       const scale = Math.max(1, (PHONE ? 40 : 44) * mpp / 40); // the model is 40 m long; keep it ~40 px on screen
       const night = sunAlt(new Date()) < -4, blink = (now % 1300) < 110;
-      const T = this.mesh, nT = T.length / 7, list = this.list;
-      const need = list.length * (nT + 2 + 3) * 7;
+      const list = this.list, spin = (now / 1000 * 2 * Math.PI * (PHONE ? 1.15 : 2.6)) % (2 * Math.PI); // rotor turns (slowed on phones so 8 frames a second still reads as spinning)
+      const nT = Math.max(this.mesh.length, this.heli.length + 24 * 7) / 7;
+      const need = list.length * (nT + 2 + 4) * 7;
       if (!this.arr || this.arr.length < need) this.arr = new Float32Array(need * 1.5 | 0);
       const A = this.arr; let o = 0;
       const W = this.mpu, screen = [], cw = m.getCanvas().clientWidth, ch = m.getCanvas().clientHeight;
@@ -507,14 +508,25 @@
         const c = maplibregl.MercatorCoordinate.fromLngLat([lng, lat], 0);
         return { p, x: c.x - this.o[0], y: c.y - this.o[1], zz: ft * 0.3048 * EXAG * W };
       });
+      const HK = 2.3; // a helicopter model is ~16 m long; draw it a bit smaller than a plane on screen
       for (const q of pos) { // bodies
-        const s = Math.sin(q.p.trk * RAD), c = Math.cos(q.p.trk * RAD), k = scale * W;
-        const body = night ? [0.32, 0.34, 0.4] : [0.93, 0.95, 0.97], tail = q.p.col;
-        for (let i = 0; i < T.length; i += 7) {
-          const lx = T[i], ly = T[i + 1], lz = T[i + 2], sh = T[i + 3], isTail = T[i + 4];
-          // rotate: local +y is the nose. Map x is east, mercator y grows to the south.
+        const s = Math.sin(q.p.trk * RAD), c = Math.cos(q.p.trk * RAD), heli = q.p.heli, k = scale * W * (heli ? HK : 1);
+        const body = night ? [0.32, 0.34, 0.4] : heli ? [0.9, 0.91, 0.93] : [0.93, 0.95, 0.97], tail = q.p.col, T = heli ? this.heli : this.mesh;
+        const put = (lx, ly, lz, sh, col) => { // rotate: local +y is the nose. Map x is east, mercator y grows to the south.
           A[o++] = q.x + (lx * c + ly * s) * k; A[o++] = q.y - (-lx * s + ly * c) * k; A[o++] = q.zz + lz * k;
-          const col = isTail ? tail : body; A[o++] = col[0] * sh; A[o++] = col[1] * sh; A[o++] = col[2] * sh; A[o++] = 1;
+          A[o++] = col[0] * sh; A[o++] = col[1] * sh; A[o++] = col[2] * sh; A[o++] = 1;
+        };
+        for (let i = 0; i < T.length; i += 7) put(T[i], T[i + 1], T[i + 2], T[i + 3], T[i + 4] ? tail : body);
+        if (heli) { // two main rotor blades and a small tail rotor, turning
+          const blade = night ? [0.15, 0.16, 0.18] : [0.22, 0.23, 0.26], H = 2.15, L = 6.2, Wd = 0.32;
+          for (const a0 of [spin, spin + Math.PI / 2]) {
+            const bx = Math.cos(a0), by = Math.sin(a0), px = -by * Wd, py = bx * Wd;
+            const p1 = [-bx * L + px, -by * L + py], p2 = [bx * L + px, by * L + py], p3 = [bx * L - px, by * L - py], p4 = [-bx * L - px, -by * L - py];
+            [p1, p2, p3, p1, p3, p4].forEach(v => put(v[0], v[1], H, 1, blade));
+          }
+          const tr = spin * 2.3, ty = -8.6, R = 1.2, cz = 1.1, a = Math.cos(tr) * R, b = Math.sin(tr) * R;
+          [[0.55, ty + a, cz + b], [0.55, ty - a, cz - b], [0.55, ty - b * 0.15 + 0.15, cz + a * 0.15]].forEach(v => put(v[0], v[1], v[2], 1, blade));
+          [[0.55, ty - b, cz + a], [0.55, ty + b, cz - a], [0.55, ty + 0.15, cz + 0.15]].forEach(v => put(v[0], v[1], v[2], 1, blade));
         }
       }
       lines0 = o / 7;
@@ -524,9 +536,10 @@
       }
       pts0 = o / 7;
       for (const q of pos) { // wingtip lights: red on the left, green on the right, a white strobe on the tail
-        const s = Math.sin(q.p.trk * RAD), c = Math.cos(q.p.trk * RAD), k = scale * W;
-        const put = (lx, ly, r, g, b, a) => { A[o++] = q.x + (lx * c + ly * s) * k; A[o++] = q.y - (-lx * s + ly * c) * k; A[o++] = q.zz + 0.5 * k; A[o++] = r; A[o++] = g; A[o++] = b; A[o++] = a; };
-        put(-19, -7, 1, 0.2, 0.2, night ? 1 : 0.7); put(19, -7, 0.2, 1, 0.35, night ? 1 : 0.7); put(0, -20, 1, 1, 1, blink ? 1 : 0);
+        const s = Math.sin(q.p.trk * RAD), c = Math.cos(q.p.trk * RAD), heli = q.p.heli, k = scale * W * (heli ? HK : 1);
+        const put = (lx, ly, r, g, b, a, lz = 0.5) => { A[o++] = q.x + (lx * c + ly * s) * k; A[o++] = q.y - (-lx * s + ly * c) * k; A[o++] = q.zz + lz * k; A[o++] = r; A[o++] = g; A[o++] = b; A[o++] = a; };
+        if (heli) { put(-1.3, 0.5, 1, 0.2, 0.2, night ? 1 : 0.7, 0); put(1.3, 0.5, 0.2, 1, 0.35, night ? 1 : 0.7, 0); put(0, -1, 1, 0.15, 0.1, blink ? 1 : 0.25, 1.9); put(0, -9.6, 1, 1, 1, night ? 0.9 : 0.5, 1.6); }
+        else { put(-19, -7, 1, 0.2, 0.2, night ? 1 : 0.7); put(19, -7, 0.2, 1, 0.35, night ? 1 : 0.7); put(0, -20, 1, 1, 1, blink ? 1 : 0); }
         // where it is on screen, for taps
         const X = q.x, Y = q.y, Z = q.zz, w = Mm[3] * X + Mm[7] * Y + Mm[11] * Z + Mm[15];
         if (w > 0) screen.push({ p: q.p, x: ((Mm[0] * X + Mm[4] * Y + Mm[8] * Z + Mm[12]) / w * 0.5 + 0.5) * cw, y: (1 - ((Mm[1] * X + Mm[5] * Y + Mm[9] * Z + Mm[13]) / w * 0.5 + 0.5)) * ch });
@@ -566,6 +579,35 @@
     tri([0, -12, 1.8], [0, -20.5, 1.8], [0, -21, 9], 1); tri([0, -12, 1.8], [0, -21, 9], [0, -17, 9], 1); // tail fin
     return new Float32Array(out);
   }
+  function heliMesh() { // a small helicopter, ~16 m nose to tail rotor, with skids. Same corner layout as planeMesh
+    const out = [];
+    const tri = (a, b, c, tail = 0) => {
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
+      const sh = 0.55 + 0.45 * Math.abs(n[2] / l);
+      [a, b, c].forEach(p => out.push(p[0], p[1], p[2], sh, tail, 0, 0));
+    };
+    const quad = (a, b, c, d, tail) => { tri(a, b, c, tail); tri(a, c, d, tail); };
+    const ring = (y, rx, rz, z0 = 0) => [[0, y, z0 + rz], [rx * 0.75, y, z0 + rz * 0.7], [rx, y, z0], [rx * 0.75, y, z0 - rz * 0.7], [0, y, z0 - rz], [-rx * 0.75, y, z0 - rz * 0.7], [-rx, y, z0], [-rx * 0.75, y, z0 + rz * 0.7]];
+    const nose = [0, 4.6, -0.2], c1 = ring(3, 1.15, 1.2, 0.1), c2 = ring(0.5, 1.35, 1.6, 0.2), c3 = ring(-2, 0.9, 1.1, 0.4), boom = ring(-2.6, 0.3, 0.32, 0.6), end = ring(-8.6, 0.18, 0.2, 0.8);
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8;
+      tri(nose, c1[i], c1[j], 1); quad(c1[i], c2[i], c2[j], c1[j], i >= 6 || i <= 1 ? 0 : 1); quad(c2[i], c3[i], c3[j], c2[j]);
+      quad(c3[i], boom[i], boom[j], c3[j]); quad(boom[i], end[i], end[j], boom[j], 1);
+    }
+    tri([0, -8.2, 0.8], [0, -9.4, 0.8], [0, -9.6, 2.6], 1); tri([0, -8.2, 0.8], [0, -9.4, 0.8], [0, -9.2, -0.6], 1); // tail fin
+    quad([-1.5, -7.6, 0.8], [1.5, -7.6, 0.8], [1.5, -8.3, 0.8], [-1.5, -8.3, 0.8], 1); // small stabilizer
+    quad([-0.25, 0.9, 1.8], [0.25, 0.9, 1.8], [0.25, 0.1, 2.15], [-0.25, 0.1, 2.15]); // rotor mast
+    for (const sx of [-1, 1]) { // skids and struts
+      quad([sx * 1.05, 3.2, -2.05], [sx * 1.25, 3.2, -2.05], [sx * 1.25, -2.4, -2.05], [sx * 1.05, -2.4, -2.05]);
+      quad([sx * 0.7, 1.8, -1.2], [sx * 1.15, 1.8, -2.05], [sx * 1.15, 1.5, -2.05], [sx * 0.7, 1.5, -1.2]);
+      quad([sx * 0.7, -1.0, -1.1], [sx * 1.15, -1.0, -2.05], [sx * 1.15, -1.3, -2.05], [sx * 0.7, -1.3, -1.1]);
+    }
+    return new Float32Array(out);
+  }
+  // ADS-B category A7 is a rotorcraft; some helicopters don't send a category, so the aircraft type catches those
+  const HELI_TYPES = /^(R22|R44|R66|EC\d\d|H\d{3}|H25B|H60|H47|AS\d\d|AS3B|B06T?|B47G|B2\d\d|B4\d\d|B505|BK17|S61|S64|S70|S76|S92|A1(?:09|19|29|39|49|69|89)|MD52|MD60|MD90|EN28|EN48|S300|H269|UH1|CH47|NH90|G2CA|AW09|EH10|ALO\d)$/;
+  const isHeli = (cat, type) => cat === 'A7' || HELI_TYPES.test(String(type || '').toUpperCase());
   const CAT_COLOR = c => /A[45]/.test(c) ? [0.2, 0.45, 0.85] : /A3/.test(c) ? [0.25, 0.55, 0.9] : /A7/.test(c) ? [0.9, 0.3, 0.25] : /A1|A2/.test(c) ? [0.95, 0.72, 0.2] : [0.6, 0.65, 0.7];
   let planeTimer = 0, planeLoop = 0, planeFails = 0;
   function pullPlanes() {
@@ -576,7 +618,7 @@
       const at = Date.now(), old = new Map(Planes.list.map(p => [p.hex, p]));
       Planes.list = (j.ac || []).filter(a => a[4] > 150).map(a => {
         const p = { hex: a[0], call: a[1], lng: a[2], lat: a[3], alt: a[4], gs: a[5], trk: a[6], rate: a[7], type: a[8], reg: a[9], seen: a[10] || 0, cat: a[11] || '', at, dl: [0, 0, 0] };
-        p.col = CAT_COLOR(p.cat);
+        p.heli = isHeli(p.cat, p.type); p.col = CAT_COLOR(p.heli ? 'A7' : p.cat);
         const q = old.get(p.hex);
         if (q && q.r) { // start from where it was drawn, then glide to the new spot
           const dt = Math.min(45, p.seen), d = p.gs * 0.514444 * dt, tr = p.trk * RAD;
@@ -587,7 +629,7 @@
         return p;
       });
       S.planes = Planes.list; S.pAt = at;
-      if (!S.planesSaid) { S.planesSaid = true; toast(`✈️ ${Planes.list.length} plane${Planes.list.length === 1 ? '' : 's'} in the sky around the Smokies`); }
+      if (!S.planesSaid) { S.planesSaid = true; const h = Planes.list.filter(p => p.heli).length, n = Planes.list.length - h; toast(`✈️ ${n} plane${n === 1 ? '' : 's'}${h ? ` and ${h} helicopter${h === 1 ? '' : 's'}` : ''} in the sky around the Smokies`); }
       const m = map(); if (m && mapOnScreen()) m.triggerRepaint();
     }).catch(() => {
       if (++planeFails === 2 && S.on.planes) toast('Live planes aren\'t available right now. We\'ll keep trying.');
@@ -605,9 +647,10 @@
   }
   function planeCard(p) {
     const up = p.rate > 400 ? 'climbing' : p.rate < -400 ? 'descending' : 'level';
-    card(`<div class="skyc-h"><span class="skyc-ic">✈️</span><div><b>${esc(p.call || p.reg || 'Unknown flight')}</b><small>${esc([p.type, p.reg && p.reg !== p.call ? p.reg : ''].filter(Boolean).join(' · ') || 'Aircraft')}</small></div></div>
+    const med = p.heli && /^(LIFE|LSTR|LFST|MEDX|MED\d|AIRMED|AMED|EVAC|AEV|ANGEL|CARE|MTN|HEMS)/i.test(p.call || '');
+    card(`<div class="skyc-h"><span class="skyc-ic">${p.heli ? '🚁' : '✈️'}</span><div><b>${esc(p.call || p.reg || (p.heli ? 'Helicopter' : 'Unknown flight'))}</b><small>${esc([p.heli ? 'Helicopter' : '', p.type, p.reg && p.reg !== p.call ? p.reg : ''].filter(Boolean).join(' · ') || 'Aircraft')}</small></div></div>
       <div class="skyc-f"><div><small>Height</small><b>${Math.round(p.r ? p.r[2] : p.alt).toLocaleString()} ft</b></div><div><small>Speed</small><b>${Math.round(p.gs * 1.15078)} mph</b></div><div><small>Heading</small><b>${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(p.trk / 45) % 8]}</b></div></div>
-      <p>${p.alt > 25000 ? 'Cruising high over the mountains' : p.alt > 8000 ? 'Up over the ridges' : 'Low, probably near an airport'}, ${up}.</p>
+      <p>${p.heli ? (med ? 'Probably a medical helicopter' : p.gs < 25 ? 'Hovering or nearly still' : 'Flying low over the area') : p.alt > 25000 ? 'Cruising high over the mountains' : p.alt > 8000 ? 'Up over the ridges' : 'Low, probably near an airport'}, ${up}.</p>
       <div class="skyc-a"><a href="https://globe.adsb.lol/?icao=${encodeURIComponent(p.hex)}" target="_blank" rel="noopener">Track this flight</a></div><p class="skyc-src">Positions from adsb.lol, open data (ODbL).</p>`);
   }
 
