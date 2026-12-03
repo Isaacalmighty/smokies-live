@@ -86,3 +86,19 @@ body.live-open #tours{opacity:0;pointer-events:none;transform:translateX(-12px)}
   #alertBar b{display:inline;margin-right:6px}
   #live:not(.open) #wxDesc br,#live:not(.open) #wxDesc br ~ *{display:none}
 }
+.camwrap.noimg{aspect-ratio:16/9;background:linear-gradient(135deg,#1c2a26,#0f1715)}
+.camwrap video,.camwrap iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.camplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:10px 16px 10px 14px;border:0;border-radius:999px;background:rgba(10,14,12,.72);color:#fff;font:700 14px var(--font-display);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .2s var(--ease-out),background .2s}
+.camplay:hover{background:rgba(216,69,59,.92);transform:translate(-50%,-50%) scale(1.05)}
+.camplay:active{transform:translate(-50%,-50%) scale(.95)}
+.camplay.mini{padding:6px 10px;font-size:12px;pointer-events:none}
+.camerr{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;background:rgba(0,0,0,.6);font-size:12px}
+.camchips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.camchips button{border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font:600 12.5px var(--font-display);cursor:pointer}
+.camchips button[aria-pressed="true"]{background:#20a387;border-color:#20a387;color:#fff}
+.camarea{font:700 11px var(--font-display);letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin:12px 2px 4px}
+.camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.camli{display:block!important;padding:6px!important}
+.camli .camwrap{margin:0 0 6px}
+.camli h4{font-size:13px;line-height:1.25;margin:0}
+.camli .mt{font-size:11px}

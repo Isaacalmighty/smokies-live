@@ -124,9 +124,12 @@ const Live = (() => {
       h = inc.length ? inc.map((n, i) => item({ k: 'traffic', i, title: n.title, sum: n.desc, place: n.road || (n.place && n.place.name), meta: `<span>${esc(n.source)}</span>${n.start ? `<span>${ago(n.start)}</span>` : ''}` }, i)).join('') : '<div class="lempty">No reported incidents or closures nearby.</div>';
       h += TOMTOM ? `<div class="lempty" style="font-size:11.5px">Road colors on the map are live speeds from TomTom, updated every 2 minutes. Green is moving, red is stopped.</div>` : `<div class="lempty" style="font-size:11.5px">Traffic lines on the map are modeled from typical patterns for this hour and day, not live speeds. Incidents and park road alerts are live.</div>`;
     } else if (st.tab === 'cams') {
-      const cams = st.traffic.cameras;
-      h = cams.length ? cams.map((c, i) => `<div class="li" style="display:block;animation-delay:${i * 50}ms" data-k="cam" data-i="${i}">${c.img ? `<div class="camwrap"><img loading="lazy" src="${esc(camSrc(c))}" alt="${esc(c.name)}" onerror="this.parentNode.remove()">${camTag(c)}</div>` : ''}<h4>${esc(c.name)}</h4><div class="mt"><span>${esc(c.source)}</span>${c.live ? '<span>Live video on nps.gov</span>' : c.still ? '<span>New image every few minutes</span>' : ''}</div></div>`).join('') : '<div class="lempty">No cameras available right now.</div>';
-      h += `<div class="lempty" style="font-size:11.5px">TDOT traffic cameras can be added with a free TDOT data key.</div>`;
+      const cams = st.traffic.cameras.map((c, i) => [c, i]).filter(([c]) => st.camKind === 'road' ? c.kind === 'road' : st.camKind === 'view' ? c.kind !== 'road' : true);
+      const nRoad = st.traffic.cameras.filter(c => c.kind === 'road').length, nView = st.traffic.cameras.length - nRoad;
+      h = `<div class="camchips">${[['all', `All ${st.traffic.cameras.length}`], ['view', `Mountains and towns ${nView}`], ['road', `Highways ${nRoad}`]].map(([k, v]) => `<button data-ck="${k}" aria-pressed="${(st.camKind || 'all') === k}">${v}</button>`).join('')}</div>`;
+      const byArea = new Map(); cams.sort((x, y) => (x[0].kind === 'road') - (y[0].kind === 'road')).forEach(x => { const a = x[0].area || 'More'; byArea.set(a, [...(byArea.get(a) || []), x]); });
+      let n = 0;
+      h += cams.length ? [...byArea].map(([area, list]) => `<div class="camarea">${esc(area)}</div><div class="camgrid">` + list.map(([c, i]) => { const src = c.img ? camSrc(c) : c.yt ? ytThumb(c.yt) : ''; return `<div class="li camli" style="animation-delay:${Math.min(n++, 12) * 40}ms" data-k="cam" data-i="${i}"><div class="camwrap${src ? '' : ' noimg'}">${src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" onerror="this.remove()">` : ''}${camTag(c)}${c.live || c.embed ? '<span class="camplay mini">▶</span>' : ''}</div><h4>${esc(c.name)}</h4><div class="mt"><span>${esc(c.source)}</span></div></div>`; }).join('') + '</div>').join('') : '<div class="lempty">No cameras available right now.</div>';
     } else if (st.tab === 'rivers') {
       h = st.gauges.length ? st.gauges.map((g, i) => { const tr = trend(g.cfs24); return item({ k: 'gauge', i, title: niceGauge(g.name), sum: '', meta: `<span>${g.cfs != null ? Math.round(g.cfs).toLocaleString() + ' cfs' : ''}</span><span>${g.ft != null ? g.ft.toFixed(2) + ' ft' : ''}</span><span>${tr}</span><span>${ago(g.t)}</span>` + (g.cfs24 ? spark(g.cfs24) : '') }, i); }).join('') : '<div class="lempty">River gauges are loading.</div>';
       if (st.fires.length) h = `<div class="lsec">Satellite fire detections, last 24 hours</div>` + st.fires.map((f, i) => item({ k: 'fire', i, title: `Heat detected by ${f.sat}`, sum: `${f.frp ? f.frp.toFixed(1) + ' MW fire radiative power. ' : ''}Confidence ${f.conf}.`, meta: `<span>${f.date} ${String(f.time).padStart(4, '0').replace(/(\d\d)(\d\d)/, '$1:$2')} UTC</span>` }, i)).join('') + '<div class="lsec">Rivers</div>' + h;
@@ -134,6 +137,7 @@ const Live = (() => {
     v.innerHTML = h;
     if (render.last !== st.tab + st.filter) { render.last = st.tab + st.filter; v.scrollTop = 0; v.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1.2,.36,1)' }); }
     v.querySelectorAll('.li').forEach(el => el.onclick = () => focus(el.dataset.k, +el.dataset.i));
+    v.querySelectorAll('.camchips button').forEach(el => el.onclick = () => { st.camKind = el.dataset.ck; render(); });
     const ic = $('#intoClouds'); if (ic) ic.onclick = intoClouds;
     const cf = $('#clearF'); if (cf) cf.onclick = () => { st.filter = null; render(); };
   }
@@ -142,8 +146,6 @@ const Live = (() => {
   const niceGauge = n => n.replace(/\b(NR|AB|BL|AT)\b/g, m => ({ NR: 'near', AB: 'above', BL: 'below', AT: 'at' }[m])).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/, (Tn|Nc)$/, (m, s) => ', ' + s.toUpperCase());
   const trend = a => { if (!a || a.length < 4) return ''; const r = a[a.length - 1] / Math.max(1, a[a.length - 4]); return r > 1.15 ? '↑ rising' : r < 0.87 ? '↓ falling' : '→ steady'; };
   function spark(a) { const mx = Math.max(...a), mn = Math.min(...a), n = a.length; const pts = a.map((v, i) => `${(i / (n - 1) * 100).toFixed(1)},${(26 - (v - mn) / Math.max(1e-6, mx - mn) * 22).toFixed(1)}`).join(' '); return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#4aa3ff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; }
-  const camSrc = c => c.still ? c.img + (c.img.includes('?') ? '&' : '?') + 'r=' + Math.floor(Date.now() / 300000) : c.img;
-  const camTag = c => `<span class="tag ${c.still || c.live ? 'live' : ''}">${c.still ? 'Live still' : c.live ? 'Live stream' : 'Photo'}</span>`;
 
   /* ---------- pins ---------- */
   const PIN_ICON = {
@@ -174,6 +176,83 @@ const Live = (() => {
     const seen = {};
     return list.map(p => { const k = p[0].toFixed(3) + ',' + p[1].toFixed(3); const n = seen[k] = (seen[k] || 0) + 1; if (n === 1) return p; const a = n * 2.4, r = 0.0016 * Math.sqrt(n); return [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r * 0.8]; });
   }
+  // ---- cameras: drawn by the map itself (one GPU layer, not 140 page elements), so panning stays smooth
+  const CL = 'lv-cams';
+  function camIcons() {
+    [['lvcam', '#20a387'], ['lvcam-live', '#d8453b']].forEach(([id, col]) => {
+      if (map.hasImage(id)) return;
+      const pr = 2, w = 26, cv = document.createElement('canvas'); cv.width = cv.height = w * pr;
+      const g = cv.getContext('2d'); g.scale(pr, pr);
+      g.beginPath(); g.arc(13, 13, 11, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.92)'; g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.roundRect(6.5, 9.5, 9, 7, 1.5); g.stroke();
+      g.beginPath(); g.moveTo(15.5, 12); g.lineTo(19.5, 10); g.lineTo(19.5, 16); g.lineTo(15.5, 14); g.closePath(); g.stroke();
+      map.addImage(id, g.getImageData(0, 0, w * pr, w * pr), { pixelRatio: pr });
+    });
+  }
+  let camHooked = false;
+  function drawCams() {
+    if (!map.isStyleLoaded || !map.getStyle()) return;
+    if (!st.on.cams) { if (map.getLayer(CL)) map.setLayoutProperty(CL, 'visibility', 'none'); return; }
+    camIcons();
+    const data = { type: 'FeatureCollection', features: st.traffic.cameras.map((c, i) => c.lng == null ? null : { type: 'Feature', geometry: { type: 'Point', coordinates: [c.lng, c.lat] },
+      properties: { i, live: c.live || c.embed ? 1 : 0, pri: c.kind === 'road' ? 2 : 1 } }).filter(Boolean) };
+    if (map.getSource(CL)) map.getSource(CL).setData(data); else map.addSource(CL, { type: 'geojson', data });
+    if (!map.getLayer(CL)) map.addLayer({ id: CL, type: 'symbol', source: CL, layout: {
+      'icon-image': ['case', ['==', ['get', 'live'], 1], 'lvcam-live', 'lvcam'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 13, 1, 16, 1.15],
+      'icon-allow-overlap': false, 'icon-padding': 2, 'symbol-sort-key': ['get', 'pri'], 'icon-pitch-alignment': 'viewport' } });
+    else map.setLayoutProperty(CL, 'visibility', 'visible');
+    if (!camHooked) {
+      camHooked = true;
+      map.on('click', CL, e => { const f = e.features && e.features[0]; if (f) setTimeout(() => focus('cam', +f.properties.i), 0); });
+      map.on('mouseenter', CL, () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', CL, () => { map.getCanvas().style.cursor = ''; });
+      map.on('styledata', () => { if (st.on.cams && !map.getLayer(CL)) setTimeout(() => { if (st.on.cams && !map.getLayer(CL)) drawCams(); }, 0); });
+    }
+  }
+  const camSrc = c => c.still ? c.img + (c.img.includes('?') ? '&' : '?') + 'r=' + Math.floor(Date.now() / (c.kind === 'road' ? 60000 : 300000)) : c.img;
+  const camTag = c => `<span class="tag ${c.live || c.embed ? 'live' : ''}">${c.live || c.embed ? 'Live' : c.still ? (c.kind === 'road' ? 'Updates every minute' : 'Updates every few minutes') : 'Photo'}</span>`;
+  const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault_live.jpg`;
+  function camFace(c) { // what the camera shows inside the card before anyone presses play
+    const src = c.img ? camSrc(c) : c.yt ? ytThumb(c.yt) : '';
+    const play = c.live || c.embed ? `<button class="camplay" aria-label="Watch live">▶<span>Watch live</span></button>` : '';
+    return `<div class="camwrap${src ? '' : ' noimg'}">${src ? `<img src="${esc(src)}" alt="${esc(c.name)}" onerror="this.remove()">` : ''}${camTag(c)}${play}</div>`;
+  }
+  let hlsLib = null, camTimer = 0, camHls = null;
+  function stopCam() {
+    clearInterval(camTimer); camTimer = 0;
+    if (camHls) { try { camHls.destroy(); } catch (e) {} camHls = null; }
+    document.querySelectorAll('#lcard video, #lcard iframe').forEach(v => { try { v.pause && v.pause(); } catch (e) {} v.removeAttribute('src'); v.remove(); });
+  }
+  function loadHls() {
+    return hlsLib || (hlsLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.light.min.js'; s.onload = () => ok(window.Hls); s.onerror = no; document.head.appendChild(s); }));
+  }
+  function playCam(c, wrap) {
+    stopCam();
+    const back = () => { wrap.innerHTML = camFace(c).replace(/^<div[^>]*>|<\/div>$/g, ''); wrap.insertAdjacentHTML('beforeend', '<div class="camerr">Live video isn’t playing right now, showing the latest picture.</div>'); };
+    if (c.yt || c.embed) {
+      const u = c.yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.yt)}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1` : c.embed;
+      wrap.innerHTML = `<iframe src="${esc(u)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(c.name)}"></iframe><span class="tag live">Live</span>`;
+      return;
+    }
+    if (!c.video) return;
+    wrap.innerHTML = `<video playsinline muted autoplay controls poster="${esc(c.img ? camSrc(c) : '')}"></video><span class="tag live">Live</span>`;
+    const v = wrap.querySelector('video'); let started = false;
+    v.addEventListener('playing', () => started = true, { once: true });
+    setTimeout(() => { if (!started && v.isConnected) { stopCam(); back(); } }, 15000);
+    if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = c.video; v.onerror = () => { stopCam(); back(); }; return; }
+    loadHls().then(Hls => {
+      if (!v.isConnected) return;
+      if (!Hls || !Hls.isSupported()) { stopCam(); back(); return; }
+      camHls = new Hls({ maxBufferLength: 10, lowLatencyMode: false });
+      camHls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { stopCam(); back(); } });
+      camHls.loadSource(c.video); camHls.attachMedia(v);
+    }).catch(() => { stopCam(); back(); });
+  }
+  function wireCam(c, root) { // play button, and keep the picture fresh while it is on screen
+    const wrap = root.querySelector('.camwrap'); if (!wrap) return;
+    wrap.addEventListener('click', e => { if (e.target.closest('.camplay')) { e.stopPropagation(); playCam(c, wrap); } });
+    if (c.still) camTimer = setInterval(() => { const im = wrap.querySelector('img'); if (!im || $('#lcard').hidden) return clearInterval(camTimer); im.src = camSrc(c); }, c.kind === 'road' ? 60000 : 300000);
+  }
   function drawPins() {
     clearPins('news'); clearPins('traffic'); clearPins('cams'); clearPins('rivers');
     if (st.on.news) { // one pin per place, with a count, so a town full of stories stays readable
@@ -192,7 +271,7 @@ const Live = (() => {
     // urgent things stay on the map even when their layer is off: road closures and active fires
     const closed = n => /clos/i.test(n.title + ' ' + (n.desc || ''));
     st.traffic.incidents.forEach((n, i) => { if (st.on.traffic || closed(n)) st.markers.traffic.push(pin('traffic', n.lng, n.lat, i, closed(n))); });
-    if (st.on.cams) st.traffic.cameras.forEach((c, i) => st.markers.cams.push(pin('cam', c.lng, c.lat, i, c.live || c.still)));
+    drawCams();
     requestAnimationFrame(declutter);
     if (st.on.rivers) st.gauges.forEach((g, i) => st.markers.rivers.push(pin('gauge', g.lng, g.lat, i, trend(g.cfs24).includes('rising'))));
     st.fires.forEach((f, i) => st.markers.rivers.push(pin('fire', f.lng, f.lat, i, true)));
@@ -224,19 +303,21 @@ const Live = (() => {
     const ll = o.place ? [o.place.lng, o.place.lat] : o.lng != null ? [o.lng, o.lat] : o.center || null;
     const c = $('#lcard'); const label = { news: 'News', event: 'Event', traffic: 'Roads', cam: 'Camera', gauge: 'River gauge', fire: 'Fire detection', alert: 'Weather alert' }[kind];
     let body = '';
-    if (kind === 'cam') body = o.img ? `<div class="camwrap"><img src="${esc(camSrc(o))}" alt="">${camTag(o)}</div>` : '';
+    stopCam();
+    if (kind === 'cam') body = camFace(o);
     else if (o.img) body = `<div class="camwrap"><img src="${esc(o.img)}" alt="" onerror="this.parentNode.remove()"></div>`;
     const title = o.title || o.event || o.name && (kind === 'gauge' ? niceGauge(o.name) : o.name) || (kind === 'fire' ? 'Heat detected by ' + o.sat : '');
     const text = o.summary || o.desc || o.description || (kind === 'gauge' ? `${o.cfs != null ? Math.round(o.cfs).toLocaleString() + ' cubic feet per second' : ''}${o.ft != null ? ', gauge height ' + o.ft.toFixed(2) + ' ft' : ''}. ${trend(o.cfs24)}.` : '') || (kind === 'fire' ? `Spotted ${fireWhen(o)}. Satellite confidence: ${({ l: 'low', n: 'medium', h: 'high' }[String(o.conf).toLowerCase()] || o.conf)}. Heat detections can include controlled burns and industrial heat.` : '');
-    const where = o.place ? `<span class="pin-chip">${esc(o.place.name)}</span>` : '';
+    const where = o.place ? `<span class="pin-chip">${esc(o.place.name)}</span>` : kind === 'cam' && o.area ? `<span class="pin-chip">${esc(o.area)}</span>` : '';
     const link = o.link || o.page || (kind === 'gauge' ? `https://waterdata.usgs.gov/monitoring-location/${o.id}/` : null);
     c.innerHTML = `<button class="close" aria-label="Close">✕</button><div class="eyebrow c-${kind}">${label}${o.source ? ' · ' + esc(o.source) : ''}</div><h3>${esc(title)}</h3>${body}${text ? `<p>${esc(String(text).slice(0, 600))}</p>` : ''}<div class="mt">${where}${o.published ? `<span>${ago(o.published)}</span>` : ''}</div>
       ${kind === 'event' && window.Events ? Events.cardBits(o) : ''}
       ${kind === 'fire' ? '<button class="btn hzgo" id="lcHz">🧭 Wind and possible spread</button>' : kind === 'alert' && window.Hazards && Hazards.isFlood(o) ? '<button class="btn hzgo" id="lcHz">🌊 What this means near you</button>' : ''}
-      <div class="acts">${ll ? '<button class="btn" id="lcFly">Fly here</button>' : ''}${link ? `<a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">${kind === 'news' ? 'Read story' : kind === 'cam' && o.live ? 'Watch live' : 'Open source'}</a>` : ''}</div>
+      <div class="acts">${ll ? '<button class="btn" id="lcFly">Fly here</button>' : ''}${link ? `<a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">${kind === 'news' ? 'Read story' : kind === 'cam' ? 'Camera’s own page' : 'Open source'}</a>` : ''}</div>
       ${o.place && o.place.kind !== 'nps' ? '<div class="mt" style="margin-top:8px">Location matched from place names in the story, so it can be approximate.</div>' : ''}`;
     c.hidden = false;
-    c.querySelector('.close').onclick = () => c.hidden = true;
+    c.querySelector('.close').onclick = () => { stopCam(); c.hidden = true; };
+    if (kind === 'cam') wireCam(o, c);
     const fly = () => { if (!ll) return; stopOrbit(); map.flyTo({ center: ll, zoom: Math.max(map.getZoom(), kind === 'gauge' || kind === 'fire' ? 13.2 : 15), pitch: 62, duration: 2600, curve: 1.4, easing: easeInOut, essential: true }); bounce(kind, i); };
     const fb = $('#lcFly'); if (fb) fb.onclick = fly;
     const hz = $('#lcHz'); if (hz) hz.onclick = () => { c.hidden = true; kind === 'fire' ? Hazards.fire(o) : Hazards.flood(o); };
@@ -776,7 +857,7 @@ const Live = (() => {
     setInterval(refreshSlow, 10 * 60e3);
     setInterval(() => { if (sky.sun && sky.sun.alt < -6 && mapOnScreen()) safe(loadISS, 'iss').then(drawSkyCanvas); }, 5000); // the space station only matters while the night map is showing
     setInterval(flowColor, 60e3);
-    setInterval(() => { if (st.tab === 'cams' && $('#live').classList.contains('open')) document.querySelectorAll('#lview .li[data-k="cam"]').forEach(el => { const c = st.traffic.cameras[+el.dataset.i]; const im = el.querySelector('img'); if (c && c.still && im) im.src = camSrc(c); }); }, 300e3);
+    setInterval(() => { if (st.tab === 'cams' && $('#live').classList.contains('open')) document.querySelectorAll('#lview .li[data-k="cam"]').forEach(el => { const c = st.traffic.cameras[+el.dataset.i]; const im = el.querySelector('img'); if (c && c.still && im) im.src = camSrc(c); }); }, 120e3);
   }
   const refresh = () => Promise.all([refreshFast(), refreshSlow()]);
   // the simple "Show on map" sheet drives layers through this, and the old rail toggles stay in step

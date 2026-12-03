@@ -37,7 +37,7 @@ const UX = (() => {
   const GROUPS = [
     ['Getting around', [
       ['traffic', '🚗', 'Traffic', 'Live road speeds and wrecks', live('traffic')],
-      ['cams', '📷', 'Road cameras', 'Park and highway webcams', live('cams')],
+      ['cams', '📷', 'Live cameras', 'Towns, mountains and highways', live('cams')],
     ]],
     ['In the park', [
       ['parkroads', '🚧', 'Park roads and trails', 'Open, closed or slow, from the Park Service', park('parkroads')],
