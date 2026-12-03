@@ -376,20 +376,142 @@ def score(tF, ratio, rise, bass=False):
 
 # ---------------------------------------------------------------- Dollywood
 DOLLYWOOD = 55  # queue-times.com park id
+TPW = 'https://api.themeparks.wiki/v1/entity/'
+TPW_PARK = '7502308a-de08-41a3-b997-961f8275ab3c'  # ThemeParks.wiki: Dollywood
 
 
-def dollywood():
-    j = getj(f'https://queue-times.com/parks/{DOLLYWOOD}/queue_times.json', 25)
-    rides = []
-    for land in j.get('lands', []):
-        for r in land.get('rides', []):
-            rides.append({'n': r['name'], 'land': land['name'], 'open': bool(r.get('is_open')), 'w': r.get('wait_time'), 't': r.get('last_updated')})
-    for r in j.get('rides', []):
-        rides.append({'n': r['name'], 'land': '', 'open': bool(r.get('is_open')), 'w': r.get('wait_time'), 't': r.get('last_updated')})
+def norm(name):
+    """'Thunderhead ®' / 'The Scrambler' / 'Frogs & Fireflies' -> a key both sources share."""
+    n = name.lower().replace('&', 'and').replace('\u00ae', '').replace('\u2122', '')
+    n = ''.join(ch for ch in n if ch.isalnum() or ch == ' ').split()
+    return ' '.join(w for w in n if w != 'the')
+
+
+def dolly_meta():
+    """Every ride, show and place to eat with its spot in the park, ride type and height rule.
+    These hardly change, so they are kept in dolly_meta.json and refreshed weekly."""
+    path = os.path.join(OUT, 'dolly_meta.json')
+    try:
+        m = json.load(open(path))
+        if time.time() - m.get('got', 0) < 7 * 86400 and m.get('items'):
+            return m['items']
+    except Exception:
+        pass
+    ch = getj(TPW + TPW_PARK + '/children', 30)['children']
+    items = {}
+    for c in ch:
+        loc = c.get('location') or {}
+        items[c['id']] = {'n': c['name'], 'k': c['entityType'], 'lng': loc.get('longitude'), 'lat': loc.get('latitude')}
+    rides = [i for i, c in items.items() if c['k'] == 'ATTRACTION']
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(i):
+        return i, getj(TPW + i, 20)
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for fut in [ex.submit(one, i) for i in rides]:
+            try:
+                i, e = fut.result(timeout=40)
+                if e.get('minimumHeight'):
+                    items[i]['cm'] = e['minimumHeight']
+                if e.get('attractionType'):
+                    items[i]['type'] = e['attractionType']
+            except Exception as e:
+                print('dolly entity', e)
+    json.dump({'got': time.time(), 'items': items}, open(path, 'w'), separators=(',', ':'))
+    return items
+
+
+def dollywood(prev):
+    stamp = NOW.isoformat(timespec='seconds')
+    old = (prev or {}).get('dollywood') or {}
+    # waits and open/closed from Queue-Times (their credit is shown in the app)
+    qt = {}
+    try:
+        j = getj(f'https://queue-times.com/parks/{DOLLYWOOD}/queue_times.json', 25)
+        for land in j.get('lands', []) + [{'name': '', 'rides': j.get('rides', [])}]:
+            for r in land.get('rides', []):
+                qt[norm(r['name'])] = {'land': land['name'], 'open': bool(r.get('is_open')), 'w': r.get('wait_time'), 't': r.get('last_updated')}
+    except Exception as e:
+        print('queue-times', e)
+    # status (operating, down, closed for refurbishment), waits, showtimes from ThemeParks.wiki
+    live = {}
+    try:
+        for x in getj(TPW + TPW_PARK + '/live', 25).get('liveData', []):
+            live[x['id']] = x
+    except Exception as e:
+        print('themeparks live', e)
+    # opening hours for the next week, every 6 hours
+    hours = old.get('hours')
+    if not hours or not old.get('hoursT') or (NOW - datetime.fromisoformat(old['hoursT'])).total_seconds() > 6 * 3600:
+        try:
+            sc = getj(TPW + TPW_PARK + '/schedule', 25).get('schedule', [])
+            hours = [{'d': s['date'], 'type': s['type'], 'open': s.get('openingTime'), 'close': s.get('closingTime')}
+                     for s in sc if s.get('date', '') >= iso(TODAY)][:8]
+            old['hoursT'] = stamp
+        except Exception as e:
+            print('themeparks schedule', e)
+    try:
+        meta = dolly_meta()
+    except Exception as e:
+        print('themeparks children', e)
+        meta = {}
+    if not qt and not live:
+        raise RuntimeError('no Dollywood source answered')
+
+    # today's longest wait per ride, and the park's average through the day
+    day = iso(TODAY)
+    today = next((h for h in (hours or []) if h['d'] == day and h['type'] == 'OPERATING'), None)
+    # after hours a ride can be left marked open in the feeds; the park's own hours win
+    in_hours = (bool(today and today['open'] and today['close'] and
+                     datetime.fromisoformat(today['open']) - timedelta(minutes=30) <= NOW <= datetime.fromisoformat(today['close']) + timedelta(minutes=30))
+                if hours else True)
+    peak = old.get('peak') if old.get('day') == day else {}
+    trend = old.get('trend') if old.get('day') == day else []
+    rides, seen = [], set()
+    for i, m in meta.items():
+        if m['k'] != 'ATTRACTION' or m.get('lng') is None:
+            continue  # areas like "Wildwood Grove" have no spot of their own
+        key = norm(m['n'])
+        q, lv = qt.get(key, {}), live.get(i, {})
+        st = lv.get('status') or ('OPERATING' if q.get('open') else 'CLOSED' if q else None)
+        w = q.get('w') if q else None
+        sb = ((lv.get('queue') or {}).get('STANDBY') or {}).get('waitTime')
+        if w is None and sb is not None:
+            w = sb
+        op = (bool(q.get('open')) if q else st == 'OPERATING') and in_hours
+        if op and w is not None:
+            peak[key] = max(peak.get(key, 0), int(w))
+        rides.append({'n': m['n'], 'land': q.get('land', ''), 'open': op, 'st': st, 'w': w if op else None,
+                      'max': peak.get(key), 'in': round(m['cm'] / 2.54) if m.get('cm') else None,
+                      'type': m.get('type'), 'lng': round(m['lng'], 6), 'lat': round(m['lat'], 6),
+                      't': q.get('t') or lv.get('lastUpdated')})
+        seen.add(key)
+    for key, q in qt.items():  # a ride Queue-Times knows that has no map spot yet
+        if key not in seen:
+            op = q['open'] and in_hours
+            rides.append({'n': key.title(), 'land': q['land'], 'open': op, 'st': None, 'w': q['w'] if op else None,
+                          'max': peak.get(key), 'in': None, 'type': None, 'lng': None, 'lat': None, 't': q['t']})
     open_ = [r for r in rides if r['open']]
-    return {'park': 'Dollywood', 'open': bool(open_), 'rides': rides,
-            'avg': round(sum(r['w'] or 0 for r in open_) / len(open_)) if open_ else None,
-            'credit': 'Powered by Queue-Times.com', 'creditUrl': 'https://queue-times.com/'}
+    avg = round(sum(r['w'] or 0 for r in open_) / len(open_)) if open_ else None
+    if avg is not None and (not trend or trend[-1][0] != stamp[11:16]):
+        trend = (trend + [[stamp[11:16], avg]])[-120:]
+
+    # shows with today's times (ThemeParks.wiki only lists times on days they run)
+    shows = []
+    for i, m in meta.items():
+        if m['k'] != 'SHOW':
+            continue
+        times = sorted({s['startTime'] for s in (live.get(i, {}).get('showtimes') or []) if s.get('startTime', '').startswith(day)})
+        if times:
+            shows.append({'n': m['n'], 'times': times, 'lng': m.get('lng'), 'lat': m.get('lat')})
+    shows.sort(key=lambda x: x['times'][0])
+    food = sorted({m['n'] for m in meta.values() if m['k'] == 'RESTAURANT'})
+
+    return {'t': stamp, 'park': 'Dollywood', 'open': bool(open_), 'avg': avg,
+            'rides': sorted(rides, key=lambda r: (r['land'], r['n'])), 'shows': shows, 'food': food,
+            'hours': hours or [], 'hoursT': old.get('hoursT'), 'day': day, 'peak': peak, 'trend': trend,
+            'credit': 'Powered by Queue-Times.com', 'creditUrl': 'https://queue-times.com/',
+            'credit2': 'ThemeParks.wiki', 'credit2Url': 'https://themeparks.wiki/'}
 
 
 # ---------------------------------------------------------------- main
@@ -425,7 +547,7 @@ def main():
         out.pop('medians', None)  # older files kept them here
         return {'t': stamp, 'items': fishing(prev)}
 
-    part('dollywood', 0, lambda: {'t': stamp, **dollywood()})  # quickest first
+    part('dollywood', 0, lambda: dollywood(prev))  # quickest first
     part('fishing', 19, do_fish)
     part('fireflies', 6 * 60, do_season)
     out['t'] = stamp

@@ -48,7 +48,7 @@
 .odwait{flex:none;padding:2px 8px;border-radius:999px;font:700 12px var(--font-data);background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .odcl{opacity:.8}
 /* detail card: same look and spot as the map's other cards */
-#odcard{position:fixed;z-index:14;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(400px,calc(100vw - 24px));max-height:68vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);box-sizing:border-box;background:rgba(17,22,19,.97);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#odcard{position:fixed;z-index:14;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(400px,calc(100vw - 24px));max-height:68vh;overflow:auto;padding:14px 16px;transform:translateX(-50%);box-sizing:border-box;background:rgb(17,22,19);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 #odcard.in{animation:lcardin .5s var(--ease-out) both}
 #odcard.out{animation:lcardout .24s var(--ease-io) both}
 #odcard .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
@@ -67,3 +67,37 @@
 .odmk .lmk-in>span{background:#eef4e6}
 @media (min-width:761px){#odcard{bottom:24px}}
 @media (prefers-reduced-motion:reduce){.odglow i,.odbar i,.odring circle,.odcard,.odfish,#odcard{animation:none!important}.odglow i{opacity:.6}}
+/* Dollywood: every ride, shows, hours, food */
+.odchev{margin-left:auto;font-style:normal;font-size:20px;color:var(--ink-faint)}
+.odwait.odoff{--c:#9aa3a0;font-family:inherit;font-weight:600}
+.odtrend{display:block;width:100%;height:34px;margin-top:8px}
+.odtrend polyline{fill:none;stroke:#f2c14e;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:600;animation:odline 1.2s var(--ease-out) both}
+@keyframes odline{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.odtabs{display:flex;gap:6px;margin:10px 0 8px;overflow-x:auto}
+.odtabs button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-dim);font:600 13px inherit;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--ease-out)}
+.odtabs button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#14100a}
+.odtabs button:active{transform:scale(.95)}
+.odpane{max-height:46vh;overflow:auto;animation:lrise .35s var(--ease-out) both}
+.odland{margin:10px 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.odride{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.odride span{min-width:0}.odride b{display:block;font-size:14px;font-weight:600}
+.odride small{display:block;color:var(--ink-faint);font-size:11.5px}
+.odride small i{font-style:normal;margin-right:6px;color:var(--ink-dim)}.odride small i.past{opacity:.45;text-decoration:line-through}
+.odhours div{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.odhours div.on{color:var(--sun)}.odhours span{color:var(--ink-dim)}
+.odfood{display:flex;flex-wrap:wrap;gap:6px}
+.odfood span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12.5px}
+/* ride labels on the map when zoomed into the park */
+.odchip{border:0;background:none;padding:0;cursor:pointer;--c:#9aa3a0}
+.odchip span{display:inline-flex;align-items:center;gap:5px;padding:3px 4px 3px 8px;border-radius:999px;background:rgba(16,20,18,.9);border:1.5px solid var(--c);color:#f4efe4;font:600 11px/1.2 inherit;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);animation:odchipin .45s var(--ease-out) both}
+.odchip span em{font-style:normal;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+/* zoomed out a little: just the wait, so 40 rides fit; names appear as you zoom in */
+.maplibregl-map:not(.od-names) .odchip span{padding:2px}
+.maplibregl-map:not(.od-names) .odchip span em{display:none}
+.maplibregl-map:not(.od-names) .odchip.show span{padding:2px 6px 2px 4px}
+.odchip span b{padding:1px 6px;border-radius:999px;background:var(--c);color:#14100a;font:700 10.5px var(--font-data)}
+.odchip.off span{opacity:.78}.odchip.off span b{background:rgba(255,255,255,.14);color:#cfd5d2}
+.odchip.show{--c:#c99bf2}
+.odchip:hover span,.odchip:focus-visible span{transform:scale(1.08)}
+@keyframes odchipin{from{opacity:0;transform:translateY(6px) scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.odchip span,.odtrend polyline,.odpane{animation:none!important}}
