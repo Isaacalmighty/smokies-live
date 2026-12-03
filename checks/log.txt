@@ -1,14 +1,4 @@
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F12%2F01%2FPKNS%2F93032519007-602714-b-31-a-0101211-cccorigina net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
-desktop state {"blocked":false,"wx":true,"puffs":229,"alerts":[],"news":120,"events":6,"incidents":3,"cams":17,"gauges":14,"fires":6,"sky":"11:53 PM · Night","chip":"Partly cloudy in Gatlinburg · wind 2 mph S"}
+desktop state {"blocked":false,"wx":true,"puffs":1491,"alerts":[],"news":120,"events":32,"incidents":3,"cams":17,"gauges":14,"fires":1,"sky":"7:34 AM · Golden hour","chip":"Overcast in Gatlinburg · wind 1 mph E"}
 desktop tomtom {}
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F12%2F01%2FPKNS%2F93032519007-602714-b-31-a-0101211-cccorigina net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F12%2F01%2FPKNS%2F93032519007-602714-b-31-a-0101211-cccorigina net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
-desktop console info [live] iss The user aborted a request.
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F12%2F01%2FPKNS%2F93032519007-602714-b-31-a-0101211-cccorigina net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F12%2F01%2FPKNS%2F93032519007-602714-b-31-a-0101211-cccorigina net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/12/01/PKNS/93032519007-602714-b-31-a-0101211-cccoriginal-1753293505-1.jpg?width=1200&disable=upsca net::ERR_BLOCKED_BY_ORB
