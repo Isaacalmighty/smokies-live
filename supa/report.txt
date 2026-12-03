@@ -1,12 +1,12 @@
-Supabase check 2026-12-02T18:06:34.722Z
+Supabase check 2026-12-03T04:25:37.156Z
 ON   posts table   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68"}]]
 ON   report votes (02)   [200 []]
 ON   groups (03)   [200 []]
 ON   group posts column (03)   [200 [{"group_id":null}]]
 ON   push devices (03_push)   [200 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
-ON   news table (04)   [200 [{"id":"ihavesuchvividmemoriesformergovhaslamreflectson2016wildfires","source":"WBIR 10News","published":"2026-11-30T15:18:22+00:00","seen_a]
-     news rows: 99, last collected: 2026-12-02T18:05:12.283+00:00 (1 min ago)
-     per outlet: {"WBIR 10News":20,"WATE 6 On Your Side":12,"Knox News":15,"WLOS":2,"The Mountain Press":14,"Citizen Times":3,"The Daily Times":9,"City of Sevierville, TN":4,"WVLT":18,"Smoky Mountain Times":1,"Kingsport Times News":1}
+ON   news table (04)   [200 [{"id":"harrypottersfamedforbiddenforestcomingtopigeonforgein2027","source":"WATE 6 On Your Side","published":"2026-12-01T23:31:43+00:00","s]
+     news rows: 92, last collected: 2026-12-03T04:25:11.972+00:00 (0 min ago)
+     per outlet: {"WATE 6 On Your Side":12,"WBIR 10News":20,"The Daily Times":9,"WLOS":2,"The Mountain Press":14,"Knox News":15,"Citizen Times":3,"City of Sevierville, TN":4,"WVLT":11,"Smoky Mountain Times":1,"Kingsport Times News":1}
 ON   video columns (05)   [200 [{"video_url":null,"video_meta":null}]]
 ON   messages (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_messages TO anon;",]
 ON   conversations (05)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.dm_threads TO anon;","]
@@ -14,7 +14,7 @@ ON   notifications (05)   [401 {"code":"42501","details":null,"hint":"Grant the 
 ON   start_dm function (05)   [401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function start_dm"}]
 ON   tags column (06)   [200 [{"tagged":[]}]]
 ON   family locations (07)   [401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.member_locations TO an]
-ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.137,"why":"new"}]]
+ON   For You feed (32)   [200 [{"id":"864ed72b-aa60-49b8-8b5e-fcc1cce88b68","score":0.126,"why":"new"}]]
 ON   sponsored posts (34)   [200 []]
 ON   ad view counting (34 part 2)   [200 ]
 ON   one search for everything (44)   [200 {"tags": [], "posts": [], "people": []}]
@@ -70,4 +70,5 @@ info  public groups listed: 0 ()
 ON   group visibility column (47)   [200 []]
 info  bucket list   [200 []]
 info  news function reachable by anyone: 200 (a POST would make it fetch every outlet)
+ON   notification sign-up limits (60)   [400 {"code":"P0001","details":null,"hint":null,"message":"bad token"}]
 auth settings: {"external":{"anonymous_users":false,"apple":false,"azure":false,"bitbucket":false,"discord":false,"facebook":false,"snapchat":false,"figma":false,"fly":false,"github":false,"gitlab":false,"google":false,"keycloak":false,"kakao":false,"linkedin":false,"linkedin_oidc":false,"notion":false,"spotify":false,"slack":false,"slack_oidc":false,"workos":false,"twitch":false,"twitter":false,"email":true,"phone":false,"zoom":false},"disable_signup":false,"mailer_autoconfirm":false,"phone_autoconfirm":false,"sms_provider":"twilio","saml_enabled":false,"saml_private_key_next_configured":true,"passkeys_enabled":false}
