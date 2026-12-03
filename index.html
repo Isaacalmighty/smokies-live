@@ -6263,6 +6263,13 @@ bootFeed();
    "what do I need to know right now", ordered for visitors, locals or explorers.
    One Share button holds every kind of post. Rare things live under More.
    Fires, road closures and weather warnings always show. */
+// Safety net: links in posts, events and news come from other people and other sites. A link that
+// runs code ("javascript:", "data:", "vbscript:") is never followed, whatever screen it is on.
+(() => {
+  const bad = a => a && /^\s*(javascript|data|vbscript)\s*:/i.test(String(a.getAttribute('href') || '').replace(/[\u0000-\u001f]/g, ''));
+  const stop = e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (bad(a)) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  ['click', 'auxclick', 'keydown'].forEach(t => document.addEventListener(t, e => { if (t !== 'keydown' || e.key === 'Enter') stop(e); }, true));
+})();
 const UX = (() => {
   'use strict';
   const $ = s => document.querySelector(s);
