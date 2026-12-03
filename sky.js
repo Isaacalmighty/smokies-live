@@ -499,7 +499,7 @@
       const W = this.mpu, screen = [], cw = m.getCanvas().clientWidth, ch = m.getCanvas().clientHeight;
       const tri0 = 0; let lines0, pts0;
       const pos = list.map(p => {
-        const dt = Math.min(45, (now - p.at) / 1000 + p.seen);
+        const dt = Math.min(240, (now - p.at) / 1000 + p.seen);
         const d = p.gs * 0.514444 * dt, tr = p.trk * RAD;
         let lat = p.lat + d * Math.cos(tr) / 111320, lng = p.lng + d * Math.sin(tr) / (111320 * Math.cos(p.lat * RAD));
         let ft = Math.max(0, p.alt + p.rate / 60 * dt);
@@ -609,19 +609,25 @@
   const HELI_TYPES = /^(R22|R44|R66|EC\d\d|H\d{3}|H25B|H60|H47|AS\d\d|AS3B|B06T?|B47G|B2\d\d|B4\d\d|B505|BK17|S61|S64|S70|S76|S92|A1(?:09|19|29|39|49|69|89)|MD52|MD60|MD90|EN28|EN48|S300|H269|UH1|CH47|NH90|G2CA|AW09|EH10|ALO\d)$/;
   const isHeli = (cat, type) => cat === 'A7' || HELI_TYPES.test(String(type || '').toUpperCase());
   const CAT_COLOR = c => /A[45]/.test(c) ? [0.2, 0.45, 0.85] : /A3/.test(c) ? [0.25, 0.55, 0.9] : /A7/.test(c) ? [0.9, 0.3, 0.25] : /A1|A2/.test(c) ? [0.95, 0.72, 0.2] : [0.6, 0.65, 0.7];
-  let planeTimer = 0, planeLoop = 0, planeFails = 0;
+  let planeTimer = 0, planeLoop = 0, planeFails = 0, planeWait = 0;
   function pullPlanes() {
     if (!S.on.planes || document.hidden) return;
-    getJSON(PLANES, 9000).then(j => {
-      if (j.error) throw new Error(j.error);
-      planeFails = 0;
+    if (Date.now() < planeWait) return;
+    fetch(PLANES).then(r => r.json().catch(() => ({ error: 'bad reply' }))).then(j => {
+      if (j.error || !Array.isArray(j.ac)) {
+        if (j.limited || j.retry) planeWait = Date.now() + Math.min(3600, Math.max(60, +j.retry || 300)) * 1000; // the free flight data has a daily limit; wait instead of asking again and again
+        if (j.limited && !Planes.list.length && S.on.planes && !S.limitSaid) { S.limitSaid = true; toast(`✈️ Planes are taking a break: the free flight data hit its daily limit. Back by ${hm(new Date(planeWait))}.`); }
+        throw new Error(j.error || 'no planes');
+      }
+      planeFails = 0; S.limitSaid = false;
+      const age = Math.max(0, Math.min(1200, +j.age || 0)); // how old the server's copy is, so each plane is moved forward to now
       const at = Date.now(), old = new Map(Planes.list.map(p => [p.hex, p]));
       Planes.list = (j.ac || []).filter(a => a[4] > 150).map(a => {
-        const p = { hex: a[0], call: a[1], lng: a[2], lat: a[3], alt: a[4], gs: a[5], trk: a[6], rate: a[7], type: a[8], reg: a[9], seen: a[10] || 0, cat: a[11] || '', at, dl: [0, 0, 0] };
+        const p = { hex: a[0], call: a[1], lng: a[2], lat: a[3], alt: a[4], gs: a[5], trk: a[6], rate: a[7], type: a[8], reg: a[9], seen: (a[10] || 0) + age, cat: a[11] || '', at, dl: [0, 0, 0] };
         p.heli = isHeli(p.cat, p.type); p.col = CAT_COLOR(p.heli ? 'A7' : p.cat);
         const q = old.get(p.hex);
         if (q && q.r) { // start from where it was drawn, then glide to the new spot
-          const dt = Math.min(45, p.seen), d = p.gs * 0.514444 * dt, tr = p.trk * RAD;
+          const dt = Math.min(240, p.seen), d = p.gs * 0.514444 * dt, tr = p.trk * RAD;
           const nl = p.lat + d * Math.cos(tr) / 111320, ng = p.lng + d * Math.sin(tr) / (111320 * Math.cos(p.lat * RAD));
           const dl = [q.r[0] - nl, q.r[1] - ng, q.r[2] - p.alt];
           if (Math.abs(dl[0]) < 0.05 && Math.abs(dl[1]) < 0.05) p.dl = dl;
@@ -632,14 +638,14 @@
       if (!S.planesSaid) { S.planesSaid = true; const h = Planes.list.filter(p => p.heli).length, n = Planes.list.length - h; toast(`✈️ ${n} plane${n === 1 ? '' : 's'}${h ? ` and ${h} helicopter${h === 1 ? '' : 's'}` : ''} in the sky around the Smokies`); }
       const m = map(); if (m && mapOnScreen()) m.triggerRepaint();
     }).catch(() => {
-      if (++planeFails === 2 && S.on.planes) toast('Live planes aren\'t available right now. We\'ll keep trying.');
+      if (++planeFails === 2 && S.on.planes && !S.limitSaid) toast('Live planes aren\'t available right now. We\'ll keep trying.');
     });
   }
   function planes(on) {
     const m = map(); clearInterval(planeTimer); clearTimeout(planeLoop); S.planesSaid = false;
     if (!on) { if (m.getLayer(Planes.id)) m.removeLayer(Planes.id); Planes.list = []; return; }
     if (!m.getLayer(Planes.id)) m.addLayer(Planes);
-    pullPlanes(); planeTimer = setInterval(pullPlanes, 10e3);
+    pullPlanes(); planeTimer = setInterval(pullPlanes, 20e3);
     // keep them moving: a light redraw loop only while planes are on and the map is showing
     const fps = PHONE ? 8 : 20;
     const tick = () => { planeLoop = setTimeout(tick, 1000 / fps); if (S.on.planes && Planes.list.length && mapOnScreen()) m.triggerRepaint(); };
