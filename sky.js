@@ -424,9 +424,11 @@
       if (!m.getLayer('sky-eq-lbl')) m.addLayer({ id: 'sky-eq-lbl', type: 'symbol', source: 'sky-eq', filter: ['>=', ['get', 'mag'], 2], layout: { 'text-field': ['get', 'lbl'], 'text-font': ['Noto'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-allow-overlap': false }, paint: { 'text-color': '#fff3e4', 'text-halo-color': 'rgba(20,14,10,.85)', 'text-halo-width': 1.4 } });
       // fresh quakes (last day) send out a slow ripple
       if (list.some(q => now - q.t < 864e5)) {
-        let big = false;
+        let big = false, n = 0; // a few slow ripples, then still: each ripple keeps the whole map redrawing
         qPulse = setInterval(() => {
-          if (!m.getLayer('sky-eq-pulse') || !mapOnScreen()) return; big = !big;
+          if (!m.getLayer('sky-eq-pulse') || !mapOnScreen() || m.isMoving()) return;
+          if (++n > 8) { clearInterval(qPulse); m.setPaintProperty('sky-eq-pulse', 'circle-radius', size); m.setPaintProperty('sky-eq-pulse', 'circle-stroke-opacity', 0.9); return; }
+          big = !big;
           m.setPaintProperty('sky-eq-pulse', 'circle-radius', big ? ['*', size, 2.6] : size);
           m.setPaintProperty('sky-eq-pulse', 'circle-stroke-opacity', big ? 0 : 0.9);
         }, 1500);
@@ -648,7 +650,16 @@
     pullPlanes(); planeTimer = setInterval(pullPlanes, 20e3);
     // keep them moving: a light redraw loop only while planes are on and the map is showing
     const fps = PHONE ? 8 : 20;
-    const tick = () => { planeLoop = setTimeout(tick, 1000 / fps); if (S.on.planes && Planes.list.length && mapOnScreen()) m.triggerRepaint(); };
+    // Each redraw repaints the whole 3D map, so only animate while a plane is actually in view, and not
+    // while the map is already moving (it redraws then anyway). With none in view, look again every 2 s.
+    let quiet = 0;
+    const tick = () => {
+      planeLoop = setTimeout(tick, 1000 / fps);
+      if (!S.on.planes || !Planes.list.length || !mapOnScreen() || m.isMoving()) return;
+      const c = m.getCanvas(), w = c.clientWidth + 60, h = c.clientHeight + 60;
+      const seen = Planes.screen.some(s => s.x > -60 && s.y > -60 && s.x < w && s.y < h);
+      if (seen || ++quiet * 1000 / fps >= 2000) { quiet = 0; m.triggerRepaint(); }
+    };
     tick();
   }
   function planeCard(p) {

@@ -258,11 +258,10 @@
     const pts = [];
     if (S.layers.bloom) pts.push(...SPOTS.ff, ...SPOTS.bloom);
     if (S.layers.fish) fishList().forEach(x => pts.push({ k: 'fish:' + x.id, lng: x.lng, lat: x.lat, ic: '🎣', n: x.name, badge: x.score, col: scoreColor(x.score) }));
-    if (S.layers.dolly) {
-      const x = dolly();
-      if (x && map.getZoom() >= RIDE_ZOOM) drawRides(map, x);
-      else pts.push({ ...SPOTS.dolly[0], badge: x && x.live ? (x.waits[0].w ? 'up to ' + x.waits[0].w + ' min' : 'walk on') : 'closed' });
-    }
+    const x = S.layers.dolly ? dolly() : null;
+    // one Dollywood pin from afar; close up, each ride is drawn by the map itself (no pins to move by hand)
+    if (S.layers.dolly && !(x && map.getZoom() >= RIDE_ZOOM)) pts.push({ ...SPOTS.dolly[0], badge: 'Dollywood' });
+    drawRides(map, S.layers.dolly ? x : null);
     pts.forEach((p, i) => {
       const el = document.createElement('button'); el.className = 'lmk odmk'; el.setAttribute('aria-label', p.n);
       el.innerHTML = `<div class="lmk-in" style="animation-delay:${(i % 30) * 30}ms"><span style="${p.col ? `border-color:${p.col}` : ''}"><em>${p.ic}</em></span>${p.badge != null ? `<i style="${p.col ? `background:${p.col};color:#14100a` : ''}">${esc(p.badge)}</i>` : ''}</div>`;
@@ -270,29 +269,65 @@
       S.markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(map));
     });
   }
-  const RIDE_ZOOM = 14.6, NAME_ZOOM = 16.1;
-  function drawRides(map, x) { // a small label on each ride's real spot, its wait or status
-    x.d.rides.forEach((r, i) => {
-      if (r.lng == null) return;
-      const el = document.createElement('button'); el.className = 'odchip' + (r.open ? '' : ' off'); el.setAttribute('aria-label', clean(r.n));
-      el.innerHTML = `<span style="animation-delay:${(i % 40) * 18}ms"><em>${esc(clean(r.n))}</em><b>${r.open ? (Number(r.w) ? Number(r.w) + 'm' : 'walk on') : r.st === 'DOWN' ? 'down' : !r.st && !r.land ? 'info' : 'closed'}</b></span>`;
-      if (r.open) el.style.setProperty('--c', Number(r.w) >= 45 ? '#e8775a' : Number(r.w) >= 20 ? '#f2c14e' : '#5fc27e');
-      el.onclick = e => { e.stopPropagation(); open('dolly:r.' + i); };
-      S.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([r.lng, r.lat]).addTo(map));
-    });
-    (x.d.shows || []).forEach((sh, i) => {
-      const t = sh.times.find(t => Date.parse(t) > Date.now()); if (!t || sh.lng == null) return;
-      const el = document.createElement('button'); el.className = 'odchip show'; el.setAttribute('aria-label', clean(sh.n));
-      el.innerHTML = `<span>🎭 ${esc(clean(sh.n))}<b>${tfmt(t)}</b></span>`;
-      el.onclick = e => { e.stopPropagation(); open('dolly:s.' + i); };
-      S.markers.push(new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 18 + (i % 3) * 16] }).setLngLat([sh.lng, sh.lat]).addTo(map));
+  const RIDE_ZOOM = 14.6, NAME_ZOOM = 16, RL = 'od-rides';
+  const CHIP = { g: '#5fc27e', y: '#f2c14e', r: '#e8775a', off: '#9aa3a0', show: '#c99bf2' };
+  function chipImages(map) { // rounded label backgrounds the map stretches around each ride's text
+    const pr = 2, w = 24, h = 20;
+    Object.entries(CHIP).forEach(([k, col]) => {
+      const id = 'odchip-' + k; if (map.hasImage(id)) return;
+      const c = document.createElement('canvas'); c.width = w * pr; c.height = h * pr;
+      const g = c.getContext('2d'); g.scale(pr, pr);
+      g.beginPath(); g.roundRect(1, 1, w - 2, h - 2, 9); g.fillStyle = k === 'off' ? 'rgba(16,20,18,.74)' : 'rgba(16,20,18,.9)'; g.fill();
+      g.lineWidth = 1.6; g.strokeStyle = col; g.stroke();
+      map.addImage(id, g.getImageData(0, 0, w * pr, h * pr), { pixelRatio: pr, stretchX: [[10 * pr, 14 * pr]], stretchY: [[9 * pr, 11 * pr]], content: [7 * pr, 3 * pr, 17 * pr, 17 * pr] });
     });
   }
+  function rideFeatures(x) {
+    const f = [];
+    x.d.rides.forEach((r, i) => {
+      if (r.lng == null) return;
+      const w = Number(r.w) || 0, k = !r.open ? 'off' : w >= 45 ? 'r' : w >= 20 ? 'y' : 'g';
+      const tag = r.open ? (w ? w + ' min' : 'walk on') : r.st === 'DOWN' ? 'down' : !r.st && !r.land ? 'info' : 'closed';
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lng, r.lat] }, properties: { id: 'r.' + i, n: clean(r.n), tag, k, col: CHIP[k], pri: r.open ? 1000 - w : 2000 } });
+    });
+    (x.d.shows || []).forEach((sh, i) => {
+      const t = (sh.times || []).find(t => Date.parse(t) > Date.now()); if (!t || sh.lng == null) return;
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [sh.lng, sh.lat] }, properties: { id: 's.' + i, n: 'Show: ' + clean(sh.n), tag: tfmt(t), k: 'show', col: CHIP.show, pri: 3000 } });
+    });
+    return { type: 'FeatureCollection', features: f };
+  }
+  let rideHooked = false;
+  function drawRides(map, x) { // every ride at its real spot with its wait, drawn on the GPU like the place names
+    if (!x) { if (map.getLayer(RL)) map.setLayoutProperty(RL, 'visibility', 'none'); return; }
+    chipImages(map);
+    const data = rideFeatures(x);
+    if (map.getSource(RL)) map.getSource(RL).setData(data); else map.addSource(RL, { type: 'geojson', data });
+    if (!map.getLayer(RL)) map.addLayer({
+      id: RL, type: 'symbol', source: RL, minzoom: RIDE_ZOOM,
+      layout: {
+        'icon-image': ['concat', 'odchip-', ['get', 'k']], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 7, 2, 7],
+        'text-field': ['step', ['zoom'], ['format', ['get', 'tag'], { 'text-color': ['get', 'col'] }], NAME_ZOOM,
+          ['format', ['get', 'n'], { 'text-color': '#f4efe4' }, '  ', {}, ['get', 'tag'], { 'text-color': ['get', 'col'] }]],
+        'text-font': ['Noto'], 'text-size': ['interpolate', ['linear'], ['zoom'], RIDE_ZOOM, 10.5, 17, 12], 'text-max-width': 14,
+        'symbol-sort-key': ['get', 'pri'], 'text-padding': 1, 'icon-padding': 1,
+        'text-allow-overlap': false, 'icon-allow-overlap': false, 'text-optional': false, 'text-pitch-alignment': 'viewport',
+        'text-letter-spacing': 0.02,
+      },
+      paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], RIDE_ZOOM, 0, RIDE_ZOOM + 0.3, 1], 'text-opacity': ['interpolate', ['linear'], ['zoom'], RIDE_ZOOM, 0, RIDE_ZOOM + 0.3, 1] },
+    });
+    else map.setLayoutProperty(RL, 'visibility', 'visible');
+    if (!rideHooked) {
+      rideHooked = true;
+      map.on('click', RL, e => { const f = e.features && e.features[0]; if (!f) return; const id = f.properties.id; setTimeout(() => { const pc = document.getElementById('card'); if (pc) pc.hidden = true; open('dolly:' + id); }, 0); }); // after the map's own tap handlers, so the ride card wins
+      map.on('mouseenter', RL, () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', RL, () => { map.getCanvas().style.cursor = ''; });
+      // a season or night change reloads the map style, which drops added layers: put the rides back
+      map.on('styledata', () => { if (S.layers.dolly && !map.getLayer(RL)) setTimeout(() => { if (S.layers.dolly && !map.getLayer(RL)) { const d = dolly(); if (d) drawRides(map, d); } }, 0); });
+    }
+  }
   let zoomHooked = false, wasClose = null;
-  function hookZoom() { // switch between the park pin and every ride as you zoom
+  function hookZoom() { // swap the one park pin for the rides (and back) as you zoom
     const map = window.__smokies && window.__smokies.map; if (!map || zoomHooked) return; zoomHooked = true;
-    const names = () => map.getContainer().classList.toggle('od-names', map.getZoom() >= NAME_ZOOM);
-    names(); map.on('zoom', names); // names show once there's room for them; before that, just the waits
     map.on('zoomend', () => { if (!S.layers.dolly) return; const close = map.getZoom() >= RIDE_ZOOM; if (close !== wasClose) { wasClose = close; drawMarkers(); } });
   }
   function setLayer(k, on) {
