@@ -76,5 +76,7 @@ say('seller info (46)', await rpc('seller_info', { who: '00000000-0000-0000-0000
 say('group visibility column (47)', await get('groups?select=visibility,status&limit=1'));
 { const r = await fetch(`${URL_}/storage/v1/bucket`, { headers: { ...H, authorization: 'Bearer ' + KEY } }).catch(() => null); log(`info  bucket list   [${r ? r.status + ' ' + (await r.text()).slice(0, 300) : 'failed'}]`); }
 { const r = await fetch(`${URL_}/functions/v1/news`, { method: 'OPTIONS' }).catch(() => null); log(`info  news function reachable by anyone: ${r ? r.status : 'failed'} (a POST would make it fetch every outlet)`); }
+// update 60: a phone token with spaces plus a wrong platform. Before 60 this says "bad platform"; after 60, "bad token". Nothing is saved either way.
+{ const r = await rpc('register_device', { p_token: 'probe token with spaces 0000', p_platform: 'web' }); log(`${/bad token/.test(r.b) ? 'ON ' : /bad platform/.test(r.b) ? 'OFF' : '?? '}  notification sign-up limits (60)   [${r.s} ${r.b.replace(/\s+/g, ' ').slice(0, 100)}]`); }
 const st = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } }); log('auth settings: ' + (await st.text()).slice(0, 1500));
 fs.writeFileSync(out + '/report.txt', lines.join('\n') + '\n');
