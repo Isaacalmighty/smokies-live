@@ -32,6 +32,7 @@ jobs:
       - name: Fetch feeds
         env:
           TDOT_API_KEY: ${{ secrets.TDOT_API_KEY }}
+          DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}
           NPS_API_KEY: ${{ secrets.NPS_API_KEY }}
           PROBE: ${{ inputs.probe && '1' || '0' }}
         run: python3 scripts/fetch_feeds.py feeds/live

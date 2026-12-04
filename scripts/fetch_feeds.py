@@ -271,9 +271,177 @@ def fetch_events():
     return len(out)
 
 
+# ---------------------------------------------------------------- cameras
+# Every camera is checked on each run from GitHub's servers: a camera only reaches the map if its
+# picture is fresh (or its live video / page answers). Dead or frozen cameras drop off by themselves.
+TOWNS = [('Gatlinburg', -83.5102, 35.7143), ('Pigeon Forge', -83.5549, 35.7884), ('Sevierville', -83.5619, 35.8681), ('Kodak', -83.6176, 35.9748),
+         ('Seymour', -83.7749, 35.8865), ('Strawberry Plains', -83.6866, 36.0423), ('Dandridge', -83.4146, 36.0154), ('Jefferson City', -83.4924, 36.1223),
+         ('Newport', -83.1871, 35.9668), ('Hartford', -83.1580, 35.8190), ('Cosby', -83.2290, 35.7840), ('Townsend', -83.7557, 35.6762),
+         ('Maryville', -83.9705, 35.7565), ('Alcoa', -83.9738, 35.7898), ('Knoxville', -83.9207, 35.9606), ('West Knoxville', -84.0700, 35.9230),
+         ('Farragut', -84.1535, 35.8845), ('Powell', -84.0310, 36.0315), ('Fountain City', -83.9238, 36.0368), ('Halls', -83.9330, 36.0820),
+         ('Cherokee', -83.3157, 35.4743), ('Bryson City', -83.4482, 35.4313), ('Maggie Valley', -83.0979, 35.5187), ('Waynesville', -82.9907, 35.4887),
+         ('Newfound Gap', -83.4255, 35.6111), ('Cades Cove', -83.8075, 35.6015), ('Look Rock', -83.9431, 35.6326), ('Purchase Knob', -83.0745, 35.5887)]
+
+
+def near_town(lng, lat):
+    import math
+    best = min(TOWNS, key=lambda t: (t[1] - lng) ** 2 * math.cos(math.radians(lat)) ** 2 + (t[2] - lat) ** 2)
+    return best[0]
+
+
+def tdot_name(c):
+    n = re.sub(r'\s+', ' ', c.get('name') or '').strip()
+    road = c.get('route') or ''
+    if not re.match(r'^(I-|SR-|US-|Alcoa|Pellissippi|Hall of Fame)', n) and road:  # 'At Midway Rd' -> 'I-40 at Midway Rd'
+        n = road + ' ' + n[0].lower() + n[1:] if n else road
+    n = re.sub(r'(\d+)\.\d Mile Marker', r'mile \1', n).replace(' @ ', ' at ').replace(' W/O ', ' west of ').replace(' E/O ', ' east of ').replace(' N/O ', ' north of ').replace(' S/O ', ' south of ')
+    m = re.match(r'^I-40-(\d+)\.\d\w?$', n)
+    if m: n = f'I-40 at mile {m.group(1)}'
+    n = re.sub(r' at (East|West|North|South) of ', lambda m: ' ' + m.group(1).lower() + ' of ', n)
+    n = re.sub(r'mile 0+(\d)', r'mile \1', n).replace('Tn River', 'Tennessee River').replace('Strawplains', 'Strawberry Plains').replace('I-140E-', 'I-140 at ')
+    n = re.sub(r'^(I-\d+)(E|W)B? ', r'\1 ', n)
+    return n
+
+
+def check_cam(c):
+    """Returns the camera with 'ok' set, after looking at what it actually serves right now."""
+    try:
+        if c.get('img'):
+            data, code, hdr = get(c['img'], timeout=12, raw=True)
+            ct = hdr.get('Content-Type', '')
+            ok = code == 200 and ('image' in ct or data[:4] in (b'\x89PNG', b'\xff\xd8\xff\xe0', b'\xff\xd8\xff\xe1', b'\xff\xd8\xff\xdb')) and len(data) > 1500
+            lm = hdr.get('Last-Modified')
+            if ok and lm and c.get('still', True):
+                try:
+                    age = (NOW - parsedate_to_datetime(lm)).total_seconds() / 3600
+                    c['age_h'] = round(age, 1)
+                    if age > c.get('max_age_h', 12): ok = False; c['why'] = f'picture is {round(age)} hours old'
+                except Exception: pass
+            c['ok'] = ok
+            if not ok and 'why' not in c: c['why'] = f'picture failed ({code}, {ct}, {len(data)} bytes)'
+        elif c.get('yt'):  # the video must exist and allow embedding; if YouTube says whether it is live right now, it must be live
+            get('https://www.youtube.com/oembed?format=json&url=' + urllib.parse.quote('https://www.youtube.com/watch?v=' + c['yt']), timeout=12)
+            c['ok'] = True
+            try:
+                page = get('https://www.youtube.com/watch?v=' + c['yt'], timeout=15, headers={'Accept-Language': 'en-US'}).decode('utf8', 'replace')
+                if '"isLiveNow":false' in page or ('"playabilityStatus":{"status":"' in page and '"playabilityStatus":{"status":"OK"' not in page):
+                    c['ok'] = False; c['why'] = 'YouTube stream is not live'
+            except Exception: pass
+        elif c.get('embed'):  # a camera player page the app shows inside the card: it must load and allow being shown on another site
+            data, code, hdr = get(c['embed'], timeout=15, raw=True)
+            h = {k.lower(): v for k, v in hdr.items()}
+            xfo = (h.get('x-frame-options') or '').lower()
+            fa = re.search(r'frame-ancestors([^;]*)', h.get('content-security-policy') or '')
+            framable = not xfo and (not fa or '*' in fa.group(1) or 'smokieslive' in fa.group(1))
+            c['ok'] = code < 400 and len(data) > 300 and framable
+            if not c['ok']: c['why'] = f'player page {code}' + ('' if framable else ', will not show inside other sites')
+        if c.get('ok') and c.get('video'):  # live video plays in the app only if the stream answers and allows other sites
+            try:
+                data, code, hdr = get(c['video'], timeout=10, raw=True, headers={'Origin': 'https://smokieslive.tech'})
+                if not (code == 200 and b'#EXTM3U' in data[:200] and hdr.get('Access-Control-Allow-Origin') in ('*', 'https://smokieslive.tech')):
+                    c['video'] = None
+            except Exception:
+                c['video'] = None
+    except Exception as e:
+        c['ok'] = False; c['why'] = str(e)[:120]
+    return c
+
+
+def fetch_cameras(tdot_api):
+    from concurrent.futures import ThreadPoolExecutor
+    groups = {}
+    # TDOT SmartWay highway cameras: from the TDOT data feed when a key is set, else TDOT's published camera list saved in the repo
+    rows = tdot_api or json.load(open(os.path.join(HERE, 'tdot_cams.json')))
+    groups['tdot'] = [{'id': r['id'], 'name': tdot_name(r), 'lng': r['lng'], 'lat': r['lat'], 'img': r['img'], 'video': r.get('video'), 'still': True, 'max_age_h': 6,
+                       'page': 'https://smartway.tn.gov/allcams/camera/' + r['id'].replace('tdot', ''), 'source': 'TDOT SmartWay', 'kind': 'road'} for r in rows if r.get('img') and in_bbox(r['lng'], r['lat'], 0.05)]
+    note('cameras:tdot-list', True, len(groups['tdot']), url='TDOT data feed' if tdot_api else 'scripts/tdot_cams.json')
+    # NC DOT cameras (I-40 through the Pigeon River gorge, US-19, US-441 Cherokee) when a free DriveNC key is set
+    key = os.environ.get('DRIVENC_API_KEY')
+    if key:
+        try:
+            j = json.loads(get('https://www.drivenc.gov/api/v2/get/cameras?format=json&key=' + urllib.parse.quote(key)))
+            g = []
+            for r in j:
+                lat, lng = r.get('Latitude'), r.get('Longitude')
+                if lat is None or not in_bbox(float(lng), float(lat), 0.05): continue
+                for v in (r.get('Views') or [])[:1]:
+                    if str(v.get('Status', '')).lower() not in ('enabled', 'active', ''): continue
+                    g.append({'id': 'nc' + str(r.get('Id')), 'name': clean(r.get('Location') or r.get('Roadway') or 'NCDOT camera', 80), 'lng': float(lng), 'lat': float(lat),
+                              'img': v.get('Url'), 'video': v.get('VideoUrl'), 'still': True, 'max_age_h': 6, 'source': 'NCDOT', 'kind': 'road', 'page': 'https://drivenc.gov/'})
+            groups['ncdot'] = g
+            note('cameras:ncdot', True, len(g))
+        except Exception as e:
+            note('cameras:ncdot', False, err=e)
+    # National Park Service cameras (air quality stills refresh every 15 minutes)
+    try:
+        key = os.environ.get('NPS_API_KEY') or 'DEMO_KEY'
+        j = json.loads(get(f'https://developer.nps.gov/api/v1/webcams?parkCode=grsm&api_key={key}'))
+        LIVE_STILL = {'look rock': 'https://www.nps.gov/featurecontent/ard/webcams/images/grsmlarge.jpg',
+                      'purchase knob': 'https://www.nps.gov/featurecontent/ard/webcams/images/grpklarge.jpg'}
+        g, seen = [], set()
+        for w in j.get('data', []):
+            title = (w.get('title') or '').strip()
+            if title in seen or str(w.get('status', '')).lower() == 'inactive': continue
+            seen.add(title)
+            lat, lng = w.get('latitude'), w.get('longitude')
+            still = next((u for k, u in LIVE_STILL.items() if k in title.lower()), None)
+            imgs = w.get('images') or []
+            img = still or (imgs[0].get('url') if imgs else None)
+            if img and img.startswith('/'): img = 'https://www.nps.gov' + img
+            img = re.sub(r'^https://www\.nps\.gov(?=https?://)', '', img or '') or None
+            if not (lat and lng): continue
+            g.append({'id': 'nps' + str(w.get('id'))[:20], 'name': title.replace(' Webcam', ''), 'lng': float(lng), 'lat': float(lat), 'img': img, 'still': bool(still), 'max_age_h': 24,
+                      'page': w.get('url'), 'source': 'National Park Service', 'kind': 'park'})
+        groups['nps'] = g
+        note('cameras:nps', True, len(g))
+    except Exception as e:
+        note('cameras:nps', False, err=e)
+    # USGS river cameras, if any are put up in the area
+    try:
+        j = json.loads(get('https://api.waterdata.usgs.gov/nims/v0/cameras?returnFields=camId,camName,lat,lng,stateAbrv,hideCam,smallDir,newestImageDT'))
+        g = []
+        for r in j if isinstance(j, list) else j.get('data', []):
+            try: lat, lng = float(r.get('lat')), float(r.get('lng'))
+            except Exception: continue
+            if r.get('hideCam') in (True, 'true', 1) or not in_bbox(lng, lat, 0.05) or not r.get('smallDir'): continue
+            g.append({'id': 'usgs' + r['camId'][:40], 'name': clean(r.get('camName') or r['camId'].replace('_', ' '), 80), 'lng': lng, 'lat': lat,
+                      'img': r['smallDir'] + r['camId'] + '_newest.jpg', 'still': True, 'max_age_h': 6, 'source': 'USGS river camera', 'kind': 'river',
+                      'page': 'https://apps.usgs.gov/hivis/camera/' + r['camId']})
+        groups['usgs'] = g
+        note('cameras:usgs', True, len(g))
+    except Exception as e:
+        note('cameras:usgs', False, err=e)
+    # hand-picked public webcams (scripts/cams.json): a still picture, a YouTube live stream, or a link to the operator's page
+    try:
+        g = []
+        for c in json.load(open(os.path.join(HERE, 'cams.json'))):
+            if c.get('off'): continue
+            g.append({'id': c['id'], 'name': c['name'], 'lng': c['lng'], 'lat': c['lat'], 'img': c.get('img'), 'yt': c.get('yt'), 'embed': c.get('embed'), 'still': bool(c.get('img')), 'max_age_h': c.get('max_age_h', 24),
+                      'page': c['url'], 'source': c.get('operator') or 'Webcam', 'spot': c.get('spot'), 'kind': c.get('kind', 'view')})
+        groups['curated'] = g
+    except Exception as e:
+        note('cameras:curated', False, err=e)
+    every = [c for g in groups.values() for c in g]
+    with ThreadPoolExecutor(16) as ex: list(ex.map(check_cam, every))
+    out = []
+    for name, g in groups.items():
+        good = [c for c in g if c.get('ok')]
+        # if nearly everything in a group failed at once, the check itself probably hiccuped: keep the group rather than empty the map
+        keep = good if (len(good) >= len(g) * 0.3 or len(g) < 3) else g
+        status['sources']['cameras:check:' + name] = {'ok': True, 'count': len(good), 'of': len(g), 'dropped': [f"{c['name']}: {c.get('why', 'no answer')}" for c in g if not c.get('ok')][:40]}
+        print('CAMS', name, len(good), 'of', len(g), flush=True)
+        out += keep
+    for c in out:
+        c['area'] = c.get('spot') or near_town(c['lng'], c['lat'])
+        c['live'] = bool(c.get('video') or c.get('yt'))
+        for k in ('ok', 'why', 'max_age_h', 'age_h'): c.pop(k, None)
+        for k in [k for k, v in c.items() if v in (None, '', False)]: c.pop(k)
+    return out
+
+
 # ---------------------------------------------------------------- traffic and cameras
 def fetch_traffic():
-    incidents, cameras = [], []
+    incidents, cameras, tdot_api = [], [], []
     key = os.environ.get('TDOT_API_KEY')
     base = 'https://www.tdot.tn.gov/opendata/api/public/'
     for kind in ('RoadwayIncidents', 'RoadwayOperations', 'RoadwaySpecialEvents', 'RoadwayCameras'):
@@ -296,15 +464,18 @@ def fetch_traffic():
                 if not in_bbox(lng, lat, 0.15): continue
                 n += 1
                 if kind == 'RoadwayCameras':
-                    cameras.append({'id': str(p.get('id') or p.get('cameraId') or n), 'name': p.get('title') or p.get('name') or p.get('description') or 'TDOT camera', 'lng': lng, 'lat': lat,
-                                    'img': p.get('thumbnailUrl') or p.get('imageUrl') or p.get('snapshotUrl') or p.get('httpVideoUrl'), 'video': p.get('httpsVideoUrl') or p.get('hlsUrl') or p.get('videoUrl'), 'source': 'TDOT SmartWay'})
+                    if str(p.get('active', 'true')).lower() == 'false': continue
+                    tdot_api.append({'id': 'tdot' + str(p.get('id') or p.get('cameraId') or n), 'name': (p.get('title') or p.get('name') or p.get('description') or 'TDOT camera').strip(), 'route': (p.get('route') or '').strip(), 'lng': lng, 'lat': lat,
+                                     'img': p.get('thumbnailUrl') or p.get('imageUrl') or p.get('snapshotUrl'), 'video': p.get('httpsVideoUrl') or p.get('hlsUrl') or p.get('videoUrl')})
                 else:
                     incidents.append({'id': str(p.get('id') or p.get('eventId') or n), 'type': kind.replace('Roadway', '').rstrip('s').lower(), 'title': clean(p.get('eventType') or p.get('type') or p.get('headline') or kind, 120),
                                       'desc': clean(p.get('description') or p.get('message') or '', 300), 'road': p.get('roadway') or p.get('roadwayName') or p.get('route'), 'lng': lng, 'lat': lat,
                                       'severity': p.get('severity') or p.get('impact'), 'start': p.get('startTime') or p.get('start') or p.get('beginDate'), 'source': 'TDOT SmartWay'})
             note('traffic:tdot:' + kind, True, n, url=url)
         except urllib.error.HTTPError as e:
-            note('traffic:tdot:' + kind, False, err=f'HTTP {e.code}' + ('' if key else ' (no TDOT_API_KEY secret set)'), url=url)
+            if not key:  # no key: skip quietly, cameras come from the saved TDOT list instead
+                note('traffic:tdot:' + kind, False, err='needs a TDOT_API_KEY secret', url=url); continue
+            note('traffic:tdot:' + kind, False, err=f'HTTP {e.code}', url=url)
         except Exception as e:
             note('traffic:tdot:' + kind, False, err=e, url=url)
     # NC: Swain (87) and Haywood (44) counties, NCDOT TIMS
@@ -335,43 +506,7 @@ def fetch_traffic():
         note('traffic:nps-alerts', True, n)
     except Exception as e:
         note('traffic:nps-alerts', False, err=e)
-    try:
-        key = os.environ.get('NPS_API_KEY') or 'DEMO_KEY'
-        j = json.loads(get(f'https://developer.nps.gov/api/v1/webcams?parkCode=grsm&api_key={key}'))
-        n = 0
-        # NPS air-quality cameras publish a fresh still every few minutes at fixed URLs
-        LIVE_STILL = {'look rock': 'https://www.nps.gov/featurecontent/ard/webcams/images/grsmlarge.jpg',
-                      'purchase knob': 'https://www.nps.gov/featurecontent/ard/webcams/images/grpklarge.jpg'}
-        KNOWN = {'kuwohi': (-83.4985, 35.5628), 'twin creek': (-83.4993, 35.6862), 'newfound gap': (-83.4255, 35.6111)}
-        seen = set()
-        for w in j.get('data', []):
-            title = (w.get('title') or '').strip()
-            if title in seen: continue
-            seen.add(title)
-            lat, lng = w.get('latitude'), w.get('longitude')
-            key = next((k for k in KNOWN if k in title.lower()), None)
-            if (not lat or not lng) and key: lng, lat = KNOWN[key]
-            imgs = w.get('images') or []
-            still = next((u for k, u in LIVE_STILL.items() if k in title.lower()), None)
-            img = still or (imgs[0].get('url') if imgs else None)
-            if img and img.startswith('/'): img = 'https://www.nps.gov' + img
-            img = re.sub(r'^https://www\.nps\.gov(?=https?://)', '', img or '') or None
-            cameras.append({'id': 'nps' + str(w.get('id'))[:20], 'name': title, 'lng': float(lng) if lng else None, 'lat': float(lat) if lat else None,
-                            'img': img, 'still': bool(still), 'page': w.get('url'), 'live': bool(w.get('isStreaming')), 'status': w.get('status'), 'source': 'National Park Service'})
-            n += 1
-        note('cameras:nps', True, n)
-    except Exception as e:
-        note('cameras:nps', False, err=e)
-    # hand-picked public webcams in town (scripts/cams.json): link to the operator's live page
-    try:
-        here = os.path.dirname(os.path.abspath(__file__))
-        extra = json.load(open(os.path.join(here, 'cams.json')))
-        for c in extra:
-            cameras.append({'id': c['id'], 'name': c['name'], 'lng': c['lng'], 'lat': c['lat'], 'img': c.get('img'), 'still': bool(c.get('still')),
-                            'page': c['url'], 'live': True, 'source': c.get('operator') or 'Webcam', 'spot': c.get('spot')})
-        note('cameras:curated', True, len(extra))
-    except Exception as e:
-        note('cameras:curated', False, err=e)
+    cameras = fetch_cameras(tdot_api)
     seen = NOW.isoformat(timespec='seconds')
     for x in incidents: x['seen'] = seen  # still listed by its source right now
     save('traffic.json', {'updated': NOW.isoformat(timespec='seconds'), 'incidents': incidents, 'cameras': cameras})
