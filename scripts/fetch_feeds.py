@@ -354,8 +354,11 @@ def fetch_cameras(tdot_api):
     from concurrent.futures import ThreadPoolExecutor
     groups = {}
     # TDOT SmartWay highway cameras: from the TDOT data feed when a key is set, else TDOT's published camera list saved in the repo
-    rows = tdot_api or json.load(open(os.path.join(HERE, 'tdot_cams.json')))
-    groups['tdot'] = [{'id': r['id'], 'name': tdot_name(r), 'lng': r['lng'], 'lat': r['lat'], 'img': r['img'], 'video': r.get('video'), 'still': True, 'max_age_h': 6,
+    saved = json.load(open(os.path.join(HERE, 'tdot_cams.json')))
+    known = {r['id']: r for r in saved}  # hand-checked names (exits and roads people know) and areas
+    rows = tdot_api or saved
+    groups['tdot'] = [{'id': r['id'], 'name': known.get(r['id'], {}).get('label') or tdot_name(r), 'spot': known.get(r['id'], {}).get('area'), 'lng': r['lng'], 'lat': r['lat'],
+                       'img': r['img'], 'video': r.get('video'), 'still': True, 'max_age_h': 6,
                        'page': 'https://smartway.tn.gov/allcams/camera/' + r['id'].replace('tdot', ''), 'source': 'TDOT SmartWay', 'kind': 'road'} for r in rows if r.get('img') and in_bbox(r['lng'], r['lat'], 0.05)]
     note('cameras:tdot-list', True, len(groups['tdot']), url='TDOT data feed' if tdot_api else 'scripts/tdot_cams.json')
     # NC DOT cameras (I-40 through the Pigeon River gorge, US-19, US-441 Cherokee) when a free DriveNC key is set
@@ -435,7 +438,7 @@ def fetch_cameras(tdot_api):
         print('CAMS', name, len(good), 'of', len(g), flush=True)
         out += keep
     for c in out:
-        c['area'] = c.get('spot') or near_town(c['lng'], c['lat'])
+        c['area'] = (c.get('spot') if c.get('kind') == 'road' else None) or near_town(c['lng'], c['lat'])  # list groups by town; the card shows the exact spot
         c['live'] = bool(c.get('video') or c.get('yt'))
         for k in ('ok', 'why', 'max_age_h', 'age_h'): c.pop(k, None)
         for k in [k for k, v in c.items() if v in (None, '', False)]: c.pop(k)
