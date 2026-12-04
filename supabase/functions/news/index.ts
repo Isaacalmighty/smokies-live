@@ -285,8 +285,18 @@ if (import.meta.main && Deno.args.includes('--json')) {
   const out = Deno.args[Deno.args.indexOf('--json') + 1] || 'news.json', pi = Deno.args.indexOf('--prev');
   await writeJson(out, pi > -1 ? Deno.args[pi + 1] : out);
 } else if (import.meta.main && typeof Deno.serve === 'function' && !Deno.args.includes('--dry')) {
+  // Anyone on the internet can knock on this function. The schedule runs it every 5 minutes, so a knock
+  // within 3 minutes of the last collection gets a short "ran recently" answer instead of re-reading
+  // every newsroom (that keeps strangers from running up our free-plan usage).
+  let busy: Promise<unknown> | null = null;
   Deno.serve(async () => {
-    try { return Response.json(await run(false)); }
+    try {
+      if (busy) return Response.json({ skipped: 'already running' });
+      const last = await db('news_items?select=seen_at&order=seen_at.desc.nullslast&limit=1').catch(() => null) as { seen_at?: string }[] | null;
+      if (last?.[0]?.seen_at && Date.now() - +new Date(last[0].seen_at) < 3 * 60e3) return Response.json({ skipped: 'ran recently' });
+      busy = run(false);
+      try { return Response.json(await busy); } finally { busy = null; }
+    }
     catch (e) { return Response.json({ error: String(e) }, { status: 500 }); }
   });
 } else if (import.meta.main) {
