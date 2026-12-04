@@ -1,21 +1,24 @@
 desktop failed https://cdn.skylinewebcams.com/live5537.jpg net::ERR_BLOCKED_BY_ORB
+desktop failed https://cdn.skylinewebcams.com/live5537.jpg net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+desktop failed https://pagead2.googlesyndication.com/pagead/ping?e=1 net::ERR_ABORTED
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://cdn.skylinewebcams.com/live5537.jpg net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fvideos%2Fstringr%2Fthumbnails%2F93051563007.jpg%3Fcrop%3D16%3A9%2Csmart%26width%3D1280% net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/videos/stringr/thumbnails/93051563007.jpg?crop=16:9,smart&width=1280&height=720&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://cdn.skylinewebcams.com/live5537.jpg net::ERR_BLOCKED_BY_ORB
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
-desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fvideos%2Fstringr%2Fthumbnails%2F93051563007.jpg%3Fcrop%3D16%3A9%2Csmart%26width%3D1280% net::ERR_BLOCKED_BY_ORB
-desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/videos/stringr/thumbnails/93051563007.jpg?crop=16:9,smart&width=1280&height=720&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
-desktop state {"blocked":false,"wx":true,"puffs":426,"alerts":["Wind Advisory"],"news":120,"events":33,"incidents":3,"cams":134,"gauges":14,"fires":4,"sky":"8:17 PM · Night","chip":"Overcast in Gatlinburg · wind 1 mph S"}
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
+desktop state {"blocked":false,"wx":true,"puffs":2944,"alerts":["Wind Advisory"],"news":120,"events":6,"incidents":3,"cams":140,"gauges":14,"fires":2,"sky":"8:40 AM · Daylight","chip":"Light drizzle in Gatlinburg · wind 4 mph S"}
 desktop tomtom {}
+desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
+desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
 desktop failed https://www.knoxnews.com/gcdn/authoring/authoring-images/2026/11/10/USAT/92710158007-img-0298.jpeg?width=1200&disable=upscale&format=pjpg&auto=webp net::ERR_BLOCKED_BY_ORB
 desktop failed https://wsrv.nl/?url=https%3A%2F%2Fwww.knoxnews.com%2Fgcdn%2Fauthoring%2Fauthoring-images%2F2026%2F11%2F10%2FUSAT%2F92710158007-img-0298.jpeg%3Fwidth%3D1200%26d net::ERR_BLOCKED_BY_ORB
