@@ -417,11 +417,34 @@ def fetch_cameras(tdot_api):
         note('cameras:usgs', True, len(g))
     except Exception as e:
         note('cameras:usgs', False, err=e)
+    # Windy.com webcams, placed where Windy says each camera really is (needs a free WINDY_API_KEY from api.windy.com/keys)
+    key = os.environ.get('WINDY_API_KEY')
+    if key:
+        try:
+            g, off = [], 0
+            while off < 500:
+                q = f'bbox={BBOX[3]},{BBOX[2]},{BBOX[1]},{BBOX[0]}&limit=50&offset={off}&include=location,images,urls'
+                j = json.loads(get('https://api.windy.com/webcams/api/v3/webcams?' + q, headers={'x-windy-api-key': key}))
+                for w in j.get('webcams', []):
+                    loc, wid = w.get('location') or {}, str(w.get('webcamId'))
+                    try: lat, lng = float(loc['latitude']), float(loc['longitude'])
+                    except Exception: continue
+                    if w.get('status') != 'active' or not in_bbox(lng, lat): continue
+                    g.append({'id': 'windy' + wid, 'name': clean(w.get('title') or loc.get('city') or 'Webcam', 80), 'lng': lng, 'lat': lat,
+                              'img': f'https://images-webcams.windy.com/{wid[-2:]}/{wid}/current/full/{wid}.jpg', 'still': True, 'max_age_h': 24,
+                              'page': ((w.get('urls') or {}).get('detail')) or 'https://www.windy.com/webcams/' + wid, 'source': 'Windy.com webcams', 'kind': 'view'})
+                off += 50
+                if off >= int(j.get('total') or 0): break
+            groups['windy'] = g
+            note('cameras:windy', True, len(g))
+        except Exception as e:
+            note('cameras:windy', False, err=e)
     # hand-picked public webcams (scripts/cams.json): a still picture, a YouTube live stream, or a link to the operator's page
     try:
         g = []
         for c in json.load(open(os.path.join(HERE, 'cams.json'))):
             if c.get('off'): continue
+            if c.get('windy'): continue  # Windy cams only come from Windy's own list (above), which gives each one's true spot
             g.append({'id': c['id'], 'name': c['name'], 'lng': c['lng'], 'lat': c['lat'], 'img': c.get('img'), 'yt': c.get('yt'), 'embed': c.get('embed'), 'still': bool(c.get('img')), 'max_age_h': c.get('max_age_h', 24),
                       'page': c['url'], 'source': c.get('operator') or 'Webcam', 'spot': c.get('spot'), 'kind': c.get('kind', 'view')})
         groups['curated'] = g
