@@ -324,8 +324,11 @@ def check_cam(c):
             c['ok'] = True
             try:
                 page = get('https://www.youtube.com/watch?v=' + c['yt'], timeout=15, headers={'Accept-Language': 'en-US'}).decode('utf8', 'replace')
-                if '"isLiveNow":false' in page or ('"playabilityStatus":{"status":"' in page and '"playabilityStatus":{"status":"OK"' not in page):
-                    c['ok'] = False; c['why'] = 'YouTube stream is not live'
+                m = re.search(r'"playabilityStatus":\{"status":"(\w+)"', page)
+                st = m.group(1) if m else ''
+                # GitHub's servers often get YouTube's "confirm you're not a bot" page (LOGIN_REQUIRED): then oEmbed's answer stands
+                if st in ('ERROR', 'UNPLAYABLE') or (st == 'OK' and '"isLiveNow":false' in page):
+                    c['ok'] = False; c['why'] = f'YouTube stream is not live ({st})'
             except Exception: pass
         elif c.get('embed'):  # a camera player page the app shows inside the card: it must load and allow being shown on another site
             data, code, hdr = get(c['embed'], timeout=15, raw=True)
