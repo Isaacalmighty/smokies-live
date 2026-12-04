@@ -127,7 +127,8 @@ const Live = (() => {
       const cams = st.traffic.cameras.map((c, i) => [c, i]).filter(([c]) => st.camKind === 'road' ? c.kind === 'road' : st.camKind === 'view' ? c.kind !== 'road' : true);
       const nRoad = st.traffic.cameras.filter(c => c.kind === 'road').length, nView = st.traffic.cameras.length - nRoad;
       h = `<div class="camchips">${[['all', `All ${st.traffic.cameras.length}`], ['view', `Mountains and towns ${nView}`], ['road', `Highways ${nRoad}`]].map(([k, v]) => `<button data-ck="${k}" aria-pressed="${(st.camKind || 'all') === k}">${v}</button>`).join('')}</div>`;
-      const byArea = new Map(); cams.sort((x, y) => (x[0].kind === 'road') - (y[0].kind === 'road')).forEach(x => { const a = x[0].area || 'More'; byArea.set(a, [...(byArea.get(a) || []), x]); });
+      const far = c => (c.lng - home.lng) ** 2 * 0.66 + (c.lat - home.lat) ** 2; // closest to where you live first
+      const byArea = new Map(); cams.sort((x, y) => far(x[0]) - far(y[0])).forEach(x => { const a = x[0].area || 'More'; byArea.set(a, [...(byArea.get(a) || []), x]); });
       let n = 0;
       h += cams.length ? [...byArea].map(([area, list]) => `<div class="camarea">${esc(area)}</div><div class="camgrid">` + list.map(([c, i]) => { const src = c.img ? camSrc(c) : c.yt ? ytThumb(c.yt) : ''; return `<div class="li camli" style="animation-delay:${Math.min(n++, 12) * 40}ms" data-k="cam" data-i="${i}"><div class="camwrap${src ? '' : ' noimg'}">${src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" onerror="this.remove()">` : ''}${camTag(c)}${c.live || c.embed ? '<span class="camplay mini">▶</span>' : ''}</div><h4>${esc(c.name)}</h4><div class="mt"><span>${esc(c.source)}</span></div></div>`; }).join('') + '</div>').join('') : '<div class="lempty">No cameras available right now.</div>';
     } else if (st.tab === 'rivers') {
