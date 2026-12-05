@@ -1970,6 +1970,12 @@ body:not([data-view="map"]) #uxscrim{background:rgba(0,0,0,.6)}
 .uxalert[style*="--ak"]{border-color:color-mix(in srgb,var(--ak) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ak) 22%,transparent),color-mix(in srgb,var(--ak) 6%,transparent))}
 .uxalert small{-webkit-line-clamp:6}
 .uxalert .seeit{display:block;margin-top:6px;font-style:normal;font-weight:600;font-size:12.5px;color:color-mix(in srgb,var(--ak,#ff6a4d) 45%,#fff)}
+
+.uxlegal{display:flex;flex-wrap:wrap;gap:4px 14px;padding:14px 4px 4px;font-size:13px}
+.uxlegal a{color:var(--ink-dim,#c9c3b0);text-decoration:none;padding:6px 0}
+.uxlegal a:hover{text-decoration:underline}
+#about .aboutlinks{font-size:13px;line-height:1.9}
+#about .aboutlinks a{color:var(--ember,#f0a35e)}
 /* UX-CSS-END */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -2296,6 +2302,7 @@ ${ring&&!full?`<circle class="rim" cx="50" cy="50" r="44" fill="none" stroke="#1
 <div id="about" hidden>
   <div class="panel">
     <h2>About Smokies Live</h2>
+    <p class="aboutlinks"><a href="about.html">About Smokies Live</a> · <a href="guide.html">Visitor guide</a> · <a href="rules.html">Community rules</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></p>
     <p>A 3D map of the Great Smoky Mountains and its gateway towns, built entirely from free public data and processed into small tiles so it runs in a browser and on a phone.</p>
     <h4>What you are looking at</h4>
     <ul>
@@ -6517,8 +6524,8 @@ bootFeed();
 <script src="market.js?v=1" defer></script>
 <link rel="stylesheet" href="grow.css?v=1">
 <script src="grow.js?v=1" defer></script>
-<link rel="stylesheet" href="ads.css?v=1">
-<script src="ads.js?v=1" defer></script>
+<link rel="stylesheet" href="ads.css?v=2">
+<script src="ads.js?v=3" defer></script>
 <link rel="stylesheet" href="search.css?v=1">
 <script src="search.js?v=1" defer></script>
 <link rel="stylesheet" href="desktop.css?v=2">
@@ -6835,6 +6842,7 @@ const UX = (() => {
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-biz=""', '🏪', 'Local businesses', 'Pages, deals, specials, live music')}${item('data-hub="events"', '🗓️', 'Events calendar', 'What\'s on, and who\'s going')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>
       <div class="uxsec"><div class="uxeyebrow">Safety</div><div data-safety-mod></div>${item('data-safety="blocked"', '🚫', 'Blocked people', 'See or unblock people you blocked')}${item('data-safety="rules"', '🛡️', 'Community rules', 'What\'s allowed, and how reports work')}</div>
       <div class="uxsec"><div class="uxeyebrow">App</div>${Social.standalone && Social.standalone() ? '' : item('data-install', '📲', 'Get the app', 'Add Smokies Live to your home screen')}${item('data-about', 'ℹ️', 'About the data', 'Where everything comes from')}</div>
+      <nav class="uxlegal" aria-label="About"><a href="about.html">About</a><a href="guide.html">Visitor guide</a><a href="rules.html">Community rules</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
       <p class="uxfine">Smokies Live · made in Sevier County</p></div>`;
     if (window.Safety) Safety.fillMore(el);
   }

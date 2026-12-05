@@ -4,4 +4,5 @@
     <string name="title_activity_main">Smokies Live</string>
     <string name="package_name">net.offnon.smokieslive</string>
     <string name="custom_url_scheme">net.offnon.smokieslive</string>
+    <string name="admob_app_id">ca-app-pub-5527056237364647~7456028501</string>
 </resources>

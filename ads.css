@@ -74,3 +74,6 @@ html.easy .sp-cta{min-height:58px;font-size:17px}
 .sp-steps i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ember,#f0a35e);color:#1d1308;font:700 14px var(--bzf);font-style:normal}
 .sp-steps span{display:flex;flex-direction:column;gap:2px}.sp-steps small{color:var(--ink-dim);font-size:13px}
 .bz-dl .bz-lnk[data-ads]{display:inline-block;margin:6px 16px 0 0}
+
+/* Google native ad in the phone app: Google draws the ad over this box, so its size must stay fixed */
+.sp-n .sp-nbox{display:block;width:100%;height:340px;background:#0d1411}
