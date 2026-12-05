@@ -350,6 +350,18 @@ def check_cam(c):
     return c
 
 
+def windy_name(title, city):
+    """Windy titles look like 'Gatlinburg › East: Great Smoky Mountains National Park - Tennessee, United States'; keep the readable part."""
+    t = (title or '').strip()
+    m = re.match(r'^(.*?)\s*›\s*([\w-]+)\s*(?::\s*(.*))?$', t)
+    if m:
+        place, way, rest = m.groups()
+        t = rest or f'{place}, looking {way.lower().replace("-", " ")}'
+    t = re.split(r'\s+-\s+(?:Tennessee|North Carolina)\b', t)[0]
+    t = re.sub(r'^[^:]{1,30}:\s*', '', t) if ':' in t else t
+    return clean(t or city or 'Webcam', 80)
+
+
 def fetch_cameras(tdot_api):
     from concurrent.futures import ThreadPoolExecutor
     groups = {}
@@ -430,7 +442,7 @@ def fetch_cameras(tdot_api):
                     try: lat, lng = float(loc['latitude']), float(loc['longitude'])
                     except Exception: continue
                     if w.get('status') != 'active' or not in_bbox(lng, lat): continue
-                    g.append({'id': 'windy' + wid, 'name': clean(w.get('title') or loc.get('city') or 'Webcam', 80), 'lng': lng, 'lat': lat,
+                    g.append({'id': 'windy' + wid, 'name': windy_name(w.get('title'), loc.get('city')), 'lng': lng, 'lat': lat,
                               'img': f'https://images-webcams.windy.com/{wid[-2:]}/{wid}/current/full/{wid}.jpg', 'still': True, 'max_age_h': 24,
                               'page': ((w.get('urls') or {}).get('detail')) or 'https://www.windy.com/webcams/' + wid, 'source': 'Windy.com webcams', 'kind': 'view'})
                 off += 50
