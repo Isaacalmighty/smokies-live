@@ -70,6 +70,16 @@ jobs:
           else cp "$AAB" ../../SmokiesLive-play-unsigned.aab; echo "No upload key secrets: unsigned bundle"; fi
       - uses: actions/upload-artifact@v4
         with: { name: SmokiesLive-play-bundle, path: 'SmokiesLive-play*.aab', retention-days: 30 }
+      - name: Put the signed bundle on the play-latest release (easy to download on a phone)
+        if: hashFiles('SmokiesLive-play.aab') != ''
+        working-directory: .
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view play-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create play-latest -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Smokies Live for Google Play (upload bundle)" \
+              --notes "SmokiesLive-play.aab is for uploading in Google Play Console (Test and release > a testing track > Create new release > Upload). It does not install on a phone directly; use SmokiesLive.apk on the android-latest release for that."
+          gh release upload play-latest SmokiesLive-play.aab --clobber -R "$GITHUB_REPOSITORY"
+          gh release edit play-latest -R "$GITHUB_REPOSITORY" --title "Smokies Live for Google Play (upload bundle, version ${{ github.run_number }})"
       - name: Publish to the android-latest release
         if: github.ref == 'refs/heads/main'
         working-directory: .
