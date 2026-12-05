@@ -1227,3 +1227,7 @@ html.easy .gltop{flex-wrap:wrap}html.easy .glwx{flex-basis:100%}html.easy .gltow
 html.easy .gacts{grid-template-columns:repeat(6,minmax(0,1fr))}
 /* sticky page headers: posts used to show through the fade under the logo while scrolling. Solid glass instead. */
 @media (max-width:760px){.top{background:rgba(7,10,9,.9);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.05)}}
+.media.txt.alert[style*="--ak"]{background:linear-gradient(160deg,color-mix(in srgb,var(--ak) 55%,#0b1a26),#071019 85%)}
+.media.txt.alert{aspect-ratio:auto;min-height:56vw}
+.media.txt.alert p{font-size:15px;color:rgba(255,255,255,.92)}
+.media.txt.alert .seeit{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 13px var(--font-body,inherit);cursor:pointer}

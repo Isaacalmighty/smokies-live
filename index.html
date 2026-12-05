@@ -328,6 +328,25 @@ body.live-open #tours{opacity:0;pointer-events:none;transform:translateX(-12px)}
 .camli .camwrap{margin:0 0 6px}
 .camli h4{font-size:13px;line-height:1.25;margin:0}
 .camli .mt{font-size:11px}
+/* weather alerts: the level in plain words, a short paragraph first, the full wording tucked away */
+#alertBar{border-color:color-mix(in srgb,var(--ak,#ff6a4d) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ak,#ff6a4d) 26%,transparent),color-mix(in srgb,var(--ak,#ff6a4d) 8%,transparent))}
+#alertBar b{color:color-mix(in srgb,var(--ak,#ff6a4d) 55%,#fff)}
+#alertBar .seeit{display:block;margin-top:3px;font-weight:600;font-size:12px;color:#fff;opacity:.85}
+#lcard{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 190px);overflow:auto;overscroll-behavior:contain}
+.alevel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 10px;font-size:12.5px;color:var(--ink-dim)}
+.alevel b{padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ak) 22%,transparent);border:1px solid color-mix(in srgb,var(--ak) 60%,transparent);color:color-mix(in srgb,var(--ak) 45%,#fff);font:700 11px var(--font-display);letter-spacing:.1em;text-transform:uppercase;animation:alevelin .5s var(--ease-out) both}
+.alevel b.lv-watch{border-style:dashed}
+.alevel i{font-style:normal;margin-left:auto;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px}
+.alevel i.in{background:color-mix(in srgb,var(--ak) 20%,transparent);color:#fff;font-weight:600}
+@keyframes alevelin{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+#lcard p.asum{font-size:14.5px;line-height:1.5;color:var(--ink);margin:0 0 10px}
+.afull{margin:0 0 6px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;font-size:12.5px}
+.afull summary{cursor:pointer;color:var(--ink-dim);font-weight:600;list-style:none;padding:4px 0}
+.afull summary::-webkit-details-marker{display:none}
+.afull summary::after{content:' ›';display:inline-block;transition:transform .3s var(--ease-out)}
+.afull[open] summary::after{transform:rotate(90deg)}
+.afull div{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);line-height:1.4}
+.afull div b{color:var(--ink-dim);font-weight:600}
 #radarStamp{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 18px);transform:translateX(-50%);padding:6px 12px;z-index:6;font:600 12px var(--font-data);transition:opacity .3s}
 #radarStamp[hidden]{display:block!important;opacity:0;pointer-events:none}
 /* SOCIAL-CSS-BEGIN */
@@ -1560,6 +1579,10 @@ html.easy .gltop{flex-wrap:wrap}html.easy .glwx{flex-basis:100%}html.easy .gltow
 html.easy .gacts{grid-template-columns:repeat(6,minmax(0,1fr))}
 /* sticky page headers: posts used to show through the fade under the logo while scrolling. Solid glass instead. */
 @media (max-width:760px){.top{background:rgba(7,10,9,.9);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.05)}}
+.media.txt.alert[style*="--ak"]{background:linear-gradient(160deg,color-mix(in srgb,var(--ak) 55%,#0b1a26),#071019 85%)}
+.media.txt.alert{aspect-ratio:auto;min-height:56vw}
+.media.txt.alert p{font-size:15px;color:rgba(255,255,255,.92)}
+.media.txt.alert .seeit{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 13px var(--font-body,inherit);cursor:pointer}
 /* SOCIAL-CSS-END */
 /* BRAND-CSS-BEGIN */
 /* ---------- brand: Misty Ridges (outdoors theme) ---------- */
@@ -1944,6 +1967,9 @@ body.ux .lmk-in>span{border-width:2.5px;box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 
 /* over the Feed, Today or Profile a see-through sheet lets the page text show through: make it solid there (the map keeps its glass) */
 body:not([data-view="map"]) #uxsheet{background:#111814}
 body:not([data-view="map"]) #uxscrim{background:rgba(0,0,0,.6)}
+.uxalert[style*="--ak"]{border-color:color-mix(in srgb,var(--ak) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ak) 22%,transparent),color-mix(in srgb,var(--ak) 6%,transparent))}
+.uxalert small{-webkit-line-clamp:6}
+.uxalert .seeit{display:block;margin-top:6px;font-style:normal;font-weight:600;font-size:12.5px;color:color-mix(in srgb,var(--ak,#ff6a4d) 45%,#fff)}
 /* UX-CSS-END */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -3219,7 +3245,7 @@ const Live = (() => {
     let h = '';
     const blockedNote = `<div class="lempty">This preview runs in a sandbox that blocks outside data. Open the full site for live weather, radar, news, events, traffic, cameras and rivers:<br><a href="${SITE}" target="_blank" rel="noopener">${SITE.replace('https://', '')}</a></div>`;
     if (st.tab === 'now') {
-      if (st.alerts.length) h += '<div class="lsec">Weather alerts</div>' + st.alerts.map((a, i) => item({ k: 'alert', i, title: a.event, sum: (a.description || a.headline || '').replace(/^\*\s*/, '').replace(/\s*\*\s*/g, ' · '), meta: `<span>${esc(a.severity)}</span><span>until ${esc(fmtWhen(a.ends || a.expires))}</span>` }, i)).join('');
+      if (st.alerts.length) h += '<div class="lsec">Weather alerts</div>' + st.alerts.map((a, i) => item({ k: 'alert', i, title: a.event, sum: alertSummary(a, true), meta: `<span>${esc(LEVEL_SAYS[alertLevel(a)][0])}</span><span>${esc(untilShort(a))}</span>` }, i)).join('');
       if (st.wx) {
         const c = st.wx.current, d = st.wx.daily;
         const summit = st.grid && st.grid.summit;
@@ -3433,6 +3459,8 @@ const Live = (() => {
   function fireWhen(o) { const t = String(o.time || '0000').padStart(4, '0'); const d = new Date(`${o.date}T${t.slice(0, 2)}:${t.slice(2)}:00Z`); return isNaN(d) ? `${o.date} ${o.time} UTC` : d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
   function focus(kind, i) {
     const o = lookup(kind, i); if (!o) return;
+    if (kind === 'alert') return alertCard(o);
+    if (alertSel) showAlertArea(null);
     const ll = o.place ? [o.place.lng, o.place.lat] : o.lng != null ? [o.lng, o.lat] : o.center || null;
     const c = $('#lcard'); const label = { news: 'News', event: 'Event', traffic: 'Roads', cam: 'Camera', gauge: 'River gauge', fire: 'Fire detection', alert: 'Weather alert' }[kind];
     let body = '';
@@ -3456,6 +3484,23 @@ const Live = (() => {
     const hz = $('#lcHz'); if (hz) hz.onclick = () => { c.hidden = true; kind === 'fire' ? Hazards.fire(o) : Hazards.flood(o); };
     if (innerWidth <= 760) setOpen(false);
     fly();
+  }
+  function alertCard(a) { // a weather alert: a short paragraph first, the weather service's full wording tucked below
+    const c = $('#lcard'), lvl = alertLevel(a), kind = alertKind(a), [lw, ls] = LEVEL_SAYS[lvl];
+    const s = alertSections(a), rows = [['What', s.WHAT || s.HAZARD || s.AT], ['Where', s.WHERE || a.areaDesc], ['When', s.WHEN], ['Impacts', s.IMPACTS || s.IMPACT], ['What to do', tidy(a.instruction)]].filter(r => r[1]);
+    stopCam();
+    c.innerHTML = `<button class="close" aria-label="Close">✕</button><div class="eyebrow c-alert">Weather alert · National Weather Service</div><h3>${esc(a.event)}</h3>
+      <div class="alevel" style="--ak:${ALERT_COLOR[kind]}"><b class="lv-${lvl}">${lw}</b><span>${ls}</span>${area !== 'all' || a.here ? `<i class="${a.here ? 'in' : ''}">${a.here ? 'Covers where you are' : 'Not where you are'}</i>` : ''}</div>
+      <p class="asum">${esc(alertSummary(a))}</p>
+      ${rows.length ? `<details class="afull"><summary>Full details from the weather service</summary>${rows.map(r => `<div><b>${r[0]}</b><span>${esc(r[1])}</span></div>`).join('')}</details>` : ''}
+      ${window.Hazards && Hazards.isFlood(a) ? '<button class="btn hzgo" id="lcHz">🌊 What this means near you</button>' : ''}
+      <div class="acts">${a._bbox ? '<button class="btn" id="lcFly">Show the whole area</button>' : ''}</div>`;
+    c.hidden = false;
+    c.querySelector('.close').onclick = () => { c.hidden = true; showAlertArea(null); };
+    const fb = $('#lcFly'); if (fb) fb.onclick = () => showAlertArea(a);
+    const hz = $('#lcHz'); if (hz) hz.onclick = () => { c.hidden = true; showAlertArea(null); Hazards.flood(a); };
+    if (innerWidth <= 760) setOpen(false);
+    requestAnimationFrame(() => showAlertArea(a));
   }
   function bounce(kind, i) {
     const grp = { news: 'news', event: 'news', traffic: 'traffic', cam: 'cams', gauge: 'rivers', fire: 'rivers' }[kind]; const ms = st.markers[grp] || [];
@@ -3796,46 +3841,170 @@ const Live = (() => {
   const alertHere = a => area === 'all' || !!a.here;
   function setArea(a) { area = a === 'all' ? 'all' : 'near'; try { localStorage.setItem('sl-area', area); } catch (e) { } alertBar(); window.dispatchEvent(new CustomEvent('smokies:here', { detail: here() })); }
 
-  /* ---------- NWS alerts, drawn as glowing outlines ---------- */
+  /* ---------- NWS alerts: the real area shaded and outlined on the map, and a short plain-English summary ---------- */
   const ALERT_POINTS = [[35.714, -83.512], [35.868, -83.562], [35.563, -83.498], [35.675, -83.756], [35.475, -83.315], [36.015, -83.415], [36.063, -83.686], [35.961, -83.921], [35.967, -83.188]];
   const zoneCache = {};
+  const alertKey = p => p.event + '|' + (p.ends || p.expires);
+  // what kind of weather, so each one gets its own color on the map and in the cards
+  const alertKind = a => { const e = String(a.event || '').toLowerCase(); return /flood|hydrologic/.test(e) ? 'flood' : /tornado|thunderstorm|severe/.test(e) ? 'storm' : /winter|snow|ice|freez|frost|blizzard|sleet|wind chill|cold/.test(e) ? 'winter' : /fire|red flag/.test(e) ? 'fire' : /heat/.test(e) ? 'heat' : /wind|gale/.test(e) ? 'wind' : /fog|smoke|air quality|dust/.test(e) ? 'fog' : 'other'; };
+  const alertLevel = a => { const e = String(a.event || '').toLowerCase(); return /warning|emergency/.test(e) ? 'warning' : /watch/.test(e) ? 'watch' : /advisory/.test(e) ? 'advisory' : 'statement'; };
+  const ALERT_COLOR = { flood: '#4fb3ff', storm: '#ff5a4f', winter: '#b99cff', fire: '#ff8a3d', heat: '#ffa53d', wind: '#e8cf5a', fog: '#a9bccf', other: '#ffb340' };
+  const LEVEL_SAYS = { warning: ['Warning', 'happening now or about to, take action'], watch: ['Watch', 'possible, be ready'], advisory: ['Advisory', 'be careful'], statement: ['Heads up', 'good to know'] };
+  const tidy = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s && s === s.toUpperCase()) s = s.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()); return s; };
+  const firstSentence = (s, max = 190) => { s = tidy(s); if (!s) return ''; const m = s.match(/^.*?[.!?](?=\s+[A-Z(]|$)/); s = m ? m[0] : s; return s.length > max ? s.slice(0, max).replace(/\s+\S*$/, '') + '…' : /[.!?…]$/.test(s) ? s : s + '.'; };
+  function alertSections(a) { // the weather service writes "* WHAT...", "* WHERE...", "* WHEN..." (watches) or "HAZARD...", "IMPACT..." (warnings)
+    const d = String(a.description || '').replace(/\r/g, ''), out = {};
+    d.replace(/(?:^|\n)\s*\*?\s*([A-Z][A-Z \/]{2,24}?)\.\.\.([\s\S]*?)(?=\n\s*\*|\n\s*\n\s*[A-Z][A-Z \/]{2,24}\.\.\.|$)/g, (m, k, v) => { k = k.trim(); if (!out[k]) out[k] = tidy(v); return m; });
+    if (!out.WHAT && !out.HAZARD) { const at = d.match(/\*\s*(At \d[\s\S]*?)(?=\n\s*\n|\n\s*\*|$)/); if (at) out.AT = tidy(at[1]); }
+    return out;
+  }
+  function alertWhere(a) { // "Sevier, Blount and Cocke counties", your own county first
+    const names = []; String(a.areaDesc || '').split(/;\s*/).forEach(z => { const n = z.replace(/\b(Higher|Lower) Elevations of\b|\b(Smoky Mountains|Mountains|Foothills|Northwest|Northeast|Southwest|Southeast|North|South|East|West|Central|Northern|Southern|Eastern|Western)\b|,.*$/gi, '').replace(/\s+/g, ' ').trim(); if (n && !names.includes(n)) names.push(n); });
+    const mine = here().county; if (mine && names.includes(mine)) names.splice(names.indexOf(mine), 1), names.unshift(mine);
+    if (!names.length) return 'parts of our area';
+    const word = names.length > 1 ? ' counties' : ' County';
+    if (names.length > 4) return `${names.slice(0, 3).join(', ')} and ${names.length - 3} other counties`;
+    return (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + word;
+  }
+  const dayTime = s => { const d = new Date(s); if (isNaN(d)) return ''; const day = x => x.toLocaleDateString('en-US', { timeZone: TZ }), same = day(d) === day(new Date()), tmr = day(d) === day(new Date(Date.now() + 864e5)); const t = d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', ''); return (same ? 'today ' : tmr ? 'tomorrow ' : d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long' }) + ' ') + 'at ' + t; };
+  function alertWhen(a) {
+    const start = a.onset || a.effective, end = a.ends || a.expires;
+    if (start && new Date(start) > Date.now() + 30 * 60e3) return `from ${dayTime(start)} until ${dayTime(end)}`;
+    return end ? `until ${dayTime(end)}` : '';
+  }
+  function alertDo(a) {
+    const ins = firstSentence(String(a.instruction || '').replace(/\n\s*\n[\s\S]*/, ''), 200);
+    if (ins && !/^(precautionary|preparedness actions)/i.test(ins)) return ins;
+    return { warning: 'Follow the weather service and local officials, and avoid the affected area if you can.', watch: 'Nothing to do yet. Keep an eye on updates and have a way to get warnings.', advisory: 'Take a little extra care if you are out in it.', statement: 'Keep an eye on the weather.' }[alertLevel(a)];
+  }
+  function alertSummary(a, short) { // the important part in a few calm sentences: what, where, when, what to do
+    if (!a || !a.event) return '';
+    const s = alertSections(a), lvl = alertLevel(a);
+    const lead = `${/^[aeiou]/i.test(a.event) ? 'An' : 'A'} ${a.event.toLowerCase()} is in effect for ${alertWhere(a)}${a.here && area !== 'all' ? ', including where you are,' : ''} ${alertWhen(a)}.`.replace(/\s+\./, '.').replace(/,\s*\./, '.');
+    const what = firstSentence(s.WHAT || s.HAZARD || s.AT || a.headline || '');
+    const rain = kindRain(a);
+    if (short) return [lead, what].filter(Boolean).join(' ');
+    // the impact only when it adds something the rain line does not, cut to its first few things
+    const impact = rain ? '' : shortList(firstSentence(s.IMPACTS || s.IMPACT || '', 400));
+    return [lead, what, rain && !what.includes('inch') ? rain : '', impact && impact !== what ? impact : '', (lvl === 'warning' ? 'What to do: ' : '') + alertDo(a)].filter(Boolean).join(' ');
+  }
+  const shortList = s => { if (s.length <= 110) return s; const cut = s.slice(0, 110).lastIndexOf(','); return cut > 40 ? s.slice(0, cut).replace(/,?\s*(and|or)?\s*$/, '') + '.' : s; };
+  function kindRain(a) { // flood alerts: how much rain, when the weather service says so
+    if (alertKind(a) !== 'flood') return '';
+    const d = String(a.description || '').replace(/\s+/g, ' ');
+    const m = d.match(/(?:between\s+)?(\d+(?:\.\d+)?)(?:\s*(?:to|-|and)\s*(\d+(?:\.\d+)?))?\s*inches(?: of rain)?(\s+(?:have|has) (?:already )?fallen)?/i);
+    if (!m) return '';
+    const amt = m[2] ? `${m[1]} to ${m[2]}` : m[1];
+    return m[3] ? `${amt} inches of rain have already fallen.` : `About ${amt} inches of rain are expected.`;
+  }
+
+  // map shapes. Neighbouring counties share edges: keep only the outside edge so one alert reads as one area
+  function outerEdges(geoms) {
+    const rings = []; const add = g => { if (!g) return; if (g.type === 'Polygon') rings.push(...g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates.forEach(p => rings.push(...p)); else if (g.type === 'GeometryCollection') g.geometries.forEach(add); };
+    geoms.forEach(add);
+    const k = c => c[0].toFixed(4) + ',' + c[1].toFixed(4), cnt = new Map(), segs = [];
+    rings.forEach(r => { for (let i = 0; i < r.length - 1; i++) { const a = k(r[i]), b = k(r[i + 1]); if (a === b) continue; const id = a < b ? a + '|' + b : b + '|' + a; cnt.set(id, (cnt.get(id) || 0) + 1); segs.push([a, b, r[i], r[i + 1], id]); } });
+    const keep = segs.filter(s => cnt.get(s[4]) === 1), from = new Map();
+    keep.forEach(s => { (from.get(s[0]) || from.set(s[0], []).get(s[0])).push(s); });
+    const used = new Set(), lines = [];
+    keep.forEach(s => { if (used.has(s)) return; used.add(s); const line = [s[2], s[3]]; let end = s[1]; for (let n = 0; n < 50000; n++) { const nx = (from.get(end) || []).find(x => !used.has(x)); if (!nx) break; used.add(nx); line.push(nx[3]); end = nx[1]; } lines.push(line); });
+    return lines.filter(l => l.length > 1);
+  }
+  function labelSpot(geoms) { // a point well inside the biggest piece of the area, for the name
+    let best = null, area = 0; const polys = []; const add = g => { if (!g) return; if (g.type === 'Polygon') polys.push(g.coordinates); else if (g.type === 'MultiPolygon') polys.push(...g.coordinates); else if (g.type === 'GeometryCollection') g.geometries.forEach(add); };
+    geoms.forEach(add);
+    polys.forEach(p => { const r = p[0]; let A = 0; for (let i = 0; i < r.length - 1; i++) A += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; if (Math.abs(A) > area) { area = Math.abs(A); best = p; } });
+    if (!best) return null;
+    const r = best[0], xs = r.map(c => c[0]), ys = r.map(c => c[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const inside = (x, y) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) o = !o; return o; };
+    const edgeD = (x, y) => { let m = 1e9; for (let i = 0; i < r.length - 1; i += Math.max(1, r.length >> 8)) m = Math.min(m, Math.hypot(r[i][0] - x, r[i][1] - y)); return m; };
+    let pt = [(x0 + x1) / 2, (y0 + y1) / 2], bd = inside(...pt) ? edgeD(...pt) : -1;
+    for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = x0 + (x1 - x0) * i / 12, y = y0 + (y1 - y0) * j / 12; if (!inside(x, y)) continue; const d = edgeD(x, y); if (d > bd) { bd = d; pt = [x, y]; } }
+    return pt;
+  }
+  const bboxOf = geoms => { const b = [180, 90, -180, -90]; const walk = c => typeof c[0] === 'number' ? (b[0] = Math.min(b[0], c[0]), b[1] = Math.min(b[1], c[1]), b[2] = Math.max(b[2], c[0]), b[3] = Math.max(b[3], c[1])) : c.forEach(walk); const add = g => { if (!g) return; if (g.type === 'GeometryCollection') g.geometries.forEach(add); else walk(g.coordinates); }; geoms.forEach(add); return b[0] <= b[2] ? b : null; };
+  const untilShort = a => { const e = a.ends || a.expires; if (!e) return ''; const d = new Date(e), day = x => x.toLocaleDateString('en-US', { timeZone: TZ }), t = d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', ''); return 'until ' + (day(d) === day(new Date()) ? '' : day(d) === day(new Date(Date.now() + 864e5)) ? 'tomorrow ' : d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' }) + ' ') + t; };
+
   async function loadAlerts() {
     const me = here(); // the weather service tells us exactly which alerts cover your spot
     const res = await Promise.allSettled([...ALERT_POINTS, [me.lat, me.lng]].map(p => jget(`https://api.weather.gov/alerts/active?point=${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)}`)));
-    const mine = res[res.length - 1], mineKeys = mine.status === 'fulfilled' ? new Set((mine.value.features || []).map(f => f.properties.event + '|' + (f.properties.ends || f.properties.expires))) : null;
+    const mine = res[res.length - 1], mineKeys = mine.status === 'fulfilled' ? new Set((mine.value.features || []).map(f => alertKey(f.properties))) : null;
     const seen = new Map();
     res.forEach(r => r.status === 'fulfilled' && (r.value.features || []).forEach(f => seen.set(f.id, f)));
     if (res.every(r => r.status === 'rejected')) throw res[0].reason;
-    const feats = [];
-    for (const f of seen.values()) {
-      let geom = f.geometry;
-      if (!geom && f.properties.affectedZones) {
-        const zs = await Promise.allSettled(f.properties.affectedZones.slice(0, 6).map(u => zoneCache[u] || (zoneCache[u] = jget(u))));
-        const polys = zs.filter(z => z.status === 'fulfilled' && z.value.geometry).map(z => z.value.geometry);
-        if (polys.length) geom = { type: 'GeometryCollection', geometries: polys };
-      }
-      feats.push({ type: 'Feature', geometry: geom, properties: { event: f.properties.event, severity: f.properties.severity } });
-    }
-    const uniq = new Map(); [...seen.values()].forEach(f => { const p = f.properties; const k = p.event + '|' + (p.ends || p.expires); if (!uniq.has(k)) uniq.set(k, p); });
+    const uniq = new Map(); [...seen.values()].forEach(f => { const k = alertKey(f.properties); if (!uniq.has(k)) uniq.set(k, f.properties); });
     uniq.forEach((p, k) => { p.here = mineKeys ? mineKeys.has(k) : true; }); // if we could not check your spot, show everything rather than hide a warning
     alertsAt = me; st.updated.alerts = Date.now();
-    st.alerts = [...uniq.values()].sort((a, b) => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4) - ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[b.severity] ?? 4));
-    st.alertFc = { type: 'FeatureCollection', features: feats.filter(f => f.geometry) };
+    const rank = a => ({ Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }[a.severity] ?? 4);
+    st.alerts = [...uniq.values()].sort((a, b) => rank(a) - rank(b));
+    // one shape per alert: the warning's own polygon, or the counties (zones) it covers
+    const geomsBy = new Map();
+    for (const f of seen.values()) {
+      const k = alertKey(f.properties), list = geomsBy.get(k) || geomsBy.set(k, []).get(k);
+      if (f.geometry) { list.push(f.geometry); continue; }
+      const zs = await Promise.allSettled((f.properties.affectedZones || []).slice(0, 30).map(u => zoneCache[u] || (zoneCache[u] = jget(u))));
+      zs.forEach(z => { if (z.status === 'fulfilled' && z.value.geometry && !list.includes(z.value.geometry)) list.push(z.value.geometry); });
+    }
+    const fill = [], edge = [], lbl = [];
+    st.alerts.forEach((a, i) => {
+      const g = geomsBy.get(alertKey(a)) || []; if (!g.length) return;
+      const props = { i, key: alertKey(a), event: a.event, severity: a.severity, kind: alertKind(a), level: alertLevel(a), name: a.event.toUpperCase(), until: untilShort(a), here: !!a.here, rank: rank(a) };
+      a._bbox = bboxOf(g);
+      g.forEach(geometry => fill.push({ type: 'Feature', geometry, properties: props }));
+      outerEdges(g).forEach(c => edge.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: c }, properties: props }));
+      const pt = labelSpot(g); if (pt) lbl.push({ type: 'Feature', geometry: { type: 'Point', coordinates: pt }, properties: props });
+    });
+    st.alertFc = { type: 'FeatureCollection', features: fill };
+    st.alertEdge = { type: 'FeatureCollection', features: edge };
+    st.alertLbl = { type: 'FeatureCollection', features: lbl };
     alertBar(); drawAlertLayer();
   }
-  function drawAlertLayer() { // the outlines on the map, once the map is up (the feed gets alerts before it)
+  const kindColor = ['match', ['get', 'kind'], ...Object.entries(ALERT_COLOR).flat(), ALERT_COLOR.other];
+  let alertSel = null;
+  function drawAlertLayer() { // the areas on the map, once the map is up (the feed gets alerts before it)
     const fc = st.alertFc; if (!attached || !fc) return;
     const src = map.getSource('alerts');
-    if (src) src.setData(fc);
-    else {
-      map.addSource('alerts', { type: 'geojson', data: fc });
-      map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff3b30', '#ff9f0a'], 'fill-opacity': 0.08 } }, 'park-glow');
-      map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts', paint: { 'line-color': ['match', ['get', 'severity'], ['Extreme', 'Severe'], '#ff5a4f', '#ffb340'], 'line-width': 2.2, 'line-blur': 1.5, 'line-opacity': 0.9 } }, 'park-glow');
+    if (src) { src.setData(fc); map.getSource('alerts-edge').setData(st.alertEdge); map.getSource('alerts-lbl').setData(st.alertLbl); return; }
+    map.addSource('alerts', { type: 'geojson', data: fc });
+    map.addSource('alerts-edge', { type: 'geojson', data: st.alertEdge, tolerance: 0.6 });
+    map.addSource('alerts-lbl', { type: 'geojson', data: st.alertLbl });
+    const under = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+    const fillOp = (w, a) => ['interpolate', ['linear'], ['zoom'], 7, ['match', ['get', 'level'], 'warning', w, 'watch', a, a * 0.75], 13, ['match', ['get', 'level'], 'warning', w * 0.45, 'watch', a * 0.45, a * 0.35]];
+    map.addLayer({ id: 'alerts-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': kindColor, 'fill-opacity': fillOp(0.34, 0.3), 'fill-opacity-transition': { duration: 500 } } }, under);
+    map.addLayer({ id: 'alerts-casing', type: 'line', source: 'alerts-edge', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#06121c', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 4, 13, 7], 'line-opacity': 0.45, 'line-blur': 1 } }, under);
+    map.addLayer({ id: 'alerts-line', type: 'line', source: 'alerts-edge', filter: ['!=', ['get', 'level'], 'watch'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': kindColor, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.2, 13, 4] } }, under);
+    map.addLayer({ id: 'alerts-line-watch', type: 'line', source: 'alerts-edge', filter: ['==', ['get', 'level'], 'watch'], layout: { 'line-join': 'round' }, paint: { 'line-color': kindColor, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.2, 13, 4], 'line-dasharray': [2.2, 1.4] } }, under);
+    map.addLayer({ id: 'alerts-hi', type: 'line', source: 'alerts-edge', filter: ['==', ['get', 'key'], ''], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 0, 'line-width-transition': { duration: 650 }, 'line-opacity': 0.9, 'line-blur': 0.6 } }, under);
+    const halo = 'rgba(6,18,28,0.92)';
+    // the name runs along the edge, so you can tell which alert it is wherever you are zoomed in
+    map.addLayer({ id: 'alerts-edge-lbl', type: 'symbol', source: 'alerts-edge', minzoom: 9.5, layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'name'], 'text-font': ['Noto'], 'text-size': 11.5, 'text-letter-spacing': 0.12, 'text-offset': [0, -1], 'text-max-angle': 30, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': ['match', ['get', 'kind'], 'flood', '#bfe4ff', 'winter', '#e2d6ff', 'storm', '#ffc9c4', '#ffe2b8'], 'text-halo-color': halo, 'text-halo-width': 2, 'text-halo-blur': 0.3 } });
+    // and a big name tag in the middle when you see the whole area
+    map.addLayer({ id: 'alerts-name-plate', type: 'symbol', source: 'alerts-lbl', maxzoom: 11.5, layout: { 'text-field': ['format', ['get', 'name'], { 'font-scale': 1 }, '\n', {}, ['get', 'until'], { 'font-scale': 0.78 }], 'text-font': ['Noto'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 13, 11, 16], 'text-letter-spacing': 0.1, 'text-line-height': 1.25, 'text-padding': 6, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': '#ffffff', 'text-halo-color': halo, 'text-halo-width': 2.4, 'text-halo-blur': 0.4 } });
+    const open = e => { const f = e.features && e.features[0]; if (f) setTimeout(() => { const pc = $('#card'); if (pc) pc.hidden = true; focus('alert', +f.properties.i); }, 0); };
+    ['alerts-name-plate', 'alerts-edge-lbl'].forEach(id => { map.on('click', id, open); map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); });
+    map.on('click', 'alerts-fill', e => { // a tap inside the shaded area, zoomed out, when nothing else is under your finger
+      if (map.getZoom() > 11 || document.body.classList.contains('picking')) return;
+      if (map.queryRenderedFeatures(e.point, { layers: ['buildings', 'lbl-peak', 'lbl-poi', 'lbl-place', 'alerts-name-plate', 'alerts-edge-lbl'].filter(l => map.getLayer(l)) }).length) return;
+      open(e);
+    });
+    if (alertSel) showAlertArea(alertSel, false);
+  }
+  function showAlertArea(a, fly = true) { // highlight one alert's area: the edge draws on, the shading breathes once, then settles
+    alertSel = a; if (!attached || !map.getLayer('alerts-hi')) return;
+    const key = a ? alertKey(a) : '';
+    map.setFilter('alerts-hi', ['==', ['get', 'key'], key]);
+    map.setPaintProperty('alerts-hi', 'line-width', 0);
+    if (!a) return;
+    requestAnimationFrame(() => map.setPaintProperty('alerts-hi', 'line-width', ['interpolate', ['linear'], ['zoom'], 7, 2.5, 13, 5]));
+    if (fly && a._bbox) {
+      const card = $('#lcard'), top = card && !card.hidden ? Math.min(innerHeight * 0.55, card.getBoundingClientRect().bottom + 24) : 90;
+      const cam = map.cameraForBounds([[a._bbox[0], a._bbox[1]], [a._bbox[2], a._bbox[3]]], { padding: { top, bottom: 110, left: 36, right: 36 } });
+      if (cam) { stopOrbit(); map.flyTo({ center: cam.center, zoom: Math.min(cam.zoom, 12.5), pitch: 30, bearing: 0, duration: 2400, curve: 1.3, easing: easeInOut, essential: true }); }
     }
   }
   function alertBar() { // the strip on the map: only the alerts for where you are
     const bar = $('#alertBar'); if (!bar) return; const mine = st.alerts.filter(alertHere);
-    if (mine.length) { const a = mine[0]; bar.innerHTML = `<b>${esc(a.event)}</b>until ${esc(fmtWhen(a.ends || a.expires))}${a.senderName ? ' · ' + esc(a.senderName.replace(/^NWS /, 'NWS ')) : ''}${mine.length > 1 ? ` · +${mine.length - 1} more` : ''}`; bar.classList.add('on'); }
+    if (mine.length) { const a = mine[0]; bar.innerHTML = `<b>${esc(a.event)}</b>${esc(alertWhen(a))}${mine.length > 1 ? ` · +${mine.length - 1} more` : ''}<span class="seeit">See the area on the map ›</span>`; bar.classList.add('on'); bar.style.setProperty('--ak', ALERT_COLOR[alertKind(a)]); bar.onclick = e => { e.stopPropagation(); focus('alert', st.alerts.indexOf(a)); }; }
     else bar.classList.remove('on');
   }
 
@@ -3999,7 +4168,7 @@ const Live = (() => {
     const b = document.querySelector(`[data-live="${k}"]`); if (b) b.setAttribute('aria-pressed', on);
     if (map) applyToggles(k);
   }
-  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, area: () => area, setArea, liveTraffic: () => !!TOMTOM, liveIncidents, ttKey: () => TOMTOM };
+  return { init, boot, st, cloudLight, flowColor, Clouds, Rain, focus, render, refresh, setOn, setOpen: on => setOpen(on), icon, WMO, home: () => home, setHome(h) { home = h; try { localStorage.setItem('sl-home', JSON.stringify(h)); } catch (e) { } hereMoved(); return loadWeather(); }, here, askLocation, newsHere, alertHere, alertSummary, alertKind, alertLevel, alertColor: a => ALERT_COLOR[alertKind(a)], showAlertArea, area: () => area, setArea, liveTraffic: () => !!TOMTOM, liveIncidents, ttKey: () => TOMTOM };
 })();
 /* LIVE-END */
 window.Live = Live;
@@ -4379,7 +4548,7 @@ const Social = (() => {
     S.posts.forEach(p => out.push({ id: 'u' + p.id, kind: 'user', a: meAcct(), t: p.t, img: p.img, text: p.caption, place: p.place, tag: p.tag, mine: true, local: true, ref: p }));
     out.forEach(x => { if (x.kind === 'user' && isReport(x.tag)) { x.kind = 'report'; x.rs = rstate(x); } });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === 'report' && out[i].rs.gone) out.splice(i, 1);
-    L.alerts.forEach((a, i) => alertHere(a) && out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: (a.description || a.headline || '').replace(/\s*\*\s*/g, ' ').slice(0, 400), place: null, refK: 'alert', refI: i }));
+    L.alerts.forEach((a, i) => alertHere(a) && out.push({ id: 'al' + i + (a.event || ''), kind: 'alert', a: acct('Weather'), t: a.sent || a.effective, card: 'alert', title: a.event, text: Live.alertSummary ? Live.alertSummary(a) : (a.headline || ''), color: Live.alertColor ? Live.alertColor(a) : null, place: null, refK: 'alert', refI: i }));
     L.traffic.cameras.forEach((c, i) => c.kind !== 'road' && out.push({ id: 'cam' + c.id, kind: 'cam', a: acct(c.source), t: new Date().toISOString(), img: c.img ? (c.still ? c.img + '?r=' + Math.floor(Date.now() / 300000) : c.img) : null, card: c.img ? null : 'cam', title: c.name, spot: c.spot, live: c.still || c.live, text: c.img ? c.name + (c.still ? ' · new image every few minutes' : '') : '', link: c.img ? null : c.page, place: c.lng != null ? { name: (c.spot || c.name).replace(/ Webcam$/, ''), lng: c.lng, lat: c.lat } : null, refK: 'cam', refI: i }));
     allNews().filter(newsHere).forEach(n => out.push({ id: 'n' + n.id, kind: 'news', fresh: S.freshNews.has(n.id), a: acct(n.source), t: n.published, img: n.img, card: n.img ? null : 'headline', title: n.title, text: n.summary && n.summary !== n.title ? n.summary : '', cat: ncat(n), author: n.author || null, place: n.place, link: n.link, ...(n.li != null ? { refK: 'news', refI: n.li } : {}) }));
     L.events.forEach((n, i) => out.push({ id: 'e' + n.id, kind: 'event', a: acct(n.source), t: n.published || n.start, img: n.img, card: n.img ? null : 'event', title: n.title, text: n.summary, start: n.start, place: n.place, link: n.link, refK: 'event', refI: i }));
@@ -4416,13 +4585,13 @@ const Social = (() => {
     else if (p.quote !== undefined) media = `<div class="media quote"><p>${rich(p.text || '')}</p>${quoteBox(p.quote)}</div>`;
     else if (!p.img && p.kind === 'user' && p.text && p.text.length <= 280) { const n = p.text.length; media = `<div class="media words${n <= 60 ? ' big' : ''}" style="--c:${p.a.c}"><p>${rich(p.text)}</p><i class="burst">${svg('heart')}</i></div>`; }
     else if (p.img) media = `<div class="media${p.live ? ' live' : ''}${p.vid ? ' vid' : ''}">${pic(p)}${p.live ? '<span class="badge">LIVE</span>' : ''}<i class="burst">${svg('heart')}</i></div>`;
-    else if (p.card === 'alert') media = `<div class="media txt alert"><div><small>National Weather Service</small><h3>${esc(p.title)}</h3><p>${esc(p.text.slice(0, 220))}</p></div><i class="burst">${svg('heart')}</i></div>`;
+    else if (p.card === 'alert') media = `<div class="media txt alert"${p.color ? ` style="--ak:${esc(p.color)}"` : ''}><div><small>National Weather Service</small><h3>${esc(p.title)}</h3><p>${esc(p.text.slice(0, 520))}</p><button class="seeit" data-act="map">See the area on the map ›</button></div><i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'event') { const d = p.start ? new Date(p.start) : null; media = `<div class="media txt event"><div>${d && !isNaN(d) ? `<span class="date"><b>${d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' })}</b>${d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' })}</span>` : '<small>Event</small>'}<h3>${esc(p.title)}</h3>${p.place ? `<p>${svg('pin', 'sm')} ${esc(p.place.name)}</p>` : ''}</div><i class="burst">${svg('heart')}</i></div>`; }
     else if (p.card === 'road') media = `<div class="media txt road"><div><small>Roads</small><h3>${esc(p.title)}</h3><p>${esc((p.text || '').slice(0, 200))}</p></div><i class="burst">${svg('heart')}</i></div>`;
     else if (p.card === 'cam') media = `<a class="media txt camlink" href="${esc(p.link || '#')}" target="_blank" rel="noopener"><span class="badge">LIVE</span><div><small>Live webcam</small><h3>${esc(p.title)}</h3>${p.spot ? `<p>${svg('pin', 'sm')} ${esc(p.spot)}</p>` : ''}<span class="watch">${svg('eye', 'sm')} Watch live</span></div></a>`;
     else if (p.card === 'headline') media = `<div class="media txt headline" style="--c:${p.a.c}"><div><small>${esc(p.a.name)}</small><h3>${esc(p.title)}</h3></div><i class="burst">${svg('heart')}</i></div>`;
     if (p.fresh && p.kind === 'news') media = media.replace('<i class="burst">', '<span class="newtag">NEW</span><i class="burst">');
-    const cap = media.includes('media say') || media.includes('media words') || media.includes('media quote') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : p.ref && p.ref.remote ? rich(p.text || '') : esc(p.text || '');
+    const cap = p.kind === 'alert' || media.includes('media say') || media.includes('media words') || media.includes('media quote') ? '' : p.kind === 'news' || p.kind === 'event' ? (p.img ? `<b>${esc(p.title)}</b> ` : '') + esc((p.text || '').slice(0, 240)) : p.ref && p.ref.remote ? rich(p.text || '') : esc(p.text || '');
     const rpOn = canRepost(p) && S.myRp.has(p.rp || p.ref.sid), nRp = p.quote ? (p.quote && p.quote.nrp) || 0 : p.nrp || 0;
     const nC = p.ncom != null ? p.ncom : (S.comments[p.id] || []).length;
     const likeLine = p.likes != null ? (p.likes ? `<div class="likes">${p.likes.toLocaleString()} like${p.likes > 1 ? 's' : ''}</div>` : '') : liked ? '<div class="likes">You liked this</div>' : '';
@@ -5963,7 +6132,7 @@ const Social = (() => {
   function renderActivity() {
     const L = Live.st; const since = S.seen || 0; const rows = [];
     Inbox.notes.forEach(n => rows.push({ t: n.created_at, a: authorOf(n.who || {}), html: noteLine(n), unread: !n.read_at, ...(n.kind === 'dm' ? { tid: n.thread_id } : n.kind === 'group_msg' ? { tid: 'g:' + n.group_id } : /^event_/.test(n.kind) && n.ref ? { ev: n.ref } : /^friend_(request|accept)$/.test(n.kind) && n.actor ? { uid: n.actor } : n.post_id ? { fid: 's' + n.post_id } : n.group_id ? { gid: n.group_id } : {}) }));
-    L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((a.headline || '').slice(0, 120))}`, k: 'alert', i }));
+    L.alerts.forEach((a, i) => alertHere(a) && rows.push({ t: a.sent, a: acct('Weather'), html: `<b>${esc(a.event)}</b> ${esc((Live.alertSummary ? Live.alertSummary(a, true) : a.headline || '').slice(0, 160))}`, k: 'alert', i }));
     feedItems().filter(x => x.kind === 'report').forEach(x => rows.push({ t: x.t, a: x.a, html: `reported <b>${x.rs.emo} ${esc(x.rs.label)}</b>${x.place ? ' at ' + esc(x.place.name) : ''}`, fid: x.id }));
     L.traffic.incidents.forEach((n, i) => rows.push({ t: n.start, a: acct(n.source), html: `<b>${esc(n.title)}</b> ${esc((n.desc || '').slice(0, 100))}`, k: 'traffic', i }));
     L.news.slice(0, 15).forEach((n, i) => rows.push({ t: n.published, a: acct(n.source), html: `<b>${esc(outletName(n.source))}</b> posted “${esc(n.title)}”`, k: 'news', i, img: n.img }));
@@ -6570,7 +6739,7 @@ const UX = (() => {
   function urgent() {
     const L = window.Live && Live.st; if (!L) return '';
     const out = [];
-    (L.alerts || []).forEach((a, i) => (!Live.alertHere || Live.alertHere(a)) && out.push(`<button class="uxalert" data-alert="${i}"><span>⚠️</span><div><b>${esc(a.event)}</b><small>${esc((a.description || a.headline || '').replace(/^\*\s*/, '').replace(/\s*\*\s*/g, ' · '))}</small></div></button>${window.Hazards && Hazards.isFlood(a) ? `<button class="uxhz" data-hz="flood" data-i="${i}">🌊 What this means near you<i>›</i></button>` : ''}`));
+    (L.alerts || []).forEach((a, i) => (!Live.alertHere || Live.alertHere(a)) && out.push(`<button class="uxalert" data-alert="${i}" style="--ak:${Live.alertColor ? Live.alertColor(a) : '#ff6a4d'}"><span>⚠️</span><div><b>${esc(a.event)}</b><small>${esc(Live.alertSummary ? Live.alertSummary(a) : a.headline || '')}</small><em class="seeit">See the area on the map ›</em></div></button>${window.Hazards && Hazards.isFlood(a) ? `<button class="uxhz" data-hz="flood" data-i="${i}">🌊 What this means near you<i>›</i></button>` : ''}`));
     if ((L.fires || []).length) out.push(`<button class="uxalert fire" data-fly="fire"><span>🔥</span><div><b>${L.fires.length} fire${L.fires.length > 1 ? 's' : ''} spotted by satellite</b><small>Heat detections in the last 24 hours. Tap to see where.</small></div></button><button class="uxhz" data-hz="fire">🧭 Wind and possible spread<i>›</i></button>`);
     if (window.Park) try { const sn = Park.urgentHTML(); if (sn) out.push(sn); } catch (e) { console.warn('[ux] park', e); }
     const closed = (L.traffic.incidents || []).filter(n => /clos/i.test(n.title + ' ' + (n.desc || '')));
@@ -6730,7 +6899,7 @@ const UX = (() => {
     if (d.tour != null) { toView('map'); setTimeout(() => $('#grand').click(), 200); return; }
     if (d.install != null) { Social.install(); return; }
     if (d.about != null) { $('#aboutBtn').click(); return; }
-    if (d.alert != null) { b.classList.toggle('open'); return; }
+    if (d.alert != null) { toView('map'); setTimeout(() => Live.focus('alert', +d.alert), 350); return; }
     if (d.fly) { toView('map'); const L = Live.st, m = window.__smokies.map; const pts = d.fly === 'fire' ? L.fires : L.traffic.incidents.filter(n => /clos/i.test(n.title + ' ' + (n.desc || ''))); if (pts.length && m) { const xs = pts.map(p => p.lng), ys = pts.map(p => p.lat); setTimeout(() => m.fitBounds([[Math.min(...xs) - .03, Math.min(...ys) - .03], [Math.max(...xs) + .03, Math.max(...ys) + .03]], { padding: 80, pitch: 55, duration: 2200, maxZoom: 13 }), 250); } return; }
     if (window.Locals && (d.go != null || d.preview != null || d.look != null || d.seat != null || d.item || d.hit != null || d.memo)) { toView('map'); setTimeout(() => Locals.onBody(e), 200); return; }
     if (d.goTab && window.Locals) { toView('map'); setTimeout(() => Locals.openHub(d.goTab), 120); }
@@ -6811,7 +6980,7 @@ const UX = (() => {
     document.body.appendChild(b);
     // weather chip and alert bar lead to Today instead of the old panel
     const chip = $('#liveChip'); if (chip) chip.addEventListener('click', e => { e.stopImmediatePropagation(); e.preventDefault(); toView('today'); }, true);
-    const ab = $('#alertBar'); if (ab) ab.addEventListener('click', e => { e.stopImmediatePropagation(); toView('today'); }, true);
+    // the alert strip on the map opens the alert itself, with its area outlined (tools/live.js alertBar)
     ['#sv-today', '#sv-more'].forEach(s => { const el = $(s); if (el) el.addEventListener('click', onPane); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
     labelPills(); phoneMap();

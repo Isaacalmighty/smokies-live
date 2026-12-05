@@ -30,7 +30,7 @@ const Desk = (() => {
   function headsUp() {
     const L = window.Live && Live.st; if (!L) return '';
     const rows = [];
-    (L.alerts || []).filter(a => !Live.alertHere || Live.alertHere(a)).slice(0, 2).forEach(a => rows.push(['⚠️', a.event, (a.headline || '').replace(/^\*\s*/, '').slice(0, 90)]));
+    (L.alerts || []).filter(a => !Live.alertHere || Live.alertHere(a)).slice(0, 2).forEach(a => rows.push(['⚠️', a.event, (Live.alertSummary ? Live.alertSummary(a, true) : (a.headline || '')).slice(0, 140)]));
     const fires = (L.fires || []).length; if (fires) rows.push(['🔥', `${fires} fire${fires === 1 ? '' : 's'} spotted by satellite`, 'Heat detections in the last 24 hours']);
     const inc = (L.traffic && L.traffic.incidents) || [], closed = inc.filter(x => /clos/i.test((x.title || '') + ' ' + (x.type || '') + ' ' + (x.desc || ''))).length;
     if (closed) rows.push(['🚧', `${closed} road${closed === 1 ? '' : 's'} closed`, 'From TDOT, NCDOT and the park']);
