@@ -83,6 +83,7 @@ const Ads = (() => {
     const list = A.list.filter(a => !A.hidden.has(a.id));
     if (list.length && n < list.length * 2) return card(list[n % list.length]); // each local ad at most twice in a scroll
     if (googleOn()) return googleCard();
+    if (App.ready) return appCard(n);
     return '';
   }
   const googleOn = () => !!(GOOGLE.client && GOOGLE.slot && !native() && !A.gFail);
@@ -112,6 +113,7 @@ const Ads = (() => {
   let io = null;
   function after(root) {
     if (!root) return;
+    if (App.ready) App.attach(root);
     if (!io && 'IntersectionObserver' in window) io = new IntersectionObserver(es => es.forEach(e => {
       const el = e.target;
       if (e.isIntersecting) el._t = setTimeout(() => { mark(el.dataset.adId, 'view'); io.unobserve(el); }, 1000); // on screen for a second
@@ -380,6 +382,57 @@ const Ads = (() => {
     if (v === 'pitch') return pitch();
   }, true);
 
-  return { load, mix, after, boost, mine, admin, adminHTML, canBoost, pitch, google: GOOGLE, A };
+
+  /* =====================================================================
+     GOOGLE ADS INSIDE THE PHONE APP (AdMob native ads, shaped like a post)
+     The ad itself is drawn by Google's own code on top of an empty box in
+     the feed (vendor/admob.js, @capacitor-community/admob), so taps and
+     views are counted by Google the way its rules require. Until Isaac's
+     ad unit IDs are in ADMOB below, Google's test ads show.
+     Only in an app build that has the AdMob plugin (older test APKs skip it).
+     ===================================================================== */
+  const ADMOB = { android: '', ios: '' }; // native ad unit IDs, like 'ca-app-pub-5527056237364647/1234567890'
+  const App = { ready: false, feed: null, els: new Set(), shown: true };
+  async function appBoot() {
+    const C = window.Capacitor;
+    if (!native() || !C.Plugins || !C.Plugins.AdMob) return;
+    try {
+      window.capacitorExports = window.capacitorExports || { Capacitor: C, registerPlugin: n => C.Plugins[n], WebPlugin: class { } };
+      if (!window.capacitorStripe) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/admob.js?v=8.5.1'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      const { AdMob, NativeAdFeed } = window.capacitorStripe; // (the plugin's bundle happens to use this global name)
+      const id = ADMOB[C.getPlatform()] || '';
+      await AdMob.initialize({ initializeForTesting: !id });
+      // privacy first: Google's consent form where the law asks for it (Europe), then Apple's tracking question
+      try { const ci = await AdMob.requestConsentInfo(); if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') await AdMob.showConsentForm(); } catch (e) { }
+      if (C.getPlatform() === 'ios') { try { const t = await AdMob.trackingAuthorizationStatus(); if (t.status === 'notDetermined') await AdMob.requestTrackingAuthorization(); } catch (e) { } }
+      const bar = () => document.querySelector('#tabbar');
+      App.feed = await NativeAdFeed.create({
+        feedId: 'smokies-feed', template: 'medium', adId: id || undefined, isTesting: !id,
+        scrollElement: C.getPlatform() === 'ios' ? (document.querySelector('#socialView') || undefined) : undefined,
+        visibleArea: () => { const b = bar(), r = b && b.getBoundingClientRect(); const bottom = r && r.height && r.top > innerHeight / 2 ? r.top : innerHeight; return { x: 0, y: 0, width: innerWidth, height: bottom }; },
+        style: { backgroundColor: '#0d1411', borderColor: '#0d1411', borderWidth: 0, cornerRadius: 0, headlineColor: '#f4eedf', headlineFontSize: 16, bodyColor: '#c9c3b0', bodyFontSize: 14, callToActionBackgroundColor: '#f0a35e', callToActionTextColor: '#1d1308', callToActionFontSize: 15 },
+      });
+      App.ready = true;
+      // hide the ad whenever something covers its spot (a menu, a sheet, another tab), show it again after
+      setInterval(() => {
+        if (!App.feed) return;
+        const box = [...App.els].find(el => el.isConnected);
+        let vis = !document.hidden && document.body.dataset.view === 'feed';
+        if (vis && box) { const r = box.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const at = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, 1) + Math.min(r.height, innerHeight - Math.max(r.top, 1)) / 2); vis = !!(at && box.contains(at) || at === box); } }
+        if (vis !== App.shown) { App.shown = vis; vis ? App.feed.resume() : App.feed.pause().catch(() => { }); }
+      }, 500);
+      const k = K(); if (k && k.S.view === 'feed' && window.Social && Social.refresh) { const v = $('#socialView'); if (!v || v.scrollTop < 160) Social.refresh(); }
+    } catch (e) { console.info('[ads] app ads off', e && e.message); App.ready = false; }
+  }
+  App.attach = root => {
+    App.els.forEach(el => { if (!el.isConnected) { try { App.feed.detach(el); } catch (e) { } App.els.delete(el); } });
+    root.querySelectorAll('.sp-nbox:not([data-on])').forEach(el => { el.dataset.on = 1; try { App.feed.attach(el.dataset.slot, el); App.els.add(el); } catch (e) { } });
+  };
+  function appCard(n) {
+    return `<article class="post sp-ad sp-n"><header><span class="sp-logo"><span>📣</span></span><div class="who"><b>Sponsored</b><span class="sp-tag">Ad from Google</span></div></header><div class="sp-nbox" data-slot="g${n % 6}"></div></article>`;
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(appBoot, 2500)); else setTimeout(appBoot, 2500);
+
+  return { load, mix, after, app: App, admob: ADMOB, boost, mine, admin, adminHTML, canBoost, pitch, google: GOOGLE, A };
 })();
 window.Ads = Ads;
