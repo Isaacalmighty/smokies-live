@@ -304,6 +304,7 @@ const UX = (() => {
       <div class="uxsec"><div class="uxeyebrow">Neighbors</div>${item('data-hub="alerts"', '📍', 'Alerts for my places', 'Creeks, fire, ice, outages near home')}${item('data-hub="outages"', '⚡', 'Outages')}${item('data-hub="pets"', '🐾', 'Lost and found pets')}${item('data-biz=""', '🏪', 'Local businesses', 'Pages, deals, specials, live music')}${item('data-hub="events"', '🗓️', 'Events calendar', 'What\'s on, and who\'s going')}${item('data-hub="memory"', '🕰️', 'Old photos and stories')}</div>
       <div class="uxsec"><div class="uxeyebrow">Safety</div><div data-safety-mod></div>${item('data-safety="blocked"', '🚫', 'Blocked people', 'See or unblock people you blocked')}${item('data-safety="rules"', '🛡️', 'Community rules', 'What\'s allowed, and how reports work')}</div>
       <div class="uxsec"><div class="uxeyebrow">App</div>${Social.standalone && Social.standalone() ? '' : item('data-install', '📲', 'Get the app', 'Add Smokies Live to your home screen')}${item('data-about', 'ℹ️', 'About the data', 'Where everything comes from')}</div>
+      <nav class="uxlegal" aria-label="About"><a href="about.html">About</a><a href="guide.html">Visitor guide</a><a href="rules.html">Community rules</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
       <p class="uxfine">Smokies Live · made in Sevier County</p></div>`;
     if (window.Safety) Safety.fillMore(el);
   }

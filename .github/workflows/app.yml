@@ -1,6 +1,8 @@
 name: Phone app builds
 # Builds the Capacitor shell in app/. Android: an installable test APK (attached to the
-# "android-latest" release on main, and as a run artifact on every build). iOS: a compile
+# "android-latest" release on main, and as a run artifact on every build), plus the Google Play
+# bundle (.aab), signed with the upload key in secrets ANDROID_UPLOAD_KEYSTORE (base64 .jks,
+# alias "upload") and ANDROID_UPLOAD_PASSWORD. iOS: a compile
 # check for the simulator, run only by hand (Actions > Phone app builds > Run workflow > tick iOS)
 # until there is an Apple Developer account: GitHub's Mac machines are often too busy, and a
 # skipped Mac job was emailing "Some jobs were not successful" on every change.
@@ -50,6 +52,34 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../../SmokiesLive.apk
       - uses: actions/upload-artifact@v4
         with: { name: SmokiesLive-android, path: SmokiesLive.apk, retention-days: 30 }
+      - name: Build the Google Play bundle (.aab)
+        working-directory: app/android
+        env:
+          KS: '${{ secrets.ANDROID_UPLOAD_KEYSTORE }}'
+          KP: '${{ secrets.ANDROID_UPLOAD_PASSWORD }}'
+        run: |
+          # Play needs a release bundle signed with the private upload key (Play App Signing re-signs it for phones).
+          # Without the two secrets the bundle is built unsigned and gets signed by hand.
+          ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }}
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          if [ -n "$KS" ] && [ -n "$KP" ]; then
+            printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KP" -keypass "$KP" -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" upload
+            rm -f "$RUNNER_TEMP/upload.jks"
+            cp "$AAB" ../../SmokiesLive-play.aab; echo "Signed bundle, version ${{ github.run_number }}"
+          else cp "$AAB" ../../SmokiesLive-play-unsigned.aab; echo "No upload key secrets: unsigned bundle"; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: SmokiesLive-play-bundle, path: 'SmokiesLive-play*.aab', retention-days: 30 }
+      - name: Put the signed bundle on the play-latest release (easy to download on a phone)
+        if: hashFiles('SmokiesLive-play.aab') != ''
+        working-directory: .
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view play-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create play-latest -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Smokies Live for Google Play (upload bundle)" \
+              --notes "SmokiesLive-play.aab is for uploading in Google Play Console (Test and release > a testing track > Create new release > Upload). It does not install on a phone directly; use SmokiesLive.apk on the android-latest release for that."
+          gh release upload play-latest SmokiesLive-play.aab --clobber -R "$GITHUB_REPOSITORY"
+          gh release edit play-latest -R "$GITHUB_REPOSITORY" --title "Smokies Live for Google Play (upload bundle, version ${{ github.run_number }})"
       - name: Publish to the android-latest release
         if: github.ref == 'refs/heads/main'
         working-directory: .
