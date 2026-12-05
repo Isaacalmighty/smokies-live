@@ -139,3 +139,9 @@ Safety check of 12/2 (update 60), after the full setup:
     psql -d t -f ../60_security_dec2.sql -f security_dec2_test.sql
 
 Expected: every line starts with "ok": website notification sign-ups only go to real browser push services, odd phone tokens are refused, signed-out sign-ups stop at 300 an hour while existing ones can still refresh, one account keeps its newest 15 devices, the helpers can't be called directly, and "I'm going" links that run code are refused.
+
+Upload and spam limits (update 61), after the full setup and ../61_limits_dec4.sql:
+
+    psql -d t -f limits_dec4_test.sql
+
+Expected: 5 "ok" lines: 150 files a day for a normal account, about 100 MB for a brand-new one, 20 groups even when added directly, 40 check-ins a day, server jobs unlimited.

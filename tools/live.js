@@ -229,6 +229,8 @@ const Live = (() => {
   }
   function playCam(c, wrap) {
     stopCam();
+    const https = u => typeof u === 'string' && /^https:\/\//i.test(u);
+    if ((c.embed && !https(c.embed)) || (c.video && !https(c.video))) return; // only ever play secure web addresses
     const back = () => { wrap.innerHTML = camFace(c).replace(/^<div[^>]*>|<\/div>$/g, ''); wrap.insertAdjacentHTML('beforeend', '<div class="camerr">Live video isn’t playing right now, showing the latest picture.</div>'); };
     if (c.yt || c.embed) {
       const u = c.yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.yt)}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1` : c.embed;
