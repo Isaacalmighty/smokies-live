@@ -212,6 +212,9 @@ body.ux .lmk-in>span{border-width:2.5px;box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 
 /* over the Feed, Today or Profile a see-through sheet lets the page text show through: make it solid there (the map keeps its glass) */
 body:not([data-view="map"]) #uxsheet{background:#111814}
 body:not([data-view="map"]) #uxscrim{background:rgba(0,0,0,.6)}
+.uxalert[style*="--ak"]{border-color:color-mix(in srgb,var(--ak) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ak) 22%,transparent),color-mix(in srgb,var(--ak) 6%,transparent))}
+.uxalert small{-webkit-line-clamp:6}
+.uxalert .seeit{display:block;margin-top:6px;font-style:normal;font-weight:600;font-size:12.5px;color:color-mix(in srgb,var(--ak,#ff6a4d) 45%,#fff)}
 
 .uxlegal{display:flex;flex-wrap:wrap;gap:4px 14px;padding:14px 4px 4px;font-size:13px}
 .uxlegal a{color:var(--ink-dim,#c9c3b0);text-decoration:none;padding:6px 0}
