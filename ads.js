@@ -391,7 +391,7 @@ const Ads = (() => {
      ad unit IDs are in ADMOB below, Google's test ads show.
      Only in an app build that has the AdMob plugin (older test APKs skip it).
      ===================================================================== */
-  const ADMOB = { android: '', ios: '' }; // native ad unit IDs, like 'ca-app-pub-5527056237364647/1234567890'
+  const ADMOB = { android: 'ca-app-pub-5527056237364647/5794803330', ios: '' }; // native ad unit IDs, like 'ca-app-pub-5527056237364647/1234567890'
   const App = { ready: false, feed: null, els: new Set(), shown: true };
   async function appBoot() {
     const C = window.Capacitor;
