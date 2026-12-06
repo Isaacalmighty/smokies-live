@@ -5,7 +5,7 @@ import html
 SITE = 'https://smokieslive.tech/'
 EMAIL = 'smokieslive@offnon.net'
 UPDATED = 'December 5, 2026'
-NAV = [('about.html', 'About'), ('guide.html', 'Visitor guide'), ('rules.html', 'Community rules'), ('privacy.html', 'Privacy'), ('terms.html', 'Terms'), ('contact.html', 'Contact')]
+NAV = [('about.html', 'About'), ('guide.html', 'Visitor guide'), ('rules.html', 'Community rules'), ('privacy.html', 'Privacy'), ('terms.html', 'Terms'), ('child-safety.html', 'Child safety'), ('contact.html', 'Contact')]
 
 def page(fn, title, desc, body):
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == fn else ""}>{t}</a>' for h, t in NAV)
@@ -114,7 +114,7 @@ P['rules.html'] = ('Community rules', 'The rules everyone agrees to when posting
 
 <h2>Not allowed</h2>
 <ul>
-<li>Nudity, sexual content, or anything sexual involving minors (reported to the authorities).</li>
+<li>Nudity, sexual content, or anything sexual involving minors (reported to the authorities, see our <a href="child-safety.html">child safety standards</a>).</li>
 <li>Threats, harassment, bullying, hate speech, or attacks on people because of race, religion, nationality, disability, sex, sexual orientation or gender identity.</li>
 <li>Graphic violence, gore, or content that encourages self-harm.</li>
 <li>Illegal goods or services, drugs, weapons sales, and dangerous acts.</li>
@@ -264,6 +264,42 @@ P['contact.html'] = ('Contact', 'How to reach Smokies Live: questions, wrong pla
 <li><b>Ideas and problems.</b> Something not working on your phone? Tell us the phone and what happened.</li>
 </ul>
 <p>If someone is in danger, call 911. For official park information, visit the National Park Service at nps.gov/grsm.</p>
+''')
+
+P['child-safety.html'] = ('Child safety standards', 'Smokies Live standards against child sexual abuse and exploitation (CSAE): zero tolerance, how to report, how we act, and our child safety contact.', f'''
+<h1>Child safety standards</h1>
+<p class="pg-lead">Smokies Live has zero tolerance for child sexual abuse and exploitation (CSAE), including child sexual abuse material (CSAM). These standards apply to everything on Smokies Live: posts, photos, videos, stories, reels, comments, messages, chat photos, groups, profiles, business pages and ads.</p>
+<p class="pg-date">Last updated {UPDATED}</p>
+
+<h2>What is never allowed</h2>
+<ul>
+<li>Any image, video, drawing, AI-generated or other material that shows or sexualizes a minor (anyone under 18).</li>
+<li>Grooming: an adult building a relationship with a minor for sexual purposes, including asking a minor for photos, to meet, or to move to another app.</li>
+<li>Sexual comments about minors, sextortion, or threats to share images of a minor.</li>
+<li>Trafficking or selling minors, or offering access to them.</li>
+<li>Links to, requests for, or instructions for finding any of the above.</li>
+</ul>
+
+<h2>How to report</h2>
+<ul>
+<li><b>In the app:</b> tap the ⋯ menu on any post, comment, message or profile, choose <b>Report</b>, then <b>A child at risk</b>. Reports are private: nobody is told who reported.</li>
+<li><b>By email:</b> <a href="mailto:{EMAIL}?subject=Child%20safety%20report">{EMAIL}</a>. Include a link or the account name if you can. Don't attach or forward the images themselves.</li>
+<li><b>If a child is in immediate danger, call 911.</b> You can also report directly to the National Center for Missing &amp; Exploited Children (NCMEC) CyberTipline at <a href="https://report.cybertip.org/">report.cybertip.org</a> or 1-800-843-5678.</li>
+</ul>
+
+<h2>What we do</h2>
+<ul>
+<li>Every photo and video is checked for nudity on the phone before it uploads and again on our server. Content that fails is blocked.</li>
+<li>Moderators review child safety reports before any other report. A post that several people report is hidden automatically until a moderator looks at it.</li>
+<li>Confirmed CSAE content is removed and the account is banned. A ban hides everything the person posted and stops them from posting again.</li>
+<li>We report apparent child sexual abuse material to NCMEC, as US law (18 U.S.C. 2258A) requires, and cooperate with law enforcement. We keep the evidence the law requires for an investigation and don't share it with anyone else.</li>
+<li>You must be at least 13 to make an account. If we learn a child under 13 has an account, we delete it.</li>
+<li>Anyone can block anyone. Family groups are private and only members can see them.</li>
+</ul>
+
+<h2>Child safety contact</h2>
+<p>Our designated contact for child safety, CSAM prevention and law enforcement requests is the Smokies Live owner, at <a href="mailto:{EMAIL}">{EMAIL}</a>. We read every message and answer child safety reports first.</p>
+<p>Smokies Live follows applicable child safety laws in the United States and every place the app is offered. See also our <a href="rules.html">community rules</a>, <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>.</p>
 ''')
 
 for fn, (title, desc, body) in P.items():
