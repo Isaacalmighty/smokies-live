@@ -27,6 +27,7 @@ const Safety = (() => {
   const REASONS = [
     ['Spam or selling', '📢'],
     ['Mean, bullying or hate', '😠'],
+    ['A child at risk', '🛑'],
     ['Nudity or sexual', '🔞'],
     ['Violence or threats', '⚠️'],
     ['Scam or pretending to be someone', '🎭'],
