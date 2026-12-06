@@ -76,6 +76,7 @@ say('seller info (46)', await rpc('seller_info', { who: '00000000-0000-0000-0000
 say('group visibility column (47)', await get('groups?select=visibility,status&limit=1'));
 { const r = await fetch(`${URL_}/storage/v1/bucket`, { headers: { ...H, authorization: 'Bearer ' + KEY } }).catch(() => null); log(`info  bucket list   [${r ? r.status + ' ' + (await r.text()).slice(0, 300) : 'failed'}]`); }
 say('upload + spam limits (61)', await rpc('upload_room'));
+say('photo carousels + 4 posts an hour (62)', await get('post_feed?select=more_images&limit=1'));
 { const r = await fetch(`${URL_}/functions/v1/news`, { method: 'OPTIONS' }).catch(() => null); log(`info  news function reachable by anyone: ${r ? r.status : 'failed'} (a POST would make it fetch every outlet)`); }
 const st = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } }); log('auth settings: ' + (await st.text()).slice(0, 1500));
 fs.writeFileSync(out + '/report.txt', lines.join('\n') + '\n');
