@@ -3,7 +3,7 @@ Plain HTML that works without JavaScript, so search engines and Google AdSense c
 Run from the repo root: python3 tools/build_pages.py"""
 import html
 SITE = 'https://smokieslive.tech/'
-EMAIL = 'contact@smokieslive.tech'
+EMAIL = 'smokieslive@offnon.net'
 UPDATED = 'December 5, 2026'
 NAV = [('about.html', 'About'), ('guide.html', 'Visitor guide'), ('rules.html', 'Community rules'), ('privacy.html', 'Privacy'), ('terms.html', 'Terms'), ('contact.html', 'Contact')]
 
