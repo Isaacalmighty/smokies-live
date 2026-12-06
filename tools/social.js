@@ -137,14 +137,14 @@ const Social = (() => {
       (data || []).forEach(m => { (S.members[m.group_id] = S.members[m.group_id] || []).push({ id: m.user_id, ...authorOf(m.profiles || {}) }); });
     },
     async signPhotos() { // group photos are private: get short-lived links for the ones in view
-      const need = [...new Set([...S.remote, ...(S.storyRows || []), ...(window.ForYou ? ForYou.rows() : [])].flatMap(r => [r.image_url, r.video_url]).filter(u => u && u.startsWith('gp:') && !S.signed[u.slice(3)]))].map(u => u.slice(3));
+      const need = [...new Set([...S.remote, ...(S.storyRows || []), ...(window.ForYou ? ForYou.rows() : [])].flatMap(r => [r.image_url, r.video_url, ...(r.more_images || [])]).filter(u => u && u.startsWith('gp:') && !S.signed[u.slice(3)]))].map(u => u.slice(3));
       if (!need.length) return;
       const { data } = await this.sb.storage.from('group-photos').createSignedUrls(need, 6 * 3600);
       (data || []).forEach(d => { if (d.signedUrl) S.signed[d.path] = d.signedUrl; });
     },
     async uploadGroup(dataUrl, gid, name) {
       const blob = await (await fetch(dataUrl)).blob(); const path = `${gid}/${name}.jpg`;
-      const { error } = await this.sb.storage.from('group-photos').upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw error;
+      const { error } = await this.sb.storage.from('group-photos').upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw upErr(error);
       S.signed[path] = dataUrl; return 'gp:' + path;
     },
     async uploadVideo(blob, gid, name) { // public videos sit in your own folder; group videos in the group's private folder
@@ -167,7 +167,7 @@ const Social = (() => {
     },
     async upload(dataUrl, name) {
       const blob = await (await fetch(dataUrl)).blob(); const path = `${this.user.id}/${name}.jpg`;
-      const { error } = await this.sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true }); if (error) throw error;
+      const { error } = await this.sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true }); if (error) throw upErr(error);
       return this.sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
     },
   };
@@ -324,6 +324,7 @@ const Social = (() => {
     const old = Date.now() - 3 * 864e5; // news leaves the feed after 3 days
     return [...out.values()].filter(n => !n.published || +new Date(n.published) > old);
   }
+  const upErr = e => /row-level security/i.test(String(e && e.message)) ? new Error('That\'s all the photos for today on this account (150 a day). Try again tomorrow.') : e; // the daily upload allowance (update 61)
   const imgOf = u => u && u.startsWith('gp:') ? S.signed[u.slice(3)] || '' : u;
   const isPub = g => !!g && g.visibility === 'public'; // public interest groups (groups.js); family groups stay private
   const privGroups = () => S.groups.filter(g => !isPub(g));
@@ -333,7 +334,7 @@ const Social = (() => {
   const tagNames = p => (p.tagged || []).map(u => p.group && whoIn(p.group.id, u)).filter(Boolean);
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const withLine = p => { const me = Cloud.user && Cloud.user.id, t = tagNames(p).sort((x, y) => (y.id === me) - (x.id === me)); return t.length ? `<div class="with">${svg('users', 'xs')} with ${andList(t.map(m => `<b>${m.id === me ? 'you' : esc(m.name)}</b>`))}</div>` : ''; };
-  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), friends: !!r.friends_only, tagged: r.tagged || [], rp: r.repost_of || null, nrp: r.repost_count || 0, ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
+  const remoteItem = r => ({ id: 's' + r.id, kind: 'user', group: groupOf(r.group_id), a: authorOf(r), t: r.created_at, img: imgOf(r.image_url), more: (r.more_images || []).map(imgOf).filter(Boolean), vid: r.video_url ? imgOf(r.video_url) : null, vm: r.video_meta, text: r.caption, tag: r.tag, place: r.lng != null ? { name: r.place_name || 'Pinned spot', lng: r.lng, lat: r.lat } : null, likes: r.like_count, ncom: r.comment_count, mine: !!(Cloud.user && r.user_id === Cloud.user.id), friends: !!r.friends_only, tagged: r.tagged || [], rp: r.repost_of || null, nrp: r.repost_count || 0, ref: { id: 's' + r.id, sid: r.id, remote: true, img: r.image_url, more: r.more_images || [], vid: r.video_url, gid: r.group_id, uid: r.user_id, h: r.handle } });
 
   // a plain repost shows the original post with "Sam reposted" above it; a repost with words is a quote
   function expandItem(r) {
@@ -397,7 +398,11 @@ const Social = (() => {
   }
   const vAR = m => m && m.w && m.h ? ` style="aspect-ratio:${Math.max(0.8, Math.min(1.91, m.w / m.h)).toFixed(3)}"` : ''; // tall clips show 4:5 in the feed, full height in stories and reels
   const pic = p => p.vid ? `<video class="fv"${vAR(p.vm)} data-src="${esc(p.vid)}" poster="${esc(p.img || '')}" muted playsinline loop preload="none" disablepictureinpicture></video><button class="vplay" data-act="vplay" aria-label="Play video">${svg('play')}</button><button class="snd" data-act="sound" aria-label="Sound on or off">${svg(Vid.sound ? 'sound' : 'mute', 'sm')}</button>${p.ref && p.ref.remote && !p.group ? `<button class="vfull" data-act="reels" aria-label="Watch in Smoky Reels">${svg('play', 'xs')} Reels</button>` : ''}`
+    : p.more && p.more.length ? carousel([p.img, ...p.more])
     : `<img loading="lazy" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('broken')">`;
+  // several photos in one post: swipe sideways through them, with a 1/3 counter and dots
+  const carousel = list => `<div class="car">${list.map((u, k) => `<img loading="${k ? 'lazy' : 'eager'}" decoding="async" src="${esc(u)}" alt="Photo ${k + 1} of ${list.length}">`).join('')}</div><span class="carn">1/${list.length}</span><span class="cardots" aria-hidden="true">${list.map((u, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</span>`;
+  document.addEventListener('scroll', e => { const c = e.target; if (!c.classList || !c.classList.contains('car')) return; const k = Math.round(c.scrollLeft / Math.max(1, c.clientWidth)), m = c.parentNode; const n = m.querySelector('.carn'); if (n) n.textContent = `${k + 1}/${c.children.length}`; m.querySelectorAll('.cardots i').forEach((d, i) => d.classList.toggle('on', i === k)); }, true);
   function card(p, j) {
     if (p.kind === 'news') return newsCard(p, j);
     if (p.kind === 'caught') return `<div class="caught" role="separator"><span class="ck">${svg('check')}</span><b>You're all caught up</b><small>That's the newest from people. Next: local news, webcams and events.</small></div>`;
@@ -862,7 +867,7 @@ const Social = (() => {
         const words = p.text || (R ? R[0] : ''), sz = words.length <= 40 ? ' big' : words.length > 120 ? ' long' : '';
         return `<button class="pol note${R ? ' rep' : ''}${sz}${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i>${this.counts(p)}<div class="hw"><p>${R ? R[1] + ' ' : ''}${esc(words.slice(0, 280))}</p><span class="d">${this.day(p.t)}${this.spot(p) ? ' · ' + esc(this.spot(p)) : ''}</span>${who}</div><span class="by">${avatar(p.a, 20)}</span></button>`;
       }
-      return `<button class="pol${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i><div class="ph"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">${p.vid ? `<span class="vb">${svg('play', 'sm')}</span>` : ''}</div>
+      return `<button class="pol${isNew ? ' fresh' : ''}" data-id="${esc(p.id)}" style="--r:${r.toFixed(1)}deg;--pc:${hue};${delay}"><i class="${pin}"></i><div class="ph"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">${p.vid ? `<span class="vb">${svg('play', 'sm')}</span>` : ''}${p.more && p.more.length ? `<span class="vb stk">+${p.more.length}</span>` : ''}</div>
         <div class="hw"><span class="d">${this.day(p.t)}</span>${this.spot(p) ? `<span class="l">${esc(this.spot(p))}</span>` : ''}${who}</div><span class="by">${avatar(p.a, 20)}</span>${this.counts(p)}</button>`;
     },
     counts(p) { return p.ncom || p.likes ? `<span class="ct">${p.likes ? `${svg('heart', 'xs')}${p.likes}` : ''}${p.ncom ? ` ${svg('comment', 'xs')}${p.ncom}` : ''}</span>` : ''; },
@@ -1062,7 +1067,7 @@ const Social = (() => {
         const m = b.dataset.m; closeSheet();
         if (m === 'map') showOnMap(p); if (m === 'share') share(p); if (m === 'dm') messageUser(p.ref.uid); if (m === 'user') openUser(p.ref.uid);
         if (m === 'del') {
-          if (p.ref.remote) { const { error } = await Cloud.sb.from('posts').delete().eq('id', p.ref.sid); if (error) return showToast('Could not delete'); Cloud.dropFiles([p.ref.img, p.ref.vid]); await Cloud.loadFeed(); }
+          if (p.ref.remote) { const { error } = await Cloud.sb.from('posts').delete().eq('id', p.ref.sid); if (error) return showToast('Could not delete'); Cloud.dropFiles([p.ref.img, p.ref.vid, ...(p.ref.more || [])]); await Cloud.loadFeed(); }
           else { S.posts = S.posts.filter(x => x.id !== p.ref.id); await persist('posts'); }
           refresh(); showToast('Post deleted');
         }
@@ -1085,7 +1090,7 @@ const Social = (() => {
   function openCreate(mode = 'post', cat = null, text = '') {
     const c = typeof map !== 'undefined' && map ? map.getCenter() : Live.here();
     const write = mode === 'write'; if (write) mode = 'post';
-    draft = { mode, cat, write, img: null, caption: String(text || '').slice(0, 800), tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
+    draft = { mode, cat, write, img: null, more: [], caption: String(text || '').slice(0, 800), tag: null, place: { name: placeName(c), lng: c.lng, lat: c.lat }, placeSet: false, tagged: [], group: S.scope !== 'public' && S.groups.some(g => g.id === S.scope) ? S.scope : null };
     const v = $('#createView'); v.hidden = false; v.classList.remove('out');
     v.innerHTML = `<div class="cbox"><header><button class="ib" data-x aria-label="Close">${svg('close')}</button><div class="seg" role="tablist"><button data-mode="post">Post</button><button data-mode="report">Report</button><i></i></div><button class="link" data-share disabled>Share</button></header>
       <div class="cbody"></div></div>`;
@@ -1111,8 +1116,8 @@ const Social = (() => {
     v.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === draft.mode));
     const photo = draft.prep ? `<div class="pick vprep"><div class="ph">${svg('video', 'big')}<span>Getting your video ready <b>${Math.round(draft.prep.pct * 100)}%</b></span><div class="vbar"><i style="width:${Math.round(draft.prep.pct * 100)}%"></i></div><small>Making it light so it plays smoothly on phones</small></div></div>`
       : draft.video ? `<label class="pick has vid"><input type="file" accept="image/*,video/*" hidden><video class="prev" src="${draft.video.url}" poster="${draft.img}" muted playsinline autoplay loop></video><span class="vlen">${svg('video', 'xs')} ${fmtDur(draft.video.dur)}</span><span class="chg">${svg('camera', 'sm')} Change</span></label>`
-      : draft.img ? `<label class="pick has"><input type="file" accept="image/*,video/*" hidden><img class="prev" src="${draft.img}" alt=""><span class="chg">${svg('camera', 'sm')} Change</span></label>`
-      : `<label class="pick${R || W ? ' small' : ''}"><input type="file" accept="image/*,video/*" hidden><div class="ph">${svg('camera', 'big')}<span>${R || W ? 'Add a photo or video (optional)' : 'Add a photo or video'}</span>${R || W ? '' : '<small>Videos can be up to a minute long</small>'}</div></label>`;
+      : draft.img ? `<label class="pick has"><input type="file" accept="image/*,video/*" hidden><img class="prev" src="${draft.img}" alt=""><span class="chg">${svg('camera', 'sm')} Change</span></label>${R ? '' : moreStrip()}`
+      : `<label class="pick${R || W ? ' small' : ''}"><input type="file" accept="image/*,video/*"${R ? '' : ' multiple'} hidden><div class="ph">${svg('camera', 'big')}<span>${R || W ? 'Add a photo or video (optional)' : 'Add a photo or video'}</span>${R || W ? '' : '<small>Videos can be up to a minute long</small>'}</div></label>`;
     const box = `<textarea maxlength="800" class="${W ? 'say' : ''}" placeholder="${R ? 'Add details: which lane, how bad, what to watch for (optional)' : W ? 'What\'s on your mind?' : 'Write a caption…'}" rows="${W ? 5 : 3}" aria-label="${W ? 'What you want to say' : 'Caption'}">${esc(draft.caption)}</textarea>`;
     v.querySelector('.cbody').innerHTML = (R ? `<div class="rgrid">${Object.entries(RC).map(([k, [l, e, c]]) => `<button data-cat="${k}" style="--c:${c}" class="${draft.cat === k ? 'on' : ''}"><span>${e}</span>${l}</button>`).join('')}</div>` : '') + (W ? `<div class="fields wfirst">${box}</div>` : '') + photo +
       `<div class="fields">${W ? '' : box}
@@ -1122,13 +1127,23 @@ const Social = (() => {
       <button class="where${draft.placeSet ? ' set' : ''}" data-where>${svg('pin')}<div><b id="crPlace">${esc(draft.place.name)}</b><small>${R ? 'Where is it? Tap to search or move the pin.' : 'Tap to search for a place or set it on the map'}</small></div><span class="link" data-gps>${svg('locate', 'sm')} Here</span></button>
       <button class="btn primary xl cshare" data-share2 disabled>Share</button>
       <p class="fine">${R ? 'Reports show on everyone\'s map and feed and come down on their own after a few hours unless people say it\'s still there. For emergencies, call 911 first.' : Store.shared ? (signedIn() ? 'Your post is public and appears on everyone\'s map. Keep it kind and safe: no faces of strangers, no exact locations of wildlife dens or nests.' : 'You will be asked to sign in when you share.') : 'For now your posts are saved on this device and shown on your map.'}</p></div>`;
-    const inp = v.querySelector('input[type=file]');
+    const inp = v.querySelector('label.pick input[type=file]');
     const lab = v.querySelector('label.pick'); if (lab) lab.addEventListener('click', primeAudio);
+    const isVidFile = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name);
+    const addMore = async files => { // extra photos for a carousel post (up to 10 in all)
+      const room = MAXPH - 1 - draft.more.length, pics = files.filter(f => !isVidFile(f));
+      if (pics.length > room) showToast(`One post holds up to ${MAXPH} photos`);
+      for (const f of pics.slice(0, Math.max(0, room))) draft.more.push(await shrink(f));
+      drawCreate();
+    };
+    const am = v.querySelector('.morestrip input[type=file]'); if (am) am.onchange = () => addMore([...am.files]);
+    v.querySelectorAll('.morestrip [data-rm]').forEach(b => b.onclick = e => { e.preventDefault(); draft.more.splice(+b.dataset.rm, 1); drawCreate(); });
     if (inp) inp.onchange = async () => {
-      const f = inp.files[0]; if (!f) return;
-      const isVid = /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name);
+      const all = [...inp.files], f = all[0]; if (!f) return;
+      const isVid = isVidFile(f);
       clearVideo();
-      if (!isVid) { draft.img = await shrink(f); return drawCreate(); }
+      if (!isVid) { draft.img = await shrink(f); if (all.length > 1) return addMore(all.slice(1)); return drawCreate(); }
+      draft.more = [];
       const d = draft, ctl = { stop: false }; d.img = null; d.prep = { pct: 0, ctl }; drawCreate();
       try {
         const r = await prepVideo(f, pct => { if (d.prep) d.prep.pct = pct; const bar = $('#createView .vbar i'), t = $('#createView .vprep b'); if (bar) bar.style.width = Math.round(pct * 100) + '%'; if (t) t.textContent = Math.round(pct * 100) + '%'; }, ctl);
@@ -1220,6 +1235,8 @@ const Social = (() => {
       label(); placesReady();
     }));
   }
+  const MAXPH = 10; // photos in one post
+  const moreStrip = () => !draft.img || draft.video ? '' : `<div class="morestrip">${draft.more.map((m, k) => `<span class="mth"><img src="${m}" alt="Photo ${k + 2}"><button data-rm="${k}" aria-label="Remove photo ${k + 2}">${svg('close', 'xs')}</button></span>`).join('')}${draft.more.length < MAXPH - 1 ? `<label class="madd"><input type="file" accept="image/*" multiple hidden data-nopick>${svg('plus', 'sm')}<span>${draft.more.length ? 'More' : 'Add photos'}</span></label>` : ''}<small>${draft.more.length ? `${draft.more.length + 1} photos in one post · people swipe through them` : `Up to ${MAXPH} photos in one post`}</small></div>`;
   function clearVideo() { if (!draft) return; if (draft.prep) draft.prep.ctl.stop = true; if (draft.video) URL.revokeObjectURL(draft.video.url); draft.prep = null; draft.video = null; }
   function closeCreate() { clearVideo(); const v = $('#createView'); v.classList.add('out'); setTimeout(() => { v.hidden = true; v.innerHTML = ''; }, 280); }
   function shrink(file) { // phone photos are huge: keep 1080 px on the long side
@@ -1328,6 +1345,15 @@ const Social = (() => {
     icons() { document.querySelectorAll('.snd').forEach(b => { b.innerHTML = svg(this.sound ? 'sound' : 'mute', 'sm'); }); },
     stop() { if (this.cur) this.cur.pause(); },
   };
+  // 4 posts an hour (stories don't count; the database has the final say, this just saves uploading for nothing)
+  async function hourCheck() {
+    if (window.Safety && Safety.status) { const st = await Safety.status().catch(() => null); if (st && st.mod) return; }
+    const since = new Date(Date.now() - 36e5).toISOString();
+    const { data, error } = await Cloud.sb.from('posts').select('created_at').eq('user_id', Cloud.user.id).gte('created_at', since).or('tag.is.null,tag.not.like.story*').order('created_at').limit(10);
+    if (error || !data || data.length < 4) return;
+    const mins = Math.max(1, Math.ceil((new Date(data[0].created_at).getTime() + 36e5 - Date.now()) / 6e4));
+    throw new Error(`You've shared 4 posts in the last hour. You can post again in ${mins} min. Tip: put up to 10 photos in one post.`);
+  }
   const postTag = () => draft.mode === 'report' ? 'R:' + draft.cat : draft.tag;
   async function publish() {
     if (Cloud.on) {
@@ -1337,21 +1363,27 @@ const Social = (() => {
         const id = (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36);
         const gid = draft.group || null, fo = !gid && !!draft.friends && draft.mode !== 'report';
         const pgid = gid && !isPub(groupOf(gid)) ? gid : null; // family groups keep private photos; public groups use your public folder
+        await hourCheck();
         const image_url = draft.img ? (pgid ? await Cloud.uploadGroup(draft.img, pgid, id) : await Cloud.upload(draft.img, id)) : null;
+        const more = draft.img && !draft.video && draft.mode !== 'report' ? draft.more.slice(0, MAXPH - 1) : [];
+        if (more.length) b.textContent = `Uploading ${more.length + 1} photos…`;
+        const more_images = more.length ? await Promise.all(more.map((m, k) => pgid ? Cloud.uploadGroup(m, pgid, id + '-' + (k + 2)) : Cloud.upload(m, id + '-' + (k + 2)))).catch(e => { Cloud.dropFiles([image_url]); throw e; }) : null;
         if (draft.video) b.textContent = 'Uploading video…';
         const video_url = draft.video ? await Cloud.uploadVideo(draft.video.blob, pgid, id).catch(e => { Cloud.dropFiles([image_url]); throw e; }) : null;
         const row = { caption: draft.caption.trim().slice(0, 800), tag: postTag(), image_url, place_name: draft.place.name.slice(0, 120), lng: draft.place.lng, lat: draft.place.lat };
         if (gid) row.group_id = gid;
         if (fo) row.friends_only = true;
         if (gid && draft.tagged.length && !Cloud.tagsOff) row.tagged = draft.tagged.slice(0, 20);
+        if (more_images) row.more_images = more_images;
         if (video_url) { row.video_url = video_url; row.video_meta = { dur: Math.round(draft.video.dur * 10) / 10, w: draft.video.w, h: draft.video.h }; }
         let { error } = await Cloud.sb.from('posts').insert(row);
         if (error && row.tagged && /tagged/.test(error.message || '')) { Cloud.tagsOff = true; delete row.tagged; ({ error } = await Cloud.sb.from('posts').insert(row)); if (!error) setTimeout(() => showToast('Posted. Tags turn on after the latest database update.'), 2600); }
+        if (error && more_images && /more_images/.test(error.message || '')) { Cloud.dropFiles([image_url, ...more_images]); throw new Error('Posts with several photos switch on with the next update'); }
         if (error && fo && /friends_only/.test(error.message || '')) { Cloud.dropFiles([image_url, video_url]); throw new Error('Friends-only posts switch on with the next update'); }
-        if (error) { Cloud.dropFiles([image_url, video_url]); throw error; }
+        if (error) { Cloud.dropFiles([image_url, video_url, ...(more_images || [])]); throw error; }
         await Cloud.loadFeed(); closeCreate(); S.filter = 'all'; setView('feed'); drawUserPins(); showToast(draft.mode === 'report' ? 'Report sent. Thanks for looking out.' : gid ? 'Shared with ' + groupOf(gid).name : fo ? 'Shared with your friends' : 'Posted');
         requestAnimationFrame(() => { const el = document.querySelector('#feed .wall .pol, #feed .post'); if (el) el.classList.add('fresh'); });
-      } catch (e) { b.disabled = false; ready(); const m = String(e.message || e); showToast(/video_url|mime|not supported|exceeded|too large/i.test(m) && draft.video ? 'Video posts are not switched on yet. Try again soon.' : 'Could not post: ' + m.slice(0, 60)); }
+      } catch (e) { b.disabled = false; ready(); const m = String(e.message || e); showToast(/You've shared 4 posts|lot for one day|photos for today/i.test(m) ? m : /video_url|mime|not supported|exceeded|too large/i.test(m) && draft.video ? 'Video posts are not switched on yet. Try again soon.' : 'Could not post: ' + m.slice(0, 60)); }
       return;
     }
     if (draft.video) return showToast('Videos are shared online. Connect to the internet and sign in to post one.');

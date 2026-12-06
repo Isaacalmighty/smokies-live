@@ -145,3 +145,9 @@ Upload and spam limits (update 61), after the full setup and ../61_limits_dec4.s
     psql -d t -f limits_dec4_test.sql
 
 Expected: 5 "ok" lines: 150 files a day for a normal account, about 100 MB for a brand-new one, 20 groups even when added directly, 40 check-ins a day, server jobs unlimited.
+
+Carousel posts + 4 posts an hour (update 62), after the full setup, ../61_limits_dec4.sql and ../62_posts_carousel.sql:
+
+    psql -d t -f carousel_test.sql
+
+Expected: 11 "ok" lines.
