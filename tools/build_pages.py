@@ -199,7 +199,11 @@ P['privacy.html'] = ('Privacy policy', 'How Smokies Live collects, uses and prot
 <p>Stories disappear after 24 hours, reports after a few hours to a day, wildlife sightings and lost-pet posts after two weeks, and disappearing photos in chats once they're opened. Your own posts, group posts and memories stay until you delete them. When you delete a post its photo or video is deleted too. Sponsored post view counts are deleted after 120 days. If you delete your account, your profile and posts are deleted.</p>
 
 <h2>Your choices and rights</h2>
-<ul><li>Edit or delete your posts and profile at any time.</li><li>Turn location, notifications and location sharing on or off in the app or your phone settings.</li><li>Hide any ad, or tap "Why you're seeing this ad".</li><li>Ask for a copy of your information, or ask us to delete your account, by emailing <a href="mailto:{EMAIL}">{EMAIL}</a>. Depending on where you live (for example California, Virginia or the European Union) you may have extra rights, which we honor for everyone.</li></ul>
+<ul><li>Edit or delete your posts and profile at any time.</li><li>Turn location, notifications and location sharing on or off in the app or your phone settings.</li><li>Hide any ad, or tap "Why you're seeing this ad".</li><li>Delete your account in the app (Profile, then Delete my account), or <a href="#delete">see other ways</a>. Ask for a copy of your information by emailing <a href="mailto:{EMAIL}">{EMAIL}</a>. Depending on where you live (for example California, Virginia or the European Union) you may have extra rights, which we honor for everyone.</li></ul>
+
+<h2 id="delete">Delete your account</h2>
+<p>In the app, open <b>Profile</b>, tap <b>Delete my account</b> at the bottom, and confirm. Your account, profile, posts, comments, likes, messages, family group memberships, check-ins, business pages and ads are deleted right away, along with your public photos and videos. This can't be undone. Posts you shared into a family group are deleted too.</p>
+<p>Can't open the app? Email <a href="mailto:{EMAIL}">{EMAIL}</a> from the address you signed in with and we'll delete your account within 7 days. Server backups that may still hold a copy are cleared within 30 days.</p>
 
 <h2>Children</h2>
 <p>Smokies Live is not for children under 13, and we don't knowingly collect information from them. If you think a child under 13 has an account, email us and we'll delete it.</p>

@@ -1249,3 +1249,11 @@ html.easy .gacts{grid-template-columns:repeat(6,minmax(0,1fr))}
 .morestrip small{flex-basis:100%;opacity:.7;font-size:12px}
 @keyframes mthin{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.morestrip .mth{animation:none}.media .cardots i{transition:none}}
+/* Delete my account (bottom of your profile) */
+.pdel{display:flex;justify-content:center;padding:28px 16px 40px}
+.pdel .link{color:var(--ink-faint,#9a9483);font-size:14px;text-decoration:underline}
+.delacct{display:flex;flex-direction:column;gap:10px;padding:6px 4px 4px}
+.delacct h4{margin:4px 0 2px;font-size:20px;text-align:center}
+.delacct p{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--ink-dim,#c9c3b0)}
+.btn.danger{background:#c8412f;border-color:#c8412f;color:#fff}
+.btn.danger:disabled{opacity:.6}

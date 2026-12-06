@@ -1601,6 +1601,14 @@ html.easy .gacts{grid-template-columns:repeat(6,minmax(0,1fr))}
 .morestrip small{flex-basis:100%;opacity:.7;font-size:12px}
 @keyframes mthin{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.morestrip .mth{animation:none}.media .cardots i{transition:none}}
+/* Delete my account (bottom of your profile) */
+.pdel{display:flex;justify-content:center;padding:28px 16px 40px}
+.pdel .link{color:var(--ink-faint,#9a9483);font-size:14px;text-decoration:underline}
+.delacct{display:flex;flex-direction:column;gap:10px;padding:6px 4px 4px}
+.delacct h4{margin:4px 0 2px;font-size:20px;text-align:center}
+.delacct p{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--ink-dim,#c9c3b0)}
+.btn.danger{background:#c8412f;border-color:#c8412f;color:#fff}
+.btn.danger:disabled{opacity:.6}
 /* SOCIAL-CSS-END */
 /* BRAND-CSS-BEGIN */
 /* ---------- brand: Misty Ridges (outdoors theme) ---------- */
@@ -4398,8 +4406,17 @@ const Social = (() => {
       host.innerHTML = `<form class="pform es-email"><label>Your email<input name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="off" placeholder="you@example.com" value="${esc(email)}"></label><button class="btn primary xl">Send me a sign-in email</button></form>
         <p class="fine">No password to remember. We email you a sign-in button and a code.${o.terms === false ? '' : ' By joining you agree to the community rules (in More): no bullying, nudity, threats or spam. Anything can be reported and removed.'}</p>`;
       const f = host.querySelector('form'); setTimeout(() => f.email.focus(), 320);
-      f.onsubmit = async e => { e.preventDefault(); email = f.email.value.trim(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
+      f.onsubmit = async e => { e.preventDefault(); email = f.email.value.trim(); const b = f.querySelector('button');
+        if (email.toLowerCase() === REVIEW_EMAIL) return stepPassword();
+        b.disabled = true; b.textContent = 'Sending…';
         if (await send()) stepCode(); else { b.disabled = false; b.textContent = 'Send me a sign-in email'; } };
+    };
+    const stepPassword = () => { // only for the one app-store review account, which has a password because reviewers can't get our emails
+      host.innerHTML = `<form class="pform"><label>Password<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn primary xl">Sign in</button></form>`;
+      const f = host.querySelector('form'); setTimeout(() => f.pw.focus(), 200);
+      f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
+        const { error } = await Cloud.sb.auth.signInWithPassword({ email, password: f.pw.value });
+        if (error) { b.disabled = false; showToast('That password did not work.'); return; } finish(); };
     };
     const stepCode = () => {
       const mail = mailApp(email), web = mail && /^https:/.test(mail);
@@ -4425,6 +4442,7 @@ const Social = (() => {
     };
     stepEmail();
   }
+  const REVIEW_EMAIL = 'review@smokieslive.tech'; // app-store reviewers' test account (created by hand in Supabase with a password)
   const signedIn = () => Cloud.on && Cloud.user;
   function refresh() { drawUserPins(); if (S.view === 'feed') renderFeed(); if (S.view === 'profile') renderProfile(); renderSide(); }
   /* ---------- community reports: what's happening right now, from people on the ground ---------- */
@@ -6221,7 +6239,8 @@ const Social = (() => {
       ${settingsRows()}
       ${installRow()}
       <div class="ptabs"><button aria-selected="true">${svg('grid', 'sm')}</button></div>
-      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.rp ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>`;
+      <div class="pgrid">${L.length ? L.map(p => `<button data-id="${p.id}">${p.rp ? `<i class="grp">${svg('repost', 'xs')}</i>` : ''}${p.vid ? `<i class="gvid">${svg('play', 'xs')}</i>` : ''}${p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${esc((p.caption || '').slice(0, 60))}</span>`}</button>`).join('') : `<div class="empty" style="grid-column:1/-1">${svg('camera', 'big')}<b>Share your first photo</b><span>Waterfalls, wildlife, traffic, sunsets. Every post lands on the map.</span></div>`}</div>
+      ${signedIn() ? '<div class="pdel"><button class="link" data-delacct>Delete my account</button></div>' : ''}`;
     const v = $('#sv-profile');
     const q = k => v.querySelector(k);
     if (q('[data-edit]')) q('[data-edit]').onclick = editProfile; if (q('[data-new]')) q('[data-new]').onclick = openCreate;
@@ -6233,7 +6252,28 @@ const Social = (() => {
     v.querySelectorAll('.pgroups [data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope));
     if (q('[data-out]')) q('[data-out]').onclick = async () => { if (window.WebPush && WebPush.forget) await Promise.race([WebPush.forget(), new Promise(r => setTimeout(r, 3000))]).catch(() => { }); await Cloud.sb.auth.signOut(); S.me = await Store.get('me', null); refresh(); };
     v.querySelectorAll('.pgrid button[data-id]').forEach(b => b.onclick = () => { const p = L.find(x => x.id === b.dataset.id); if (p && p.place) showOnMap({ place: p.place, ref: { id: p.id } }); });
+    if (q('[data-delacct]')) q('[data-delacct]').onclick = deleteAccount;
   }
+  function deleteAccount() { // Google Play requires a way to delete your account inside the app
+    sheet(`<button class="sx" data-x aria-label="Close">${svg('close')}</button><div class="delacct"><h4>Delete your account?</h4>
+      <p>This deletes your account, profile, posts, photos, videos, comments, likes, messages, family group posts, check-ins, business pages and ads. <b>It can't be undone.</b></p>
+      <button class="btn xl danger" data-yes>Yes, delete everything</button><button class="btn xl" data-x>Keep my account</button></div>`, sh => {
+      const yes = sh.querySelector('[data-yes]');
+      yes.onclick = async () => {
+        yes.disabled = true; yes.textContent = 'Deleting…';
+        try {
+          const st = Cloud.sb.storage.from('photos'), dir = Cloud.user.id; // their public photo and video folder
+          for (let i = 0; i < 20; i++) { const { data } = await st.list(dir, { limit: 100 }); if (!data || !data.length) break; const { error } = await st.remove(data.map(f => `${dir}/${f.name}`)); if (error) break; }
+          const { error } = await Cloud.sb.rpc('delete_my_account'); if (error) throw error;
+          if (window.WebPush && WebPush.forget) await Promise.race([WebPush.forget(), new Promise(r => setTimeout(r, 3000))]).catch(() => { });
+          const quick = pr => Promise.race([Promise.resolve(pr).catch(() => { }), new Promise(r => setTimeout(r, 3000))]);
+          await quick(Cloud.sb.auth.signOut({ scope: 'local' })); await quick(Store.set('me', null)); S.me = null;
+          closeSheet(); refresh(); showToast('Your account was deleted.');
+        } catch (e) { yes.disabled = false; yes.textContent = 'Yes, delete everything'; showToast(/function|schema cache/i.test(e.message || '') ? 'Could not delete yet. Email smokieslive@offnon.net and we will do it.' : 'Could not delete: ' + String(e.message || e).slice(0, 70)); }
+      };
+    });
+  }
+
   function settingsRows() { // the two settings people look for most, right on their profile
     const W = window.WebPush, st = W ? W.state() : null;
     const nsub = { on: 'On · choose what you get', off: 'Off · tap to choose what you get', blocked: 'Blocked: tap to see how to allow', install: 'Add the app to your Home Screen first' }[st] || (!W && inApp() ? 'Get the newest app to turn these on' : 'Choose what you get told about');
